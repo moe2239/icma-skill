@@ -1,0 +1,343 @@
+{
+  "title_en": "Actions are judged by intentions",
+  "title_ar": "إنما الأعمال بالنيات",
+  "definition": "Reports whose matn has the core 'actions are (judged) by intention(s)' together with 'each person gets what he intended' and/or the hijra clause, or that give a full chain and refer to that wording (mithluhu, bi-isnad Malik). Single-phrase quotations without a chain are kept as partial references.",
+  "searches": [
+    "text \"بالنية OR بالنيات OR بالنيه\" --fts → 38 reports / 26 books",
+    "text \"هجرته الي دنيا\" and \"لكل امري ما نوي\" (recall check: 1 extra, a chainless quotation)",
+    "narrator \"محمد بن ابراهيم\" filtered to chains with علقمة (finds Muslim's chains that only refer to Malik's wording)"
+  ],
+  "include": [
+    15975,
+    27049,
+    33542,
+    33543,
+    118070,
+    113445,
+    152891,
+    153040,
+    49932,
+    228669,
+    228737,
+    231890,
+    312708,
+    234441,
+    236265,
+    188069,
+    239023,
+    239024,
+    239025,
+    239026,
+    239027,
+    239028,
+    239029,
+    239030,
+    239031,
+    246666,
+    255307,
+    255308,
+    293758,
+    325179,
+    355387,
+    261983,
+    211943,
+    1340,
+    1341,
+    1342,
+    1403,
+    389149,
+    176020
+  ],
+  "exclude": [],
+  "merge": {
+    "علقمة بن وقاص الليثي": [
+      "علقمة بن وقاص"
+    ],
+    "محمد بن إبراهيم التيمي": [
+      "محمد بن إبراهيم بن الحارث التيمي"
+    ],
+    "يزيد بن هارون": [
+      "يزيد بن هارون السلمي"
+    ],
+    "عبد الوهاب بن عبد المجيد الثقفي": [
+      "عبد الوهاب الثقفي"
+    ],
+    "محمد بن رمح": [
+      "محمد بن رمح بن المهاجر"
+    ],
+    "محمد بن عبد الله بن نمير": [
+      "محمد بن عبد الله بن نمير الهمداني"
+    ],
+    "محمد بن المثنى": [
+      "محمد بن المثنى العنزي"
+    ]
+  },
+  "people": {
+    "عمر بن الخطاب": {
+      "en": "ʿUmar b. al-Khaṭṭāb",
+      "d": 23,
+      "place": "Medina"
+    },
+    "علقمة بن وقاص الليثي": {
+      "en": "ʿAlqama b. Waqqāṣ",
+      "d": "c. 80",
+      "place": "Medina"
+    },
+    "محمد بن إبراهيم التيمي": {
+      "en": "Muḥammad b. Ibrāhīm al-Taymī",
+      "d": 120,
+      "place": "Medina"
+    },
+    "يحيى بن سعيد الأنصاري": {
+      "en": "Yaḥyā b. Saʿīd al-Anṣārī",
+      "d": 144,
+      "place": "Medina, then Iraq",
+      "note": "Qāḍī of Medina; went to Iraq under al-Manṣūr (al-Mizzī, *Tahdhīb al-Kamāl*)."
+    },
+    "سفيان بن عيينة": {
+      "en": "Sufyān b. ʿUyayna",
+      "d": 198,
+      "place": "Mecca"
+    },
+    "حماد بن زيد": {
+      "en": "Ḥammād b. Zayd",
+      "d": 179,
+      "place": "Basra"
+    },
+    "سفيان الثوري": {
+      "en": "Sufyān al-Thawrī",
+      "d": 161,
+      "place": "Kufa"
+    },
+    "مالك بن أنس": {
+      "en": "Mālik b. Anas",
+      "d": 179,
+      "place": "Medina"
+    },
+    "يزيد بن هارون": {
+      "en": "Yazīd b. Hārūn",
+      "d": 206,
+      "place": "Wasit"
+    },
+    "عبد الوهاب بن عبد المجيد الثقفي": {
+      "en": "ʿAbd al-Wahhāb al-Thaqafī",
+      "d": 194,
+      "place": "Basra"
+    },
+    "الليث بن سعد": {
+      "en": "al-Layth b. Saʿd",
+      "d": 175,
+      "place": "Egypt"
+    },
+    "عبد الله بن المبارك": {
+      "en": "ʿAbd Allāh b. al-Mubārak",
+      "d": 181,
+      "place": "Merv"
+    },
+    "زهير بن محمد التميمي": {
+      "en": "Zuhayr b. Muḥammad",
+      "d": 162,
+      "place": "Khurasan / Syria"
+    },
+    "عبد الرحمن بن عمرو الأوزاعي": {
+      "en": "al-Awzāʿī",
+      "d": 157,
+      "place": "Beirut"
+    },
+    "سليمان بن حيان الأزدي": {
+      "en": "Abū Khālid al-Aḥmar",
+      "d": 190,
+      "place": "Kufa"
+    },
+    "حفص بن غياث النخعي": {
+      "en": "Ḥafṣ b. Ghiyāth",
+      "d": 194,
+      "place": "Kufa"
+    },
+    "جعفر بن عون العمري": {
+      "en": "Jaʿfar b. ʿAwn",
+      "d": 207,
+      "place": "Kufa"
+    },
+    "عبد الله بن الزبير الحميدي": {
+      "en": "al-Ḥumaydī",
+      "d": 219,
+      "place": "Mecca"
+    },
+    "عبد الله بن مسلمة القعنبي": {
+      "en": "al-Qaʿnabī",
+      "d": 221,
+      "place": "Basra"
+    },
+    "محمد بن كثير العبدي": {
+      "en": "Muḥammad b. Kathīr",
+      "d": 223,
+      "place": "Basra"
+    },
+    "وكيع بن الجراح": {
+      "en": "Wakīʿ b. al-Jarrāḥ",
+      "d": 197,
+      "place": "Kufa"
+    },
+    "أبو سعيد الخدري": {
+      "en": "Abū Saʿīd al-Khudrī",
+      "d": 74,
+      "place": "Medina"
+    },
+    "عطاء بن يسار": {
+      "en": "ʿAṭāʾ b. Yasār",
+      "d": 94,
+      "place": "Medina"
+    },
+    "زيد بن أسلم": {
+      "en": "Zayd b. Aslam",
+      "d": 136,
+      "place": "Medina"
+    },
+    "عبد المجيد بن عبد العزيز بن أبي رواد": {
+      "en": "ʿAbd al-Majīd b. Abī Rawwād",
+      "d": 206,
+      "place": "Mecca"
+    },
+    "ابن المبارك": {
+      "en": "Ibn al-Mubārak, al-Zuhd",
+      "d": 181,
+      "place": ""
+    },
+    "الطيالسي": {
+      "en": "al-Ṭayālisī, Musnad",
+      "d": 204,
+      "place": ""
+    },
+    "الحميدي": {
+      "en": "al-Ḥumaydī, Musnad",
+      "d": 219,
+      "place": ""
+    },
+    "أحمد بن حنبل": {
+      "en": "Aḥmad b. Ḥanbal",
+      "d": 241,
+      "place": ""
+    },
+    "هناد بن السري": {
+      "en": "Hannād, al-Zuhd",
+      "d": 243,
+      "place": ""
+    },
+    "البخاري": {
+      "en": "al-Bukhārī, Ṣaḥīḥ",
+      "d": 256,
+      "place": ""
+    },
+    "مسلم": {
+      "en": "Muslim, Ṣaḥīḥ",
+      "d": 261,
+      "place": ""
+    },
+    "الحسن بن علي بن عفان": {
+      "en": "al-Ḥasan b. ʿAlī b. ʿAffān",
+      "d": 270,
+      "place": ""
+    },
+    "ابن ماجه": {
+      "en": "Ibn Māja, Sunan",
+      "d": 273,
+      "place": ""
+    },
+    "أبو داود": {
+      "en": "Abū Dāwūd, Sunan",
+      "d": 275,
+      "place": ""
+    },
+    "الترمذي": {
+      "en": "al-Tirmidhī, Sunan",
+      "d": 279,
+      "place": ""
+    },
+    "القاضي إسماعيل المالكي": {
+      "en": "Ismāʿīl al-Qāḍī",
+      "d": 282,
+      "place": ""
+    },
+    "الحارث بن أبي أسامة": {
+      "en": "al-Ḥārith b. Abī Usāma",
+      "d": 282,
+      "place": ""
+    },
+    "البزار": {
+      "en": "al-Bazzār, Musnad",
+      "d": 292,
+      "place": ""
+    },
+    "الخطابي": {
+      "en": "al-Khaṭṭābī, Aʿlām al-ḥadīth",
+      "d": 388,
+      "place": ""
+    },
+    "الحارث المحاسبي": {
+      "en": "al-Muḥāsibī",
+      "d": 243,
+      "place": ""
+    },
+    "محمد بن رمح": {
+      "en": "Muḥammad b. Rumḥ",
+      "d": 242,
+      "place": "Egypt"
+    },
+    "محمد بن المثنى": {
+      "en": "Muḥammad b. al-Muthannā",
+      "d": 252,
+      "place": "Basra"
+    },
+    "نوح بن حبيب": {
+      "en": "Nūḥ b. Ḥabīb al-Qūmisī",
+      "d": 242,
+      "place": "",
+      "note": "Blamed by al-Khaṭṭābī for the inverted (*maqlūb*) chain."
+    }
+  },
+  "elements": [
+    {
+      "key": "innama",
+      "en": "opens «innamā»",
+      "pattern": "انما (ال)?(اعمال|عمل)"
+    },
+    {
+      "key": "plural",
+      "en": "«niyyāt» (plural)",
+      "pattern": "بالنيات"
+    },
+    {
+      "key": "kull",
+      "en": "«li-kulli imriʾ»",
+      "pattern": "لكل امري"
+    },
+    {
+      "key": "allah",
+      "en": "hijra to God & Messenger",
+      "pattern": "هجرته الي الله"
+    },
+    {
+      "key": "dunya",
+      "en": "hijra for the world",
+      "pattern": "دنيا"
+    },
+    {
+      "key": "woman",
+      "en": "hijra for a woman",
+      "pattern": "امراه"
+    },
+    {
+      "key": "minbar",
+      "en": "sermon frame (O people / on the minbar)",
+      "pattern": "ايها الناس|المنبر",
+      "in": "both"
+    },
+    {
+      "key": "heard",
+      "en": "«I heard the Messenger»",
+      "pattern": "سمعت (رسول الله|النبي)"
+    }
+  ],
+  "versions": {}
+}

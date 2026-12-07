@@ -1,0 +1,200 @@
+# ICMA: the method, step by step
+
+How to carry out an isnad-cum-matn analysis (ICMA) of one hadith with this skill's database. The concepts and
+the drawing rules are in [`chart_rules.md`](chart_rules.md); the commands and file fields are in
+[`workflow.md`](workflow.md).
+
+---
+
+## 0. What ICMA can and cannot show
+
+ICMA dates a tradition. It finds the latest point at which a version of the report demonstrably existed, and
+who spread it. It does this by showing that **variation in the matn follows the lines of transmission**. If
+the students of a narrator each pass on a recognisably different version, and those versions share a common
+core, the core goes back at least to that narrator.
+
+It does not prove that the event happened. On its own it also does not prove that the narrator really received
+the report from the person he names. Claims about the generation before the earliest common link need extra
+evidence (section 5).
+
+| Term | Meaning |
+|---|---|
+| Bundle | All chains going back to one Companion (or other earliest authority) |
+| Common link (CL) | The earliest narrator from whom the transmission branches out to several students, who in turn have several students |
+| Partial common link (PCL) | A narrator who passes the report to two or more students, below or alongside the CL |
+| Single strand | A stretch of chain with one narrator per generation and no branching |
+| Dive | A chain that bypasses the CL and reaches the Companion or an early authority by a separate single strand |
+| Spider | A bundle made mostly of single strands that only meet at the top, with no real branching |
+
+---
+
+## 1. Collect the reports
+
+The goal is **every** report of the hadith in the database, including weak, odd, late and partial ones.
+Filtering by grading or by matn content before the isnad analysis removes PCLs and can create or hide a CL.
+
+1. **Write the definition first.** What counts as "this hadith": the shared core of matn elements, not one
+   exact wording. Put it in `selection.json` → `definition`.
+2. **Search several wordings.** The index matches whole words after normalization (no diacritics; أ/إ/آ → ا,
+   ى → ي, ة → ه). Arabic prefixes are part of the word, so «بالنيات», «النيات» and «بالنية» are three
+   different words. Search the singular and the plural, with and without و/ف/ب/ل, and the key phrase of each
+   clause, not only the opening. Use `--fts` with `OR` and `NEAR` for variants.
+3. **Check recall with `scan`.** A regex over every matn (`search.py scan "هجرته.*دنيا"`) catches wordings the
+   index splits differently. If `scan` finds reports that the searches missed, search again.
+4. **Find the chains without a text of their own.** Compilers often give a second chain and write «مثله»,
+   «نحوه» or «بإسناد مالك ومعنى حديثه». Their matn does not contain the wording, so text searches miss them.
+   Search by the key narrators (`search.py narrator "…" --text "…"`), or by the CL's name, and read the
+   neighbouring reports on the same page (`show`).
+5. **Read every candidate** before including it. Same words do not mean same hadith (a later author may quote
+   one phrase inside a different report). Record every search with its hit count in `searches`.
+
+---
+
+## 2. Prepare the corpus
+
+Mistakes made here feed straight into the CL analysis, so fix them before interpreting anything.
+
+1. **Complete chains only in the tree.** Partial chains (تابعه فلان، رواه فلان عن فلان، معلق) are kept as
+   `P` sigla. They support the analysis but cannot be aligned by generation.
+2. **Repeats.** The same chain and wording from the same compiler (two editions of one book, or the author
+   repeating himself) is one transmission. `icma.py` marks these `=A3` and leaves them out of the counts.
+   Two editions of one work by different titles (e.g. two prints of al-Bukhārī's *al-Tārīkh al-kabīr*) are
+   caught only if the author name is the same; check.
+3. **Merge narrator names.** This is the biggest source of error. One person under two names splits his
+   students between two nodes, which hides a CL or invents a PCL. `analyse` lists likely pairs under
+   "Possibly the same person". Merge them with `selection.json` → `merge` **only after checking** that the
+   two are one person (same teachers and students, same generation). Keep homonyms apart: the two Sufyāns,
+   the two Ḥammāds and the many Muḥammad b. Ibrāhīms are different people.
+4. **Check the identifications that matter.** For every CL and PCL candidate, run `search.py show ID` on a few
+   of its chains and compare the name as written (`written`) with the identification (`full_name`). The
+   extraction model sometimes expands a name wrongly, e.g. يسار أبو نجيح for عبد الله بن أبي نجيح, or مسلم بن
+   عمران for أبو الضحى مسلم بن صبيح. Copyists also add links. When an identification is wrong, merge the
+   wrong name into the right one; when a chain is unusable, `exclude` it and say why.
+5. **Transmission terms at the critical links.** `show` gives the term (`حدثنا`, `أخبرنا`, `عن`) for each
+   link. Note `عن` between the CL and his informant, and for known mudallisūn (al-Aʿmash, Qatāda, Ḥuṣayn, Ibn
+   Abī Najīḥ, Ibn ʿUyayna). It does not change the dating method, but it matters in section 5.
+6. **Compilers and collector-era branching.** A late collector such as al-Bayhaqī or al-Ḥākim, or his
+   teacher, can look like a PCL simply because he gathered many chains. Ignore branching that only appears in
+   the generation of the compilers and their teachers. `analyse` only calls a node a PCL when its students
+   reach at least two different compilers.
+7. **People.** Give every CL, PCL, Companion and compiler an English name, death date and city in
+   `selection.json` → `people`. Use the standard dates (Ibn Ḥajar's *Taqrīb*, al-Mizzī's *Tahdhīb al-Kamāl*,
+   al-Dhahabī). Write "c. 80" for an approximate year, and leave out a date you do not know instead of
+   guessing. `analyse` lists key narrators that still lack a date.
+
+---
+
+## 3. Isnad analysis: find the common links in each bundle
+
+Work **one bundle at a time**, from the top (Companion) down. `analyse` prints each bundle as a tree with
+counts.
+
+1. **Expect a single strand** for one or more generations below the Companion, then branching.
+2. **Find the CL**: the earliest narrator who has (a) several students, and (b) several of those students are
+   themselves PCLs (they branch again into different compilers).
+3. **Separate real branching from noise.** Branches carried by one chain each are single attestations: they
+   may be real, but they cannot carry a CL by themselves. (In the page, raise "Min. chains per link".)
+4. **Dives and spiders.** Chains that reach the Companion by a route that avoids the CL are dives (`analyse`
+   lists them as "dive candidates"). Note who uses them and how late they appear. A bundle where everything
+   meets only at the top (a spider) gives no CL and cannot be dated by isnad alone.
+5. **Second CL or dive?** An alternative route with its own branching is a second bundle with its own CL,
+   not a dive. A dive is single-stranded.
+6. **Record per bundle**: Companion → single strand → CL (death date, city) → PCLs. Put confirmed roles in
+   `story.json` → `roles` and confirmed dives (report ids) in `dives`.
+
+---
+
+## 4. Matn analysis: compare versions along the transmission lines
+
+This is what separates ICMA from isnad analysis alone.
+
+1. **Split the matn into elements**, e.g. for «إنما الأعمال بالنيات»: the opening «إنما»; singular or
+   plural *niyya*; «لكل امرئ»; hijra to God and His Messenger; hijra for the world; hijra for a woman; a
+   sermon frame («يا أيها الناس», «على المنبر»); «سمعت رسول الله». Each element gets a regex on normalized
+   text in `selection.json` → `elements` (`"in": "both"` also searches the isnad, where frames like «على
+   المنبر» often sit). Choose elements that can vary, not only the shared core.
+2. **Read the synoptic table** that `analyse` prints: one row per chain, grouped by the CL's student it runs
+   through (its "line"). ✓ present, · absent, ~ no own matn (the compiler refers to another wording).
+3. **Test whether variation follows the lines.** Do the chains of each PCL share wording or elements that the
+   other PCLs' chains lack? If yes, each PCL had his own version: the transmission is real, and the elements
+   common to all PCLs go back to the CL. If the wording is random across lines, or identical everywhere, the
+   chains may have been copied from a written source or attached to the text later.
+4. **Watch for the opposite pattern.** A late chain whose wording matches a different line's version exactly
+   suggests the chain was borrowed: the typical signature of a dive.
+5. **Separate compiler-level changes.** When one compiler's text differs from his own teacher's text as given
+   by another compiler (e.g. al-Bukhārī vs al-Ḥumaydī's *Musnad*), the change happened at the compiler, not
+   at the CL.
+6. **Combined chains.** «حدثنا فلان وفلان، كلاهما عن…» gives one text for two chains. Count it as one
+   witness for the matn.
+
+The regex marks are a first pass. Read the matns themselves (Sources table, or `show`) before drawing
+conclusions, and fix element patterns that miss obvious wordings.
+
+---
+
+## 5. Reconstruct and date the CL's version
+
+1. **Reconstruct.** The CL's version is the set of elements and wording found in the matns of **several
+   independent PCLs**. Elements found in only one line belong to that line's PCL, or to someone after him.
+2. **Date.** The reconstructed version existed by the CL's lifetime, i.e. no later than his death and
+   normally within his active teaching period.
+3. **Locate.** Note where the CL and his PCLs worked (Medina, Kufa, Basra, Mecca, Egypt, Syria). Regional
+   clustering of a version is itself evidence about where it spread.
+
+## 6. Beyond the common link
+
+Juynboll holds that the CL is normally the originator (or first spreader) of the version, and that the single
+strand above him cannot be verified. Motzki, Schoeler and Görke accept that a CL can be a genuine collector who
+received the material from his named informant, when there is evidence for it. Evidence that the transmission
+goes back further than the CL:
+
+- **Independent bundles converge.** If two or more bundles with different Companions, different CLs and no
+  shared narrators each have a reconstructed core containing the same elements, that core is older than both
+  CLs. Check first that they really are independent: the same narrator in two bundles is a warning sign.
+- **Two CLs in one bundle.** If the same Companion has two separate routes, each with its own CL, and their
+  reconstructed versions agree, the shared core goes back to the point where the routes meet.
+- **Typical differences.** Genuine independent transmission produces different wording around a stable core.
+  Identical wording across "independent" bundles points to borrowing.
+- **External context**: a Qurʾānic verse the report explains, early legal or exegetical debates, datable
+  events mentioned in the text.
+
+Give both readings (Juynboll and Motzki/Görke) when the evidence does not decide between them.
+
+## 7. Eyewitness claims and other matn content
+
+**Do not filter the corpus by matn content before the isnad analysis.** Treat a claim inside the matn (e.g.
+"we were with the Prophet ﷺ", "I heard him say") as an element and test it like any other: which lines carry
+it? Report the result as "the formulation goes back to X (CL/PCL), or is limited to the line of Y".
+
+## 8. Write-up
+
+For each bundle give the CL, its date and place, the reconstructed version, and the elements added later and
+by whom; then the cross-bundle conclusion. Every claim cites sigla (A3, B1) or report ids. State the coverage
+(which waves of the database were complete) and what a missing collection could change.
+
+## 9. Pitfalls
+
+- **Extraction errors.** Model-made chains contain misreadings, merged narrators and missed links. Check every
+  chain your conclusion depends on with `show`, and the Shamela page via its link.
+- **Name splits and merges** inflate or hide branching. Merge before counting.
+- **Coverage.** Only the screened waves are searched (see `search.py stats`). Later collections (al-Nasāʾī,
+  Ibn Khuzayma, Ibn Ḥibbān, al-Ṭabarānī, al-Ḥākim, al-Bayhaqī) may be missing; they can add PCLs.
+- **Late collections** create apparent branching in late generations. Only the early branching dates the
+  tradition.
+- **Counting editions.** One transmission printed in three editions is one data point.
+- **Heuristic roles.** The automatic CL/PCL labels are a starting point for judgement, not a result.
+
+## References
+
+- Juynboll, G.H.A. *Encyclopedia of Canonical Ḥadīth*. Leiden: Brill, 2007. Introduction on the common link,
+  partial common links, dives and spiders.
+- Motzki, H. "Dating Muslim Traditions: A Survey." *Arabica* 52 (2005): 204–253.
+- Motzki, H. (ed.). *The Biography of Muḥammad: The Issue of the Sources*. Leiden: Brill, 2000.
+- Görke, A. "Eschatology, History, and the Common Link: A Study in Methodology." In H. Berg (ed.), *Method and
+  Theory in the Study of Islamic Origins*. Leiden: Brill, 2003, 179–208.
+- Schoeler, G. *Charakter und Authentie der muslimischen Überlieferung über das Leben Mohammeds*. Berlin: de
+  Gruyter, 1996.
+- Cook, M. "Eschatology and the Dating of Traditions." *Princeton Papers in Near Eastern Studies* 1 (1992):
+  23–47.
+- Pavlovitch, P. *The Formation of the Islamic Understanding of Kalāla in the Second Century AH*. Leiden:
+  Brill, 2016.

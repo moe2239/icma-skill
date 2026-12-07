@@ -1,0 +1,73 @@
+---
+name: icma-report
+description: Isnad-cum-matn analysis (ICMA) of a hadith the user names. Finds every chain of it in a local, pre-screened database of 384,000 hadith reports from works up to 300 AH, finds the common link and partial common links, tests the matn against the lines of transmission, dates the earliest version, and writes a single HTML page with an ICMA chart, a step-by-step presentation of how the hadith came to be, a synoptic matn table and the sources. Use when the user asks for an ICMA, isnad analysis, isnad bundle or chart, common link, dating or origin of a hadith, "how did this hadith come about", or gives a hadith (Arabic or English) to analyse.
+---
+
+# ICMA report
+
+You produce an isnad-cum-matn analysis of one hadith from the local database, and a web page that shows it.
+Everything runs offline with the scripts in `scripts/` (Python 3 standard library only). Do not call any
+model API, and do not use web search for the chains: the evidence is the database. Your own knowledge is used
+only for the identification of narrators, their death dates and cities, and the scholarly context, and must be
+marked as such where it matters.
+
+Read these before the first report in a session:
+- `reference/methodology.md`: the method, step by step (what to do and what to watch for);
+- `reference/chart_rules.md`: the terms (CL, PCL, dive, spider, seeming CL) and the decision table;
+- `reference/workflow.md`: every command, option and file field.
+
+Below, `S` stands for this skill's `scripts/` folder; run the scripts with its full path.
+
+## Steps
+
+1. **Database.** Run `python S/setup_db.py`. If the database is missing it downloads it once (~100 MB), then
+   prints the coverage. Note which waves are complete; it goes into the report.
+
+2. **Pin down the hadith.** From the user's words, establish the Arabic wording and its clauses. If the user
+   gives only a topic or an English paraphrase that fits several hadiths, ask which one. Choose a short
+   English slug (`niyyat`, `moon_split`) and run `python S/icma.py new SLUG`.
+
+3. **Collect every report** (methodology §1). Search several wordings with `search.py text` (singular and
+   plural, with and without prefixes, each clause), check recall with `search.py scan`, and find chains
+   whose matn only refers to another wording (مثله، نحوه، بإسناده) with `search.py narrator`. Read the
+   candidates and put the ids of those that match the definition into `selection.json` → `include`, with
+   `definition` and `searches` (each query and its hit count). Keep partial and late reports too.
+
+4. **Analyse and clean** (methodology §2–3). Run `python S/icma.py analyse SLUG`. Then:
+   - check the "Possibly the same person" pairs and other split names, and add real ones to `merge`;
+   - check the identifications of the CL and PCL candidates with `search.py show ID`;
+   - add `people` (English name, death AH, city) for the Companion(s), the single strand, the CL, the PCLs and
+     the compilers;
+   - re-run `analyse` until the tree is clean.
+
+5. **Matn test** (methodology §4). Define 5–10 `elements` that can vary, re-run `analyse`, and read the
+   synoptic table line by line. Read the actual matns of each line as well. Decide what the CL's version was,
+   which features belong to which PCL, and whether the dive candidates are dives.
+
+6. **Write `story.json`**: `verdict`, `key_facts`, `sections` (the chains, CL and PCLs, matn test, dives
+   or other bundles, conclusion), `slides` (the presentation of how the hadith came to be, generation by
+   generation; see the pattern in workflow.md), final `roles`, `dives` and `caveats`. Write for an educated
+   reader who is not a specialist: neutral and academic. Give the strongest conclusion the evidence supports
+   and the evidence against it. Cite sigla (A3) or report ids for every claim, and give both the Juynboll and
+   the Motzki/Görke reading of the CL where they differ.
+
+7. **Render** with `python S/icma.py render SLUG` and fix any names it reports as not found. Open
+   `reports/SLUG/index.html` in the browser if you can, and give the user the path. Report the CL and its
+   date in one or two sentences, and state the coverage.
+
+`examples/niyyat/` in the repository is a finished example (selection.json, story.json, index.html).
+
+## Rules
+
+- **Never invent a chain, a report or a quotation.** Everything shown must come from the database. A claim
+  from outside the database (a classical critic's verdict, a death date) is marked as coming from your
+  knowledge, or left out when you are not sure.
+- Do not judge the hadith by classical grading (ṣaḥīḥ/ḍaʿīf). Include weak and late chains; ICMA needs whole
+  bundles.
+- One person = one node: merge spelling variants, keep homonyms apart, and explain doubtful identifications.
+- Collector-era branching (compilers and their teachers) is not evidence for the early history.
+- State the coverage: the database covers the screened waves only (authors who died by 300 AH, when Waves 1–2
+  are the complete ones), and later collections may add PCLs.
+- If the hadith has fewer than about three independent chains, say that ICMA cannot date it, and still render
+  the page with what there is.
+- Save reports under `<repo>/reports/` (the default). Do not write into the skill folder.

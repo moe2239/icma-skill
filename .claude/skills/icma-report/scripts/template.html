@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · ICMA report</title>
+<style>
+:root{--ink:#1d232b;--muted:#5d6672;--line:#dfe2e6;--bg:#fafaf8;--card:#fff;--accent:#1f5130;--cl:#f2b632;--pcl:#d6e6fb;--pclb:#3b6fb6;
+--ar:"Noto Naskh Arabic","Amiri","Traditional Arabic","Segoe UI","Geeza Pro",serif;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.6 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.top{background:var(--accent);color:#fff;padding:34px 0 26px}
+header .eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:12px;opacity:.8}
+header h1{margin:6px 0 4px;font-size:30px;line-height:1.2}
+header .ar{font-family:var(--ar);font-size:26px;margin:4px 0;direction:rtl;text-align:left}
+header .sub{opacity:.9;margin:6px 0 0}
+nav.tabs{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{padding:12px 14px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a:hover,nav.tabs a.on{color:var(--accent);border-bottom-color:var(--accent)}
+section{padding:34px 0 10px}
+section>h2{font-size:22px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fact b{display:block;font-size:16px;line-height:1.3}
+.fact span{color:var(--muted);font-size:12.5px}
+.verdict{font-size:16.5px}
+.md p,.md li{max-width:82ch}
+.md table{border-collapse:collapse;margin:10px 0;font-size:14px}
+.md th,.md td{border:1px solid var(--line);padding:5px 9px;text-align:start;vertical-align:top}
+.md blockquote{margin:10px 0;padding:4px 14px;border-left:3px solid var(--line);color:var(--muted)}
+.md code{background:#f0f1f3;padding:1px 5px;border-radius:4px;font-size:.92em}
+[dir=rtl],.arx{font-family:var(--ar);font-size:1.12em}
+/* presentation */
+.pres{display:grid;grid-template-columns:1fr 360px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;height:min(78vh,720px)}
+.pres.full{position:fixed;inset:0;height:100vh;z-index:50;border-radius:0}
+.pres .stage{position:relative;background:#fcfcfb;border-right:1px solid var(--line);min-width:0}
+.pres aside{display:flex;flex-direction:column;padding:20px 22px;min-height:0}
+.pres .count{color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.pres h3{margin:6px 0 8px;font-size:21px;line-height:1.3}
+.pres .body{overflow:auto;flex:1;padding-right:4px}
+.pres .ctl{display:flex;gap:8px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+.dots{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.dots i{width:8px;height:8px;border-radius:50%;background:#d3d7dc;cursor:pointer}
+.dots i.on{background:var(--accent)}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+button:hover{border-color:#aab0b8}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+svg.chart{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+svg.chart:active{cursor:grabbing}
+svg .n,svg .e,svg .el{transition:opacity .45s}
+html.static svg .n,html.static svg .e{transition:none}
+svg .dim{opacity:.13}
+svg .hid{opacity:0;pointer-events:none}
+svg text{font-family:var(--ar)}
+svg .sub{font-family:"Segoe UI",system-ui,sans-serif;font-size:10px;fill:#59616c}
+svg .cnt{font-family:"Segoe UI",system-ui,sans-serif;font-size:10.5px;font-weight:700;fill:#3c434c;paint-order:stroke;stroke:#fff;stroke-width:3px}
+/* chart section */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.toolbar label{font-size:14px;color:var(--muted)}
+select,input[type=range]{font:inherit;font-size:14px}
+.chartbox{position:relative;height:72vh;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:34px;padding:4px 0}
+.info{position:absolute;left:10px;top:10px;width:330px;max-height:calc(100% - 20px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.08);font-size:13.5px;display:none}
+.info h4{margin:0 0 2px;font-family:var(--ar);font-size:18px}
+.info .x{float:right;border:none;padding:0 4px;font-size:18px;line-height:1}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:10px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:12px;border-radius:3px;border:1.5px solid #999;display:inline-block}
+.caption{font-size:13.5px;color:var(--muted)}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+.tbl th{position:sticky;top:0;background:#f3f4f2;text-align:start;font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line);z-index:1}
+.tbl td{padding:6px 8px;border-bottom:1px solid #eef0f2;vertical-align:top}
+.tbl tr.grp td{background:#f7f6f1;font-weight:600}
+.tbl tr.tgt td{background:#fff6d8}
+.tbl .y{color:#1f7a3a;font-weight:700;text-align:center}
+.tbl .no{color:#c9cdd2;text-align:center}
+.tbl .na{color:#b0b4ba;text-align:center}
+.tbl details summary{cursor:pointer;color:var(--muted)}
+.tbl .matn{font-family:var(--ar);font-size:15.5px;line-height:1.8;direction:rtl;text-align:right;max-width:560px}
+.tbl .chain{font-family:var(--ar);direction:rtl;text-align:right;font-size:14px;min-width:150px}
+.sig{font-weight:700;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;background:#eef0f3;color:#4b525b;margin-inline-start:4px}
+.scroll{overflow:auto;max-height:80vh;border:1px solid var(--line);border-radius:10px}
+footer{color:var(--muted);font-size:13px;padding:30px 0 50px}
+a{color:#1d5fa8}
+@media (max-width:860px){.pres{grid-template-columns:1fr;grid-template-rows:55% 45%;height:88vh}.pres .stage{border-right:none;border-bottom:1px solid var(--line)}.info{width:calc(100% - 20px)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="eyebrow" id="eyebrow">Isnad-cum-matn analysis</div>
+  <h1 id="t-en"></h1>
+  <div class="ar" id="t-ar"></div>
+  <p class="sub" id="t-sub"></p>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <a href="#overview">Overview</a><a href="#presentation">How it came to be</a><a href="#chart">ICMA chart</a><a href="#analysis">Analysis</a>
+  <a href="#matn">Matn comparison</a><a href="#sources">Sources</a><a href="#method">Method &amp; coverage</a>
+</div></nav>
+<main class="wrap">
+  <section id="overview">
+    <h2>Overview</h2>
+    <div class="card md verdict" id="verdict"></div>
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <section id="presentation">
+    <h2>How this hadith came to be</h2>
+    <div class="pres" id="pres">
+      <div class="stage"><svg class="chart" id="pchart"></svg></div>
+      <aside>
+        <div class="count" id="pcount"></div>
+        <h3 id="ptitle"></h3>
+        <div class="body md" id="pbody"></div>
+        <div class="ctl">
+          <button id="pprev" title="Previous (←)">‹</button>
+          <div class="dots" id="pdots"></div>
+          <button id="pfull" title="Full screen (F)">⤢</button>
+          <button class="primary" id="pnext" title="Next (→)">Next ›</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="chart">
+    <h2>ICMA chart</h2>
+    <div class="toolbar">
+      <label>Bundle <select id="cbundle"></select></label>
+      <label>Min. chains per link <input type="range" id="cmin" min="1" max="5" value="1"> <b id="cminv">1</b></label>
+      <label><input type="checkbox" id="cen"> English names</label>
+      <button id="creset">Reset view</button>
+    </div>
+    <div class="chartbox">
+      <svg class="chart" id="mchart"></svg>
+      <div class="zoom"><button data-z="1.25">+</button><button data-z="0.8">−</button><button data-z="0">⤢</button></div>
+      <div class="info" id="info"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <p class="caption" id="caption"></p>
+  </section>
+
+  <section id="analysis">
+    <h2>Analysis</h2>
+    <div class="md" id="sections"></div>
+  </section>
+
+  <section id="matn">
+    <h2>Matn comparison</h2>
+    <p class="caption" id="matnnote"></p>
+    <div class="scroll"><table class="tbl" id="syn"></table></div>
+  </section>
+
+  <section id="sources">
+    <h2>Sources</h2>
+    <p class="caption">Every report used, in order of the compiler's death. Sigla: bundle letter + number; <b>P</b> = partial chain (kept out of the tree); <b>=A3</b> = the same transmission again (another edition or a repeat by the same author), not counted. Links open the page on shamela.ws.</p>
+    <div class="scroll"><table class="tbl" id="src"></table></div>
+  </section>
+
+  <section id="method">
+    <h2>Method &amp; coverage</h2>
+    <div class="md" id="methodtext"></div>
+  </section>
+</main>
+<footer class="wrap" id="foot"></footer>
+
+<div id="err" style="display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#b3261e;color:#fff;padding:10px 14px;border-radius:8px;font:13px monospace;white-space:pre-wrap"></div>
+<script>
+addEventListener("error", e => { const b = document.getElementById("err"); b.style.display = "block"; b.textContent += `Page error: ${e.message} (line ${e.lineno})
+`; });
+const DATA = /*__DATA__*/null;
+const STATIC = new URLSearchParams(location.search).has("static") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (STATIC) document.documentElement.classList.add("static");
+const A = DATA.a, S = DATA.story, NODES = A.nodes, PROPHET = "@prophet";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SVGNS = "http://www.w3.org/2000/svg";
+
+/* ---------- Arabic normalization (same as the database index) ---------- */
+const DIAC = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
+const LET = {"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ٲ":"ا","ٳ":"ا","ى":"ي","ئ":"ي","ی":"ي","ؤ":"و","ة":"ه","ک":"ك"};
+function norm(s){return String(s||"").replace(DIAC,"").replace(/[أإآٱٲٳىئیؤةک]/g,c=>LET[c]).replace(/[^\p{L}\p{N}\s_]/gu," ").replace(/\s+/g," ").trim();}
+const BYLABEL = {}; for (const k in NODES) { BYLABEL[norm(NODES[k].ar)] = k; BYLABEL[k] = k; if (NODES[k].en) BYLABEL[norm(NODES[k].en).toLowerCase()] = k; }
+BYLABEL["prophet"] = PROPHET; BYLABEL[norm("النبي")] = PROPHET;
+const keyOf = name => BYLABEL[name] || BYLABEL[norm(name)] || BYLABEL[norm(name).toLowerCase()] || null;
+
+/* ---------- mini markdown ---------- */
+function inline(s){
+  return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g,"$1<i>$2</i>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\b(\d{4,7})\b(?=\s*\])/g,"$1");
+}
+function md(src){
+  const L = String(src||"").replace(/\r/g,"").split("\n"); let h = "", i = 0;
+  while (i < L.length) {
+    const l = L[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { const n = Math.min(m[1].length + 2, 6); h += `<h${n} dir="auto">${inline(m[2])}</h${n}>`; i++; continue; }
+    if (/^\s*\|/.test(l)) { const rows = []; while (i < L.length && /^\s*\|/.test(L[i])) rows.push(L[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g,"").split("|").map(c => c.trim());
+      const body = rows.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r)); h += "<table>";
+      body.forEach((r, j) => { h += "<tr>" + cells(r).map(c => j ? `<td dir="auto">${inline(c)}</td>` : `<th dir="auto">${inline(c)}</th>`).join("") + "</tr>"; });
+      h += "</table>"; continue; }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) { const ol = /^\s*\d+\./.test(l); h += ol ? "<ol>" : "<ul>";
+      while (i < L.length && /^\s*([-*]|\d+\.)\s+/.test(L[i])) h += `<li dir="auto">${inline(L[i++].replace(/^\s*([-*]|\d+\.)\s+/,""))}</li>`;
+      h += ol ? "</ol>" : "</ul>"; continue; }
+    if (/^>\s?/.test(l)) { let q = []; while (i < L.length && /^>\s?/.test(L[i])) q.push(L[i++].replace(/^>\s?/,"")); h += `<blockquote dir="auto">${inline(q.join(" "))}</blockquote>`; continue; }
+    const p = []; while (i < L.length && L[i].trim() && !/^(#{1,4}\s|\s*\||\s*([-*]|\d+\.)\s|>)/.test(L[i])) p.push(L[i++]);
+    h += `<p dir="auto">${inline(p.join(" "))}</p>`;
+  }
+  return h;
+}
+
+/* ---------- data helpers ---------- */
+const NARR = A.narrations, FULL = NARR.filter(n => n.full && !n.dup_of && n.bundle);
+const BUNDLE = Object.fromEntries(A.bundles.map(b => [b.id, b]));
+const BYID = Object.fromEntries(NARR.map(n => [n.id, n]));
+const DIVES = new Set((S.dives || []).map(x => BYID[x] ? BYID[x].sig : String(x)));
+const ROLE_OVR = {}; for (const [name, r] of Object.entries(S.roles || {})) { const k = keyOf(name); if (k) ROLE_OVR[k] = r; }
+const VCOL = ["#d1495b","#2e86ab","#66a182","#edae49","#8e6c8a","#3d5a80","#c06c2b","#5c946e"];
+const VERS = Object.keys(A.versions || {}); const vcolor = v => VCOL[VERS.indexOf(v) % VCOL.length];
+function roleOf(k, bids){
+  if (ROLE_OVR[k]) return ROLE_OVR[k];
+  if (k === PROPHET) return "prophet";
+  let r = "";
+  for (const b of A.bundles) { if (bids && !bids.has(b.id)) continue;
+    if (b.cl === k) return b.roles[k] || "CL";
+    if (b.top === k) r = r || "companion";
+    if (b.roles[k] === "PCL") r = (r === "companion" ? r : "PCL");
+    else if (b.roles[k] && !r) r = b.roles[k]; }
+  return r;
+}
+const isComp = k => k !== PROPHET && k.startsWith("@");
+const deathTxt = k => NODES[k].d ? `d. ${NODES[k].d}` : "";
+function shortName(k, en){ const n = NODES[k]; if (k === PROPHET) return en ? "The Prophet ﷺ" : "النبي ﷺ"; return en && n.en ? n.en : n.ar; }
+
+/* ---------- chart engine ---------- */
+const measure = (() => { const c = document.createElement("canvas").getContext("2d");
+  return (t, f) => { c.font = f; return c.measureText(t).width; }; })();
+const FONT_N = '13px "Noto Naskh Arabic","Amiri","Traditional Arabic","Segoe UI",serif', FONT_S = '10px "Segoe UI",system-ui,sans-serif';
+
+function buildGraph(bids, min, reveal = null){
+  const chains = FULL.filter(n => !bids || bids.has(n.bundle));
+  const E = new Map(), pos = {}, order = [];
+  for (const n of chains) {
+    const path = n.chain.concat([n.compiler]), off = path[0] === PROPHET ? 0 : 1;
+    path.forEach((k, i) => { (pos[k] = pos[k] || []).push(i + off); if (!order.includes(k)) order.push(k); });
+    for (let i = 0; i + 1 < path.length; i++) { const id = path[i] + "\u0001" + path[i+1];
+      if (!E.has(id)) E.set(id, {a: path[i], b: path[i+1], sigs: []}); E.get(id).sigs.push(n.sig); }
+  }
+  const edges = [...E.values()].filter(e => e.sigs.length >= min);
+  const used = new Set(); edges.forEach(e => { used.add(e.a); used.add(e.b); });
+  const keys = order.filter(k => used.has(k)); const tier = {};
+  keys.forEach(k => tier[k] = isComp(k) ? 0 : Math.min(...pos[k]));
+  for (let it = 0; it < 60; it++) { let ch = false;
+    for (const e of edges) if (!isComp(e.b) && tier[e.b] <= tier[e.a]) { tier[e.b] = tier[e.a] + 1; ch = true; }
+    if (!ch) break; }
+  let maxT = 0; keys.forEach(k => { if (!isComp(k)) maxT = Math.max(maxT, tier[k]); });
+  keys.forEach(k => { if (isComp(k)) tier[k] = maxT + 1; });
+  if (typeof reveal === "string") reveal = tier[reveal] ?? null;
+  if (reveal !== null) { // lay out only the generations shown, so they are drawn large enough to read
+    const keep = new Set(keys.filter(k => tier[k] <= reveal));
+    keys.splice(0, keys.length, ...keys.filter(k => keep.has(k)));
+    edges.splice(0, edges.length, ...edges.filter(e => keep.has(e.a) && keep.has(e.b)));
+  }
+  const rows = []; keys.forEach(k => (rows[tier[k]] = rows[tier[k]] || []).push(k));
+  for (let t = 0; t < rows.length; t++) rows[t] = rows[t] || [];
+  const T = {}, St = {}; keys.forEach(k => { T[k] = []; St[k] = []; });
+  edges.forEach(e => { St[e.a].push(e.b); T[e.b].push(e.a); });
+  const idx = {}; const setIdx = () => rows.forEach(r => r.forEach((k, i) => idx[k] = (i + .5) / r.length));
+  setIdx();
+  const bary = (k, nb) => nb.length ? nb.reduce((s, x) => s + idx[x], 0) / nb.length : idx[k];
+  for (let it = 0; it < 8; it++) {
+    for (let t = 1; t < rows.length; t++) { rows[t].sort((x, y) => bary(x, T[x]) - bary(y, T[y])); setIdx(); }
+    for (let t = rows.length - 2; t >= 0; t--) { rows[t].sort((x, y) => bary(x, St[x]) - bary(y, St[y])); setIdx(); }
+  }
+  // sizes
+  const W = {}, H = {};
+  keys.forEach(k => { const comp = isComp(k);
+    const sigs = comp ? chains.filter(n => n.compiler === k).map(n => n.sig) : [];
+    NODES[k]._sigs = sigs;
+    const lines = [shortName(k, false), shortName(k, true) !== shortName(k, false) ? shortName(k, true) : "", [deathTxt(k), NODES[k].place].filter(Boolean).join(" · "), comp ? sigs.join(" ").slice(0, 40) : ""];
+    W[k] = Math.max(measure(lines[0], FONT_N), measure(lines[1], FONT_S), measure(lines[2], FONT_S), measure(lines[3], FONT_S)) + 22;
+    H[k] = 26 + (lines[1] ? 12 : 0) + (lines[2] ? 12 : 0) + (lines[3] ? 12 : 0); });
+  // x: bottom row evenly, parents centred over children, then overlaps removed
+  const GAP = 14, X = {}, Y = {}, ROWH = 96;
+  const place = (row, want) => { const r = row.slice().sort((a, b) => want[a] - want[b] || idx[a] - idx[b]);
+    const target = r.reduce((s, k) => s + want[k], 0) / (r.length || 1); let x = -Infinity;
+    r.forEach(k => { x = Math.max(want[k], x === -Infinity ? want[k] : x + GAP + W[k] / 2); X[k] = x; x += W[k] / 2; });
+    const c = r.reduce((s, k) => s + X[k], 0) / (r.length || 1); r.forEach(k => X[k] += target - c); };
+  const bottom = rows[rows.length - 1]; let x0 = 0;
+  bottom.forEach(k => { X[k] = x0 + W[k] / 2; x0 += W[k] + GAP; });
+  for (let t = rows.length - 2; t >= 0; t--) { const want = {};
+    rows[t].forEach(k => { const s = St[k].filter(x => X[x] !== undefined); want[k] = s.length ? s.reduce((a, x) => a + X[x], 0) / s.length : (x0 / 2); });
+    place(rows[t], want); }
+  for (let t = 1; t < rows.length - 1; t++) { const want = {}; // gentle downward pass for nodes with no students drawn
+    rows[t].forEach(k => { const s = St[k], tt = T[k]; want[k] = s.length ? X[k] : tt.reduce((a, x) => a + X[x], 0) / (tt.length || 1); });
+    place(rows[t], want); }
+  let y = 0; rows.forEach((r, t) => { const h = Math.max(...r.map(k => H[k]), 30); r.forEach(k => Y[k] = y + h / 2); y += h + ROWH - 30; });
+  return {keys, edges, tier, X, Y, W, H, rows, chains, T, St};
+}
+
+function el(tag, attrs, parent){ const e = document.createElementNS(SVGNS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (parent) parent.appendChild(e); return e; }
+
+class Chart {
+  constructor(svg, opts = {}){ this.svg = svg; this.opts = opts; this.en = false; this.vb = null; this.anim = null;
+    svg.innerHTML = ""; const defs = el("defs", {}, svg);
+    const mk = el("marker", {id: svg.id + "-arr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 9, markerHeight: 9, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse"}, defs);
+    el("path", {d: "M0,0 L10,5 L0,10 z", fill: "#8b929c"}, mk);
+    this.g = el("g", {}, svg); this.pan(); }
+  draw(bids, min, reveal = null){
+    const G = this.G = buildGraph(bids, min, reveal), g = this.g; g.innerHTML = ""; this.bids = bids;
+    this.ge = el("g", {}, g); this.gn = el("g", {}, g); this.nodeEl = {}; this.edgeEl = [];
+    for (const e of G.edges) {
+      const x1 = G.X[e.a], y1 = G.Y[e.a] + G.H[e.a] / 2, x2 = G.X[e.b], y2 = G.Y[e.b] - G.H[e.b] / 2 - 2, my = (y1 + y2) / 2;
+      const grp = el("g", {class: "e"}, this.ge); const n = e.sigs.length;
+      const dive = e.sigs.every(s => DIVES.has(s));
+      el("path", {d: `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`, fill: "none", stroke: dive ? "#b5651d" : "#8b929c",
+        "stroke-width": 1.1 + 1.7 * Math.log2(n), "stroke-dasharray": dive ? "6 4" : "", "marker-end": `url(#${this.svg.id}-arr)`, opacity: .85}, grp);
+      if (n > 1) { const t = el("text", {x: (x1 + x2) / 2 + 3, y: my + 4, class: "cnt"}, grp); t.textContent = n; }
+      el("title", {}, grp).textContent = `${shortName(e.a, true)} → ${shortName(e.b, true)}: ${n} chain${n > 1 ? "s" : ""} (${e.sigs.join(", ")})`;
+      this.edgeEl.push({e, grp});
+    }
+    for (const k of G.keys) {
+      const n = NODES[k], role = roleOf(k, bids), comp = isComp(k), w = G.W[k], h = G.H[k];
+      const st = nodeStyle(role, comp);
+      const grp = el("g", {class: "n", transform: `translate(${G.X[k]},${G.Y[k]})`, style: "cursor:pointer"}, this.gn);
+      el("rect", {x: -w / 2, y: -h / 2, width: w, height: h, rx: comp ? 3 : 9, fill: st.fill, stroke: st.stroke,
+        "stroke-width": st.sw, "stroke-dasharray": st.dash || ""}, grp);
+      let ty = -h / 2 + 17; const tt = el("text", {x: 0, y: ty, "text-anchor": "middle", "font-size": 13.5, fill: st.text, "font-weight": st.bold ? 700 : 500}, grp);
+      tt.textContent = shortName(k, this.en);
+      const alt = shortName(k, !this.en);
+      if (alt !== tt.textContent && n.en) { ty += 12; const s = el("text", {x: 0, y: ty, "text-anchor": "middle", class: "sub", fill: st.text}, grp); s.textContent = alt; if (st.text === "#fff") s.setAttribute("style", "fill:#e8efe9"); }
+      const meta = [deathTxt(k), n.place].filter(Boolean).join(" · ");
+      if (meta) { ty += 12; const s = el("text", {x: 0, y: ty, "text-anchor": "middle", class: "sub"}, grp); s.textContent = meta; if (st.text === "#fff") s.setAttribute("style", "fill:#e8efe9"); }
+      if (comp) { ty += 12; const s = el("text", {x: 0, y: ty, "text-anchor": "middle", class: "sub"}, grp); s.textContent = n._sigs.join(" ").slice(0, 40);
+        const vs = [...new Set(G.chains.filter(c => c.compiler === k && c.version).map(c => c.version))];
+        vs.forEach((v, i) => el("circle", {cx: -w / 2 + 7 + i * 9, cy: -h / 2 + 7, r: 3.6, fill: vcolor(v)}, grp)); }
+      el("title", {}, grp).textContent = `${n.ar}${n.en ? " — " + n.en : ""}${role ? " [" + role + "]" : ""}`;
+      grp.addEventListener("click", ev => { ev.stopPropagation(); this.opts.onNode && this.opts.onNode(k); });
+      this.nodeEl[k] = grp;
+    }
+    this.bounds = this.bbox(G.keys); if (!this.vb) this.setVB(this.bounds, false);
+  }
+  bbox(keys){ const G = this.G; let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+    keys.forEach(k => { if (G.X[k] === undefined) return; a = Math.min(a, G.X[k] - G.W[k] / 2); c = Math.max(c, G.X[k] + G.W[k] / 2); b = Math.min(b, G.Y[k] - G.H[k] / 2); d = Math.max(d, G.Y[k] + G.H[k] / 2); });
+    if (a === Infinity) return [0, 0, 100, 100];
+    const p = 30; return [a - p, b - p, c - a + 2 * p, d - b + 2 * p]; }
+  setVB(v, animate = true){
+    const r = this.svg.getBoundingClientRect(), ar = (r.width || 800) / (r.height || 500);
+    let [x, y, w, h] = v;
+    if (w < 760) { x -= (760 - w) / 2; w = 760; } if (h < 420) { y -= (420 - h) / 2; h = 420; } // never zoom in too far
+    if (w / h < ar) { const nw = h * ar; x -= (nw - w) / 2; w = nw; } else { const nh = w / ar; y -= (nh - h) / 2; h = nh; }
+    const to = [x, y, w, h], from = this.vb || to; cancelAnimationFrame(this.anim);
+    if (!animate || STATIC) { this.vb = to; this.svg.setAttribute("viewBox", to.join(" ")); return; }
+    const t0 = performance.now(), D = 600;
+    const step = t => { const p = Math.min(1, (t - t0) / D), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      this.vb = from.map((f, i) => f + (to[i] - f) * e); this.svg.setAttribute("viewBox", this.vb.join(" ")); if (p < 1) this.anim = requestAnimationFrame(step); };
+    this.anim = requestAnimationFrame(step); }
+  fit(keys){ this.setVB(this.bbox(keys || this.G.keys)); }
+  zoom(f){ if (!f) return this.fit(); const [x, y, w, h] = this.vb; const nw = w / f, nh = h / f; this.setVB([x + (w - nw) / 2, y + (h - nh) / 2, nw, nh]); }
+  pan(){ let s = null; const svg = this.svg;
+    svg.addEventListener("pointerdown", e => { if (e.button) return; s = {x: e.clientX, y: e.clientY, vb: this.vb.slice()}; svg.setPointerCapture(e.pointerId); });
+    svg.addEventListener("pointermove", e => { if (!s) return; const r = svg.getBoundingClientRect(), k = s.vb[2] / r.width;
+      this.vb = [s.vb[0] - (e.clientX - s.x) * k, s.vb[1] - (e.clientY - s.y) * k, s.vb[2], s.vb[3]]; svg.setAttribute("viewBox", this.vb.join(" ")); });
+    svg.addEventListener("pointerup", () => s = null);
+    svg.addEventListener("wheel", e => { e.preventDefault(); const r = svg.getBoundingClientRect(), f = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      const [x, y, w, h] = this.vb, px = x + (e.clientX - r.left) / r.width * w, py = y + (e.clientY - r.top) / r.height * h;
+      this.vb = [px - (px - x) / f, py - (py - y) / f, w / f, h / f]; svg.setAttribute("viewBox", this.vb.join(" ")); }, {passive: false}); }
+  /* focus: highlight some nodes (and chains through them when trace) ; reveal: hide tiers below a level */
+  view({focus = [], trace = [], reveal = null} = {}){
+    const G = this.G; let showN = new Set(G.keys);
+    if (reveal !== null) showN = new Set(G.keys.filter(k => G.tier[k] <= reveal));
+    let litN = null, litE = null;
+    if (trace.length) { litN = new Set(); litE = new Set();
+      const sigs = new Set(G.chains.filter(c => trace.some(t => c.chain.includes(t) || c.compiler === t)).map(c => c.sig));
+      G.edges.forEach((e, i) => { if (e.sigs.some(s => sigs.has(s))) { litE.add(i); litN.add(e.a); litN.add(e.b); } }); }
+    if (focus.length) { litN = litN || new Set(); litE = litE || new Set(); focus.forEach(k => litN.add(k));
+      if (!trace.length) G.edges.forEach((e, i) => { if (litN.has(e.a) && litN.has(e.b)) litE.add(i); }); }
+    for (const k of G.keys) { const c = this.nodeEl[k].classList; c.toggle("hid", !showN.has(k)); c.toggle("dim", !!litN && !litN.has(k)); }
+    this.edgeEl.forEach(({e, grp}, i) => { grp.classList.toggle("hid", !(showN.has(e.a) && showN.has(e.b))); grp.classList.toggle("dim", !!litE && !litE.has(i)); });
+    const vis = G.keys.filter(k => showN.has(k)); return {vis, lit: litN ? [...litN].filter(k => showN.has(k)) : vis};
+  }
+}
+function nodeStyle(role, comp){
+  if (comp) return {fill: "#f1f0ec", stroke: "#6b6b6b", sw: 1.2, text: "#1d232b"};
+  switch (role) {
+    case "prophet": return {fill: "#1f5130", stroke: "#1f5130", sw: 1.5, text: "#fff", bold: true};
+    case "companion": return {fill: "#2f6f5e", stroke: "#2f6f5e", sw: 1.5, text: "#fff", bold: true};
+    case "CL": return {fill: "#f2b632", stroke: "#8a5a00", sw: 2.4, text: "#1d232b", bold: true};
+    case "seeming CL": return {fill: "#fde6b0", stroke: "#c98a00", sw: 2, dash: "5 3", text: "#1d232b", bold: true};
+    case "PCL": return {fill: "#d6e6fb", stroke: "#3b6fb6", sw: 1.6, text: "#1d232b"};
+    case "collector": return {fill: "#f3f3f3", stroke: "#9a9a9a", sw: 1.2, dash: "3 3", text: "#1d232b"};
+    case "dive": return {fill: "#fff", stroke: "#b5651d", sw: 1.6, dash: "5 3", text: "#1d232b"};
+    default: return {fill: "#fff", stroke: "#b8bcc4", sw: 1.1, text: "#1d232b"};
+  }
+}
+
+/* ---------- header + overview ---------- */
+const meta = A.db || {}, waves = meta.waves || [];
+const doneW = waves.filter(w => w.complete), maxDone = doneW.length ? Math.max(...doneW.map(w => w.max_death)) : null;
+$("#t-en").textContent = A.title_en || A.title_ar || "ICMA report";
+$("#t-ar").textContent = A.title_en ? A.title_ar : "";
+$("#t-sub").textContent = S.subtitle || "";
+$("#eyebrow").textContent = `Isnad-cum-matn analysis · ${A.built}`;
+$("#verdict").innerHTML = md(S.verdict || "_No summary written yet: add `verdict` to story.json._");
+const compilers = new Set(FULL.map(n => n.compiler)), early = NARR.filter(n => n.death).sort((a, b) => a.death - b.death)[0];
+const auto = [[NARR.length, "reports collected"], [FULL.length, "independent complete chains"], [A.bundles.length, "bundles (earliest authorities)"],
+  [compilers.size, "compilers"], [early ? `d. ${early.death}` : "–", `earliest source: ${early ? early.author : ""}`]];
+A.bundles.slice(0, 3).forEach(b => { if (b.cl) auto.push([shortName(b.cl, !!NODES[b.cl].en) + (NODES[b.cl].d ? ` (d. ${NODES[b.cl].d})` : ""), `${roleOf(b.cl, new Set([b.id]))} of bundle ${b.id} (${shortName(b.top, true)})`]); });
+const facts = (S.key_facts && S.key_facts.length) ? S.key_facts.map(f => Array.isArray(f) ? [f[1], f[0]] : [f.value, f.label]) : auto;
+$("#facts").innerHTML = facts.map(([v, l]) => `<div class="fact"><b dir="auto">${inline(String(v))}</b><span>${inline(l)}</span></div>`).join("");
+$("#sections").innerHTML = (S.sections || []).map(s => `<h3 dir="auto">${inline(s.title || "")}</h3>${md(s.body)}`).join("");
+
+/* ---------- presentation ---------- */
+function autoSlides(){
+  const sl = [], b0 = A.bundles[0];
+  const first = NARR.filter(n => n.own).sort((a, b) => (a.death || 9999) - (b.death || 9999))[0];
+  sl.push({title: "The report", body: (first ? `> ${first.matn.slice(0, 400)}\n\n— ${first.author} (d. ${first.death}), *${first.book}* ${first.ref}\n\n` : "") +
+    `${NARR.length} reports were collected; ${FULL.length} independent complete chains form ${A.bundles.length} bundle(s).`, reveal: 1});
+  A.bundles.slice(0, 4).forEach(b => {
+    sl.push({title: `Bundle ${b.id}: ${shortName(b.top, true)}`, body: `${b.chains} chains reach ${b.compilers} compilers through ${shortName(b.top, true)}.`, bundle: b.id, focus: [b.top], trace: [b.top]});
+    if (b.cl) sl.push({title: `${b.cl_kind}: ${shortName(b.cl, true)}`, body: `The earliest narrator in bundle ${b.id} from whom the transmission branches: ${b.stats[b.cl].students} students, ${b.stats[b.cl].pcl_students} of whom branch again.`, bundle: b.id, trace: [b.cl], focus: [b.cl]});
+  });
+  sl.push({title: "The whole picture", body: "All bundles together. Use the full chart below to explore each line.", bundle: "all"});
+  return sl;
+}
+const SLIDES = (S.slides && S.slides.length ? S.slides : autoSlides());
+const pchart = new Chart($("#pchart")); let cur = -1, curB = null;
+function toKeys(list){ return (list || []).map(keyOf).filter(Boolean); }
+function showSlide(i){
+  i = Math.max(0, Math.min(SLIDES.length - 1, i)); const s = SLIDES[i];
+  const bsel = !s.bundle || s.bundle === "all" ? null : new Set(String(s.bundle).split(/[ ,]+/));
+  let reveal = null;
+  if (s.reveal !== undefined && s.reveal !== null && s.reveal !== "all") reveal = typeof s.reveal === "number" ? s.reveal : keyOf(s.reveal);
+  const bkey = (bsel ? [...bsel].join() : "all") + "|" + reveal + "|" + (s.min || 1);
+  if (bkey !== curB || cur < 0) { pchart.draw(bsel, s.min || 1, reveal); curB = bkey; }
+  const r = pchart.view({focus: toKeys(s.focus), trace: toKeys(s.trace)});
+  pchart.fit(s.zoom && r.lit.length ? r.lit : r.vis);
+  cur = i; $("#pcount").textContent = `${i + 1} / ${SLIDES.length}`; $("#ptitle").textContent = s.title || "";
+  $("#pbody").innerHTML = md(s.body || ""); $("#pbody").scrollTop = 0;
+  $("#pdots").innerHTML = SLIDES.map((_, j) => `<i class="${j === i ? "on" : ""}" data-i="${j}" title="${esc(SLIDES[j].title || "")}"></i>`).join("");
+  $("#pnext").textContent = i === SLIDES.length - 1 ? "Start again" : "Next ›";
+}
+$("#pnext").onclick = () => showSlide(cur === SLIDES.length - 1 ? 0 : cur + 1);
+$("#pprev").onclick = () => showSlide(cur - 1);
+$("#pdots").onclick = e => { if (e.target.dataset.i) showSlide(+e.target.dataset.i); };
+$("#pfull").onclick = () => { $("#pres").classList.toggle("full"); curB = null; setTimeout(() => showSlide(cur), 50); };
+document.addEventListener("keydown", e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const r = $("#pres").getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); showSlide(cur + 1); }
+  if (e.key === "ArrowLeft") showSlide(cur - 1);
+  if (e.key === "f" || e.key === "F") $("#pfull").click();
+  if (e.key === "Escape") { $("#pres").classList.remove("full"); setTimeout(() => showSlide(cur), 50); }
+});
+
+/* ---------- full chart ---------- */
+const mchart = new Chart($("#mchart"), {onNode: k => info(k)});
+$("#cbundle").innerHTML = `<option value="all">All bundles (${FULL.length} chains)</option>` +
+  A.bundles.map(b => `<option value="${b.id}">${b.id}: ${esc(shortName(b.top, false))}${NODES[b.top].en ? " – " + esc(NODES[b.top].en) : ""} (${b.chains})</option>`).join("");
+function drawMain(fit = true){ const v = $("#cbundle").value; mchart.en = $("#cen").checked;
+  mchart.draw(v === "all" ? null : new Set([v]), +$("#cmin").value); mchart.view({}); if (fit) mchart.fit(); }
+$("#cbundle").onchange = () => { $("#info").style.display = "none"; drawMain(); };
+$("#cmin").oninput = () => { $("#cminv").textContent = $("#cmin").value; drawMain(); };
+$("#cen").onchange = () => drawMain(false);
+$("#creset").onclick = () => { $("#info").style.display = "none"; mchart.view({}); mchart.fit(); };
+document.querySelectorAll(".zoom button").forEach(b => b.onclick = () => mchart.zoom(+b.dataset.z));
+$("#mchart").addEventListener("click", () => { $("#info").style.display = "none"; mchart.view({}); });
+function info(k){
+  const n = NODES[k], G = mchart.G, role = roleOf(k, mchart.bids);
+  const through = G.chains.filter(c => c.chain.includes(k) || c.compiler === k);
+  const cnt = arr => { const m = {}; arr.forEach(x => m[x] = (m[x] || 0) + 1); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const studs = cnt(G.edges.filter(e => e.a === k).flatMap(e => e.sigs.map(() => e.b)));
+  const teach = cnt(G.edges.filter(e => e.b === k).flatMap(e => e.sigs.map(() => e.a)));
+  const li = list => list.map(([x, c]) => `<li><span class="arx">${esc(NODES[x].ar)}</span>${NODES[x].en ? " – " + esc(NODES[x].en) : ""} <b>${c}</b></li>`).join("");
+  $("#info").innerHTML = `<button class="x" onclick="this.parentNode.style.display='none'">×</button><h4>${esc(n.ar)}</h4>
+    <div>${esc(n.en || "")} ${[deathTxt(k), n.place].filter(Boolean).map(esc).join(" · ")}</div>
+    ${role ? `<div><span class="tag">${esc(role)}</span></div>` : ""}${n.note ? `<p>${inline(n.note)}</p>` : ""}
+    <p><b>${through.length}</b> chain(s) through this ${isComp(k) ? "compiler" : "narrator"} in this view.</p>
+    ${teach.length ? `<b>From</b><ul>${li(teach)}</ul>` : ""}${studs.length ? `<b>To</b><ul>${li(studs)}</ul>` : ""}
+    <b>Chains</b><div>${through.map(c => `<a href="#row-${c.id}" title="${esc(c.book)}">${c.sig}</a>`).join(" ")}</div>
+    <p><button id="trace">Highlight these chains</button></p>`;
+  $("#info").style.display = "block";
+  $("#trace").onclick = () => mchart.view({trace: [k], focus: [k]});
+}
+const legendItems = [["#1f5130", "#1f5130", "Prophet"], ["#2f6f5e", "#2f6f5e", "Companion / earliest authority"], ["#f2b632", "#8a5a00", "Common link (CL)"],
+  ["#fde6b0", "#c98a00", "Seeming CL", "dashed"], ["#d6e6fb", "#3b6fb6", "Partial common link (PCL)"], ["#fff", "#b8bcc4", "Narrator"], ["#f1f0ec", "#6b6b6b", "Compiler (sigla below the name)"]];
+$("#legend").innerHTML = legendItems.map(([f, s, t, d]) => `<span><i class="sw" style="background:${f};border-color:${s};${d ? "border-style:dashed" : ""}"></i>${t}</span>`).join("") +
+  `<span><svg width="30" height="10"><path d="M0,5 H30" stroke="#8b929c" stroke-width="3"/></svg>line width = number of independent chains</span>` +
+  `<span><svg width="30" height="10"><path d="M0,5 H30" stroke="#b5651d" stroke-width="2" stroke-dasharray="6 4"/></svg>dive</span>` +
+  VERS.map(v => `<span><i class="sw" style="background:${vcolor(v)};border-color:${vcolor(v)};width:10px;height:10px;border-radius:50%"></i>${esc(A.versions[v].en || v)}</span>`).join("");
+$("#caption").innerHTML = inline(`Time runs from top (the earliest authority) to bottom (the compilers). One box is one person; one line is one teacher-to-student transmission, counted once per independent chain. Partial chains and repeats of the same transmission are left out of the tree (see Sources). Coverage: ${meta.reports ? meta.reports.toLocaleString() : "?"} screened reports${maxDone ? ` from works by authors who died by ${maxDone} AH` : ""}. Roles are ${Object.keys(ROLE_OVR).length ? "set by the analyst" : "automatic candidates"} following Juynboll's terms. Drag to pan, scroll to zoom, click a box for its chains.`);
+
+/* ---------- matn table ---------- */
+const ELS = A.elements || [];
+$("#matnnote").innerHTML = inline(ELS.length
+  ? "One row per independent chain, grouped by bundle and by the line it follows below the common link (the unit of the matn test). ✓ element present in the matn; · absent; ~ the compiler gives no full text of his own (he refers to an earlier wording with *mithluhu*, *nahwahu* and so on). Matn variation that follows these lines is the evidence ICMA looks for."
+  : "Every independent chain's text, grouped by bundle and line. No matn elements were defined for this report.");
+(function(){
+  const rows = NARR.filter(n => !n.dup_of);
+  const lineOf = n => { const b = BUNDLE[n.bundle]; if (!b || !b.cl) return ""; const p = n.chain.filter(k => k !== PROPHET).concat([n.compiler]);
+    const i = p.indexOf(b.cl); return i < 0 ? "(avoids the CL)" : (p[i + 1] ? shortName(p[i + 1], false) : ""); };
+  let h = `<thead><tr><th>Siglum</th><th>Line below the CL</th><th>Compiler</th>${ELS.map(e => `<th title="${esc(e.ar || "")}">${esc(e.en || e.key)}</th>`).join("")}<th>Matn</th></tr></thead><tbody>`;
+  const groups = [...A.bundles.map(b => b.id), ""];
+  for (const g of groups) {
+    const sub = rows.filter(n => (n.bundle || "") === g); if (!sub.length) continue;
+    sub.forEach(n => n._line = g ? lineOf(n) : ""); sub.sort((a, b) => a._line.localeCompare(b._line) || a.sig.localeCompare(b.sig, undefined, {numeric: true}));
+    h += `<tr class="grp"><td colspan="${4 + ELS.length}">${g ? `Bundle ${g}: <span class="arx">${esc(NODES[BUNDLE[g].top].ar)}</span>${BUNDLE[g].cl ? ` · CL candidate: <span class="arx">${esc(NODES[BUNDLE[g].cl].ar)}</span>` : ""}` : "Partial chains"}</td></tr>`;
+    for (const n of sub) h += `<tr><td class="sig"><a href="#row-${n.id}">${n.sig}</a>${DIVES.has(n.sig) ? '<span class="tag">dive</span>' : ""}</td><td class="chain">${esc(n._line)}</td><td>${esc(NODES[n.compiler].en || NODES[n.compiler].ar)} <span class="tag">d. ${n.death ?? "?"}</span></td>` +
+      ELS.map(e => n.el.includes(e.key) ? '<td class="y">✓</td>' : (n.own || (e.in && e.in !== "matn")) ? '<td class="no">·</td>' : '<td class="na">~</td>').join("") +
+      `<td class="matn">${n.own ? esc(n.matn.slice(0, 260)) + (n.matn.length > 260 ? "…" : "") : `<span class="tag">${esc(n.mref || "no own text")}</span> ${esc(n.matn.slice(0, 120))}`}</td></tr>`;
+  }
+  $("#syn").innerHTML = h + "</tbody>";
+})();
+
+/* ---------- sources ---------- */
+(function(){
+  const rows = NARR.slice().sort((a, b) => (a.death || 9999) - (b.death || 9999) || a.sig.localeCompare(b.sig, undefined, {numeric: true}));
+  let h = `<thead><tr><th>Siglum</th><th>Compiler &amp; work</th><th>Chain (earliest first)</th><th>Matn</th></tr></thead><tbody>`;
+  for (const n of rows) {
+    const chain = n.chain.map(k => esc(NODES[k].ar)).join(" ← ");
+    h += `<tr id="row-${n.id}"><td class="sig">${n.sig}${DIVES.has(n.sig) ? '<span class="tag">dive</span>' : ""}<div class="tag">${esc(n.asc)}</div></td>
+      <td><b>${esc(n.author)}</b> (d. ${n.death ?? "?"})<br><span class="arx">${esc(n.book)}</span> ${esc(n.ref)}<br><a href="${n.url}" target="_blank" rel="noopener">shamela.ws</a> · id ${n.id}${n.version ? ` <span class="tag" style="background:${vcolor(n.version)};color:#fff">${esc(A.versions[n.version]?.en || n.version)}</span>` : ""}</td>
+      <td class="chain">${chain}</td>
+      <td class="matn"><details><summary>${esc((n.matn || n.mref || "—").slice(0, 90))}…</summary>${esc(n.matn)}${n.mref ? `<div class="tag">${esc(n.mref)}</div>` : ""}<div style="font-size:13px;color:#5d6672;margin-top:6px">${esc(n.isnad)}</div>${n.note ? `<div class="tag">${esc(n.note)}</div>` : ""}</details></td></tr>`;
+  }
+  $("#src").innerHTML = h + "</tbody>";
+  const t = () => { document.querySelectorAll("tr.tgt").forEach(r => r.classList.remove("tgt")); const r = location.hash.startsWith("#row-") && document.getElementById(location.hash.slice(1)); if (r) r.classList.add("tgt"); };
+  addEventListener("hashchange", t); t();
+})();
+
+/* ---------- method ---------- */
+(function(){
+  const cov = waves.map(w => `| ${w.label} | authors d. ≤ ${w.max_death} AH | ${w.reports.toLocaleString()} | ${w.complete ? "complete" : (100 * w.pages_done / Math.max(1, w.pages)).toFixed(1) + "% of pages screened"} |`).join("\n");
+  $("#methodtext").innerHTML = md(`### What was searched
+**Definition of the report.** ${A.definition || "—"}
+
+${(A.searches || []).length ? "**Searches run:**\n" + A.searches.map(s => "- " + s).join("\n") : ""}
+
+### Coverage of the database
+${meta.reports ? meta.reports.toLocaleString() : "?"} reports with chains, extracted page by page from the hadith-bearing books of al-Maktaba al-Shamila (database built ${meta.built || "?"}).
+
+| Wave | Works | Reports | Status |
+|---|---|---|---|
+${cov}
+
+Works outside the screened waves (later collections such as al-Tabarani, al-Hakim, al-Bayhaqi, unless screened) and books absent from Shamela are not covered, and a missing collection can hide a partial common link.
+
+### Method
+Chains are grouped into **bundles** by their earliest authority and drawn from the top (earliest) to the bottom (compilers), one generation per row. The **common link (CL)** is the earliest narrator from whom the transmission branches to several students who branch again; **partial common links (PCLs)** branch below it; a **dive** reaches the earliest authority while avoiding the CL; a **spider** has single strands only. The **matn test** asks whether variation in the text follows these lines: if each PCL's students share wording the others lack, the elements common to all lines go back to the CL, and that version can be dated to his lifetime (Motzki, Görke). For Juynboll the CL is normally the originator of the wording; for Motzki and Görke he is its earliest datable collector. Neither reading proves the event itself.
+
+Chains and narrator identifications were extracted automatically from the printed text and checked by the analyst only where stated; death dates and places come from the standard biographical works (al-Mizzi, Ibn Hajar) as known to the analyst and should be verified for any conclusion that depends on them.
+
+${S.caveats ? "### Caveats\n" + S.caveats : ""}`);
+  $("#foot").innerHTML = `Generated ${esc(A.built)} with the ICMA skill · data: al-Maktaba al-Shamila via the screened hadith corpus · ${NARR.length} reports`;
+})();
+
+/* ---------- nav + start ---------- */
+const secs = [...document.querySelectorAll("main section")], links = [...document.querySelectorAll("nav.tabs a")];
+addEventListener("scroll", () => { let on = secs[0].id; secs.forEach(s => { if (s.getBoundingClientRect().top < 120) on = s.id; });
+  links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + on)); }, {passive: true});
+addEventListener("resize", () => { if (cur >= 0) showSlide(cur); });
+drawMain();
+(function(){ const q = new URLSearchParams(location.search);
+  if (q.has("present")) $("#pres").classList.add("full");
+  showSlide(q.has("slide") ? (+q.get("slide") || 1) - 1 : 0);
+  if (q.has("slide") && !q.has("present")) $("#presentation").scrollIntoView(); })();
+</script>
+</body>
+</html>

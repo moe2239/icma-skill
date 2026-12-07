@@ -1,0 +1,6 @@
+data/
+dist/
+reports/
+__pycache__/
+*.pyc
+*.part
