@@ -8,6 +8,7 @@
   },
   "homepage": "https://github.com/moe2239/icma-skill",
   "repository": "https://github.com/moe2239/icma-skill",
+  "license": "MIT",
   "keywords": [
     "hadith",
     "isnad",

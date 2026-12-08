@@ -12,6 +12,7 @@ pre-screened database of the early hadith collections.
 <!-- badges:end -->
 
 [![YouTube: MuhammadfromGOD](https://img.shields.io/badge/YouTube-MuhammadfromGOD-ff0000?logo=youtube&logoColor=white)](https://www.youtube.com/@MuhammadfromGOD)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE) [![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey)](LICENSE-DATA.md)
 
 <img src="docs/presentation.png" alt="Presentation slide: Yaḥyā b. Saʿīd as the common link of «إنما الأعمال بالنيات»" width="860">
 
@@ -134,6 +135,12 @@ text; it does not prove that the event it describes happened. The full method is
 - Narrators' death dates come from Claude's own knowledge of the biographical sources. Check them wherever an
   exact year matters.
 </details>
+
+## License
+
+The code is under the [MIT License](LICENSE). The database, the examples and the method texts are under
+[CC BY 4.0](LICENSE-DATA.md): use them freely, with credit. The source texts come from al-Maktaba al-Shāmila
+and stay under their own terms.
 
 ---
 
