@@ -1,11 +1,13 @@
 """Download the screened hadith database (once) and check it.
 
-    python setup_db.py            # download if missing, then print coverage
-    python setup_db.py --force    # download again (e.g. after a new wave was released)
+    python setup_db.py              # print coverage; if not installed, say where it would go and ask
+    python setup_db.py --yes        # install to the default folder without asking
+    python setup_db.py --dir FOLDER # install to FOLDER, and remember it (in ~/.icma/location.txt)
+    python setup_db.py --force      # download again (e.g. after a new wave was released)
     python setup_db.py --from FILE.sqlite.xz   # install from a file you already downloaded
-    python setup_db.py --no-check # skip the check for a newer skill or database on GitHub
+    python setup_db.py --no-check   # skip the check for a newer skill or database on GitHub
 
-The file goes to the path printed below (ICMA_DB, or <repo>/data/). About 1 GB once unpacked.
+About 100 MB to download and 700 MB once unpacked. Where it goes: see icmalib.db_path().
 """
 import argparse
 import json
@@ -18,7 +20,7 @@ import urllib.request
 from pathlib import Path
 
 from check_updates import report as check_updates
-from icmalib import DB_URL, db_path
+from icmalib import DB_NAME, DB_URL, LOCATION_FILE, db_path
 
 
 def progress(done: int, total: int, t0: float) -> None:
@@ -73,8 +75,31 @@ def main() -> None:
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--from", dest="src", help="a local hadith_icma.sqlite.xz")
     ap.add_argument("--no-check", action="store_true", help="do not look for updates on GitHub")
+    ap.add_argument("--dir", help="folder for the database; remembered for later runs")
+    ap.add_argument("--yes", "-y", action="store_true", help="install to the default folder without asking")
     a = ap.parse_args()
+    if a.dir:
+        folder = Path(a.dir).expanduser().resolve()
+        LOCATION_FILE.parent.mkdir(parents=True, exist_ok=True)
+        LOCATION_FILE.write_text(str(folder), encoding="utf-8")
+        print(f"Database folder set to {folder} (remembered in {LOCATION_FILE})")
     dest = db_path()
+    if not dest.exists() and not (a.dir or a.yes or a.src):
+        if not sys.stdin.isatty():
+            # Run by Claude: let the user decide where 700 MB go.
+            print(f"The hadith database is not installed yet. It is about 100 MB to download and 700 MB on disk."
+                  f"\nDefault folder: {dest.parent}"
+                  f"\nAsk the user whether that folder is fine, then run this again with --yes, or with --dir FOLDER.")
+            sys.exit(2)
+        answer = input(f"Install the database (100 MB download, 700 MB on disk) to {dest.parent}?"
+                       f"\nPress Enter for yes, or type another folder: ").strip().strip('"')
+        if answer.lower() in ("n", "no"):
+            sys.exit("Not installed.")
+        if answer and answer.lower() not in ("y", "yes"):
+            folder = Path(answer).expanduser().resolve()
+            LOCATION_FILE.parent.mkdir(parents=True, exist_ok=True)
+            LOCATION_FILE.write_text(str(folder), encoding="utf-8")
+            dest = folder / DB_NAME
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists() and not a.force and not a.src:
         coverage(dest)

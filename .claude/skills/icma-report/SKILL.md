@@ -20,13 +20,15 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
 
 ## Steps
 
-1. **Database and updates.** Run `python S/setup_db.py`. If the database is missing it downloads it once
-   (~100 MB), then prints the coverage. Note which waves are complete; it goes into the report.
+1. **Database and updates.** Run `python S/setup_db.py`. It prints the coverage; note which waves are
+   complete, because it goes into the report. If the database is not installed yet, it exits with the folder
+   it would use (100 MB download, 700 MB on disk). Ask the user whether that folder is fine. Then run it again
+   with `--yes`, or with `--dir FOLDER` for the folder they name (it is remembered).
    It then checks GitHub for a newer skill or database ("Updates:"). If one is available, tell the user in a
    line or two what is new (the changelog lines or the new database version) and ask whether to update first.
-   Do not update without their yes. If they agree: for the skill, run the `git pull` it prints and then read
-   this SKILL.md and the reference files again, since the steps may have changed; for the database, run
-   `python S/setup_db.py --force`. A report made with an older database says so through its coverage section.
+   Do not update without their yes. If they agree: for the skill, run the command it prints; after a
+   `git pull` read this SKILL.md and the reference files again, and after a plugin update tell the user to
+   restart Claude Code. For the database, run `python S/setup_db.py --force`. A report made with an older database says so through its coverage section.
    If the check could not reach GitHub, carry on without mentioning it.
 
 2. **Pin down the hadith.** From the user's words, establish the Arabic wording and its clauses. If the user
@@ -57,8 +59,8 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
    and the evidence against it. Cite sigla (A3) or report ids for every claim, and give both the Juynboll and
    the Motzki/Görke reading of the CL where they differ.
 
-7. **Render** with `python S/icma.py render SLUG` and fix any names it reports as not found. Open
-   `reports/SLUG/index.html` in the browser if you can, and give the user the path. Report the CL and its
+7. **Render** with `python S/icma.py render SLUG` and fix any names it reports as not found. Open the
+   `index.html` it prints in the browser if you can, and give the user the path. Report the CL and its
    date in one or two sentences, and state the coverage.
 
 `examples/niyyat/` in the repository is a finished example (selection.json, story.json, index.html).
@@ -76,4 +78,5 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
   are the complete ones), and later collections may add PCLs.
 - If the hadith has fewer than about three independent chains, say that ICMA cannot date it, and still render
   the page with what there is.
-- Save reports under `<repo>/reports/` (the default). Do not write into the skill folder.
+- Save reports where `icma.py new` puts them: `<clone>/reports/` in a clone of the repository, otherwise
+  `icma-reports/` in the current folder. Do not write into the skill folder: a plugin update replaces it.

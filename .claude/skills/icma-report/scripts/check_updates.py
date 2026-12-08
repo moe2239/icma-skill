@@ -20,6 +20,7 @@ import urllib.request
 from icmalib import DB_SCHEMA, REPO_DIR, SKILL_DIR, db_path
 
 GITHUB = "moe2239/icma-skill"
+MARKETPLACE, PLUGIN = "icma-skill", "icma"  # names in .claude-plugin/marketplace.json and plugin.json
 RAW = f"https://raw.githubusercontent.com/{GITHUB}/main"
 SKILL_REL = ".claude/skills/icma-report"
 TIMEOUT = 5
@@ -99,7 +100,7 @@ def report() -> None:
     if os.environ.get("ICMA_NO_UPDATE_CHECK"):
         return
     r = check()
-    git = REPO_DIR is not None and (REPO_DIR / ".git").exists()
+    plugin = "plugins" in SKILL_DIR.parts and ".claude" in SKILL_DIR.parts
     print("\nUpdates:")
     s = r["skill"]
     if s is None:
@@ -108,11 +109,16 @@ def report() -> None:
         print(f"  SKILL UPDATE AVAILABLE: {s['local']} -> {s['remote']}")
         for line in s["changes"]:
             print(f"    {line}")
-        if git:
+        if plugin:
+            print(f"    update with: claude plugin marketplace update {MARKETPLACE}"
+                  f" && claude plugin update {PLUGIN}@{MARKETPLACE}")
+            print("    then restart Claude Code so the new version loads.")
+        elif REPO_DIR is not None:
             print(f"    update with: git -C \"{REPO_DIR}\" pull")
+            print("    then read SKILL.md again: the steps may have changed.")
         else:
             print(f"    update by downloading https://github.com/{GITHUB} and replacing the folder {SKILL_DIR}")
-        print("    then read SKILL.md again: the steps may have changed.")
+            print("    then read SKILL.md again: the steps may have changed.")
     else:
         print(f"  skill {s['local']}: up to date")
     d = r["db"]

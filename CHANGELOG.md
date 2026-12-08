@@ -5,6 +5,12 @@ release tag (`db-YYYY-MM-DD`); see the [Releases](https://github.com/moe2239/icm
 what each database adds. `setup_db.py` checks both on every run and shows the entries below that are newer
 than your copy.
 
+## 1.2.0 (2026-12-07)
+
+- Install as a Claude Code plugin: paste the repository link into Claude Code and ask it to install the skill.
+- The database location is asked for on first use, and `setup_db.py --dir FOLDER` keeps it on any drive.
+- Outside a clone of the repository, reports are saved in `icma-reports/` in the current folder.
+
 ## 1.1.0 (2026-12-07)
 
 - Update check: `setup_db.py` now says when a newer skill or database is on GitHub, and what changed.

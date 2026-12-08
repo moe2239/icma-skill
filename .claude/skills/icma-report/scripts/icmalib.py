@@ -1,8 +1,11 @@
 """Shared helpers for the ICMA skill: where the database lives, how to open it, Arabic normalization.
 
-Standard library only. The database is looked up in this order:
-  1. the ICMA_DB environment variable (full path to hadith_icma.sqlite)
-  2. <repo>/data/hadith_icma.sqlite, where <repo> is the clone that contains .claude/skills/icma-report
+Standard library only. The skill can be used three ways: from a git clone of the repository, installed as a
+Claude Code plugin, or copied to ~/.claude/skills/. The database is looked up in this order:
+  1. the ICMA_DB environment variable (full path to hadith_icma.sqlite);
+  2. the folder chosen with `setup_db.py --dir`, remembered in ~/.icma/location.txt;
+  3. in a git clone: <clone>/data/hadith_icma.sqlite;
+  4. otherwise (plugin or copied skill, whose files are replaced on update): ~/.icma/hadith_icma.sqlite.
 """
 import html
 import os
@@ -12,7 +15,11 @@ import sys
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
-REPO_DIR = SKILL_DIR.parent.parent.parent if SKILL_DIR.parent.parent.name == ".claude" else None
+_ROOT = SKILL_DIR.parent.parent.parent if SKILL_DIR.parent.parent.name == ".claude" else None
+# A clone of the repository (not the plugin cache under ~/.claude, and not ~/.claude/skills itself).
+REPO_DIR = _ROOT if _ROOT and (_ROOT / ".git").exists() and ".claude" not in _ROOT.parts else None
+HOME = Path.home() / ".icma"
+LOCATION_FILE = HOME / "location.txt"
 DB_NAME = "hadith_icma.sqlite"
 DB_SCHEMA = 1  # the database layout these scripts need; raise it when export_skill.py changes the tables
 DB_URL = os.environ.get("ICMA_DB_URL",
@@ -27,16 +34,21 @@ def db_path() -> Path:
     env = os.environ.get("ICMA_DB")
     if env:
         return Path(env).expanduser()
+    if LOCATION_FILE.exists():
+        chosen = LOCATION_FILE.read_text(encoding="utf-8").strip()
+        if chosen:
+            return Path(chosen) / DB_NAME
     if REPO_DIR is not None:
         return REPO_DIR / "data" / DB_NAME
-    return Path.home() / ".icma" / DB_NAME
+    return HOME / DB_NAME
 
 
 def reports_dir() -> Path:
+    """<clone>/reports in a clone; otherwise icma-reports/ in the folder Claude Code was started in."""
     env = os.environ.get("ICMA_REPORTS")
     if env:
         return Path(env).expanduser()
-    return (REPO_DIR or Path.cwd()) / "reports"
+    return REPO_DIR / "reports" if REPO_DIR is not None else Path.cwd() / "icma-reports"
 
 
 def connect() -> sqlite3.Connection:

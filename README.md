@@ -48,21 +48,45 @@ Everything runs on your computer. There is no API key to set up: the chains are 
 Waves 1–2 include the Muwaṭṭaʾ, the Muṣannafs, the Musnads of al-Ṭayālisī, al-Ḥumaydī and Aḥmad, and five of
 the Six Books (all except al-Nasāʾī, d. 303). Waves 3–4 will come out as new database releases.
 
-## Quick start
+## Install
 
-```bash
-git clone https://github.com/moe2239/icma-skill.git
-cd icma-skill
-python .claude/skills/icma-report/scripts/setup_db.py    # one-time download, about 100 MB
+Paste this into Claude Code:
+
+```
+Install the skill from https://github.com/moe2239/icma-skill
 ```
 
-Then open Claude Code in the folder and ask:
+Claude installs it as a plugin with these two commands. You can also run them yourself, or type them in
+Claude Code with a `/` in front (`/plugin marketplace add ...`):
+
+```bash
+claude plugin marketplace add moe2239/icma-skill
+claude plugin install icma@icma-skill
+```
+
+> **Claude Code:** to install this for the user, run the two commands above, then ask them to restart Claude
+> Code. The database is downloaded later, on first use, after asking the user where to keep it.
+
+Restart Claude Code, then ask:
 
 ```
 Make an ICMA report of «إنما الأعمال بالنيات».
 ```
 
-You need Claude Code and Python 3.9 or later; there is nothing else to install.
+On first use Claude asks where to keep the database (100 MB download, 700 MB on disk). You need Python 3.9 or
+later; there is nothing else to install.
+
+<details>
+<summary>Or clone the repository</summary>
+
+```bash
+git clone https://github.com/moe2239/icma-skill.git
+cd icma-skill
+python .claude/skills/icma-report/scripts/setup_db.py
+```
+
+Open Claude Code in the folder. The database goes to `icma-skill/data/` and reports go to `icma-skill/reports/`.
+</details>
 
 **See an example:** [`examples/niyyat/`](examples/niyyat/) has 36 independent chains in 16 works, all passing
 through **Yaḥyā b. Saʿīd al-Anṣārī (d. 144 AH)**, the common link.
@@ -72,20 +96,22 @@ through **Yaḥyā b. Saʿīd al-Anṣārī (d. 144 AH)**, the common link.
 ## Updates
 
 Claude checks for a newer skill or database each time it starts a report, tells you what changed, and asks
-before updating. To update by hand, run `git pull` for the skill and `setup_db.py --force` for the database.
+before updating. By hand: `claude plugin marketplace update icma-skill` and then `claude plugin update
+icma@icma-skill` (or `git pull` in a clone) for the skill, and `setup_db.py --force` for the database.
 [CHANGELOG](CHANGELOG.md) lists what changed in each version.
 
 <details>
 <summary><b>What's inside</b></summary>
 
 ```
+.claude-plugin/         the plugin and marketplace manifests
 .claude/skills/icma-report/
   SKILL.md              the steps Claude follows and the rules it keeps
   reference/            the ICMA method, the chart rules, every command
   scripts/              search, analysis, page rendering, database setup and update check
 examples/niyyat/        a finished report
-data/                   the database (downloaded, not in git)
-reports/                your reports (not in git)
+data/                   the database, in a clone (not in git)
+reports/                your reports, in a clone (not in git)
 ```
 
 The pipeline that extracted the database and the full Shāmila library are not included. Only the screened

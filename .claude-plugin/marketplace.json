@@ -1,0 +1,12 @@
+{
+  "name": "icma-skill",
+  "owner": { "name": "moe2239", "url": "https://github.com/moe2239" },
+  "description": "The ICMA hadith-analysis skill for Claude Code.",
+  "plugins": [
+    {
+      "name": "icma",
+      "source": "./",
+      "description": "Isnad-cum-matn analysis (ICMA) of any hadith, with an ICMA chart and a presentation of how the hadith came to be."
+    }
+  ]
+}

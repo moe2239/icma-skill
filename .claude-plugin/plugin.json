@@ -1,0 +1,19 @@
+{
+  "name": "icma",
+  "version": "1.2.0",
+  "description": "Isnad-cum-matn analysis (ICMA) of any hadith: finds its chains in a pre-screened database of the early collections, the common link and partial common links, and renders an ICMA chart and a presentation of how the hadith came to be.",
+  "author": {
+    "name": "moe2239",
+    "url": "https://github.com/moe2239"
+  },
+  "homepage": "https://github.com/moe2239/icma-skill",
+  "repository": "https://github.com/moe2239/icma-skill",
+  "keywords": [
+    "hadith",
+    "isnad",
+    "icma",
+    "common link",
+    "islamic studies"
+  ],
+  "skills": "./.claude/skills/"
+}
