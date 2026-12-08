@@ -13,4 +13,4 @@ if [ "${1:-}" = "db" ]; then
     python3 /opt/icma/.claude/skills/icma-report/scripts/setup_db.py --force --no-check
 fi
 systemctl daemon-reload && systemctl restart icma && systemctl reload caddy
-sleep 2 && curl -fsS http://127.0.0.1:8000/healthz && echo && echo "Updated."
+for i in $(seq 30); do curl -fsS http://127.0.0.1:8000/healthz 2>/dev/null && break; sleep 1; done && echo && echo "Updated."

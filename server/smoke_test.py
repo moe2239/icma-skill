@@ -65,6 +65,10 @@ key = next(ln.split()[1] for ln in out.splitlines() if ln.startswith("edit_key:"
 print(call("icma_render", selection=selection, story=story, report_id=rid, edit_key=key).splitlines()[0],
       "(update, same link)")
 print(call("icma_render", selection=selection, story=story, report_id=rid, edit_key="wrong"), "(wrong key)")
-with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "icma-smoke-test"}), timeout=60) as r:
+page_url = f"{BASE}/r/{rid}"  # the same page, from the server under test (the public link may not resolve yet)
+with urllib.request.urlopen(urllib.request.Request(page_url, headers={"User-Agent": "icma-smoke-test"}),
+                            timeout=60) as r:
     page = r.read()
-print(f"\nGET {url}: {r.status}, {len(page):,} bytes, has chart data: {b'/*__DATA__*/' not in page}")
+print(f"\nGET {page_url}: {r.status}, {len(page):,} bytes, has chart data: {b'/*__DATA__*/' not in page}")
+print(f"public link: {url}")
+print(f"test report id: {rid} (on a production server, delete /var/lib/icma/reports/{rid})")

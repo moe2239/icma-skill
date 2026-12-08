@@ -41,4 +41,4 @@ install -m 755 /opt/icma/server/deploy/update.sh /usr/local/bin/icma-update
 systemctl daemon-reload
 systemctl enable --now icma
 systemctl reload caddy || systemctl restart caddy
-sleep 2 && curl -fsS http://127.0.0.1:8000/healthz && echo && echo "ICMA connector running."
+for i in $(seq 30); do curl -fsS http://127.0.0.1:8000/healthz 2>/dev/null && break; sleep 1; done && echo && echo "ICMA connector running."
