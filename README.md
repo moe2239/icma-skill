@@ -1,151 +1,118 @@
-# ICMA skill for Claude: date a hadith from its chains
+<div align="center">
 
-A [Claude Code](https://claude.com/claude-code) skill that carries out an **isnad-cum-matn analysis (ICMA)** of
-any hadith you name. It searches a pre-screened database of early hadith collections for every chain of that
-hadith and finds the **common link** and **partial common links**. It then tests whether the variation in the
-text follows the lines of transmission, and dates the earliest version it can. The result is a single web
-page with:
+# ICMA Skill for Claude
 
-- **an ICMA chart**: every chain drawn from the Prophet or Companion at the top to the compilers at the bottom,
-  with the common link, partial common links and dives marked;
-- **a presentation, "How this hadith came to be"**: a step-by-step walk through the chart, one generation
-  at a time;
-- **a matn comparison**: a synoptic table of the text's elements, line by line;
-- **the sources**: every report with its book, volume/page and a link to the page on shamela.ws;
-- **the method and coverage**: what was searched and what the database does and does not contain.
+**Trace any hadith back to the person who first spread it, in one prompt.**
 
-It runs entirely on your computer and needs no API key: all the chains have already been extracted and
-screened.
+An isnad-cum-matn analysis (ICMA) skill for [Claude Code](https://claude.com/claude-code), built on a
+pre-screened database of the early hadith collections.
+
+<!-- badges:start -->
+![hadith reports: 384,287](https://img.shields.io/badge/hadith%20reports-384%2C287-1f4d3a) ![waves complete: 2 of 4](https://img.shields.io/badge/waves%20complete-2%20of%204-2e7d5b) ![Python: 3.9+](https://img.shields.io/badge/Python-3.9+-3776ab) ![API key: not needed](https://img.shields.io/badge/API%20key-not%20needed-6b7280)
+<!-- badges:end -->
+
+[![YouTube: MuhammadfromGOD](https://img.shields.io/badge/YouTube-MuhammadfromGOD-ff0000?logo=youtube&logoColor=white)](https://www.youtube.com/@MuhammadfromGOD)
+
+<img src="docs/presentation.png" alt="Presentation slide: Yaḥyā b. Saʿīd as the common link of «إنما الأعمال بالنيات»" width="860">
+
+</div>
+
+## What you get
+
+Name a hadith, in Arabic or English, and Claude builds a single web page with:
+
+| | |
+|---|---|
+| 🕸️ **ICMA chart** | every chain from the Prophet ﷺ down to the compilers, with the common link and partial common links marked |
+| 🎞️ **How this hadith came to be** | a step-by-step presentation, one generation at a time |
+| 📝 **Matn comparison** | the wordings compared line by line, to test the chains |
+| 📚 **Sources** | every report, linked to its page on shamela.ws |
+
+Everything runs on your computer. There is no API key to set up: the chains are already extracted and checked.
 
 ## The database
 
 <!-- stats:start -->
-**384,287 hadith reports** with their chains, from **542 books**, with 1,601,133 narrator links (245,148 complete chains, 188,593 attributed to the Prophet ﷺ). Database built 2026-12-07.
+**384,287** hadith reports · **245,148** complete chains · **542** books · updated 2026-12-07
 
-| Wave | Works by authors who died by | Books | Pages screened | Reports | Progress |
-|---|---|---:|---:|---:|---|
-| Wave 1 | 200 AH | 93 | 46,948 / 46,948 | 29,755 | `████████████████████████` 100% ✅ complete |
-| Wave 2 | 300 AH | 425 | 358,325 / 358,325 | 353,752 | `████████████████████████` 100% ✅ complete |
-| Wave 3 | 400 AH | 569 | 392 / 470,140 | 371 | `░░░░░░░░░░░░░░░░░░░░░░░░` 0% ⏳ pilot only |
-| Wave 4 | 460 AH | 300 | 320 / 272,870 | 409 | `░░░░░░░░░░░░░░░░░░░░░░░░` 0% ⏳ pilot only |
+| Wave | Authors who died by | Progress | Reports |
+|:---:|:---:|---|---:|
+| 1 | 200 AH | `████████████████████` 100% ✅ | 29,755 |
+| 2 | 300 AH | `████████████████████` 100% ✅ | 353,752 |
+| 3 | 400 AH | `░░░░░░░░░░░░░░░░░░░░` 0% ⏳ | 371 |
+| 4 | 460 AH | `░░░░░░░░░░░░░░░░░░░░` 0% ⏳ | 409 |
 
-**Overall:** `██████████████░░░░░░░░░░░░░░░░░░░░░░░░░░` 35.4% of 1,148,283 pages screened
-
-Reports go into ICMA only when their wave is complete; a report should state the coverage it used.
+**Overall** `███████░░░░░░░░░░░░░` 35% of 1,148,283 pages screened
 <!-- stats:end -->
 
-Waves 1 and 2 cover the hadith-bearing works of al-Maktaba al-Shāmila by authors who died by 300 AH,
-including the Muwaṭṭaʾ, the Muṣannafs of ʿAbd al-Razzāq and Ibn Abī Shayba, the Musnads of al-Ṭayālisī,
-al-Ḥumaydī, Aḥmad and al-Bazzār, the Six Books except al-Nasāʾī (d. 303), and the early zuhd, tafsīr and
-history works. Each page was read and every report on it recorded: its chain narrator by narrator (with the
-transmission term), its text, and whether it is complete, partial, prophetic, a Companion's or a Successor's
-saying. Waves 3 and 4 (al-Nasāʾī, Ibn Khuzayma, Ibn Ḥibbān, al-Ṭabarānī, al-Ḥākim, al-Bayhaqī…) are in
-progress and will be released as new versions of the database.
+Waves 1–2 include the Muwaṭṭaʾ, the Muṣannafs, the Musnads of al-Ṭayālisī, al-Ḥumaydī and Aḥmad, and five of
+the Six Books (all except al-Nasāʾī, d. 303). Waves 3–4 will come out as new database releases.
 
-## Install
-
-You need [Claude Code](https://claude.com/claude-code) and Python 3.9 or later (no packages to install).
+## Quick start
 
 ```bash
 git clone https://github.com/moe2239/icma-skill.git
 cd icma-skill
-python .claude/skills/icma-report/scripts/setup_db.py
+python .claude/skills/icma-report/scripts/setup_db.py    # one-time download, about 100 MB
 ```
 
-`setup_db.py` downloads the database once (about 100 MB, about 700 MB unpacked) from this repository's
-[Releases](https://github.com/moe2239/icma-skill/releases) into `icma-skill/data/`, and prints the coverage.
-The database is stored inside the folder you cloned into, so clone onto the drive where you want it.
-
-To use the skill from any project instead of only inside this folder, copy `.claude/skills/icma-report` to
-`~/.claude/skills/`, and set the environment variable `ICMA_DB` to the full path of `hadith_icma.sqlite`.
-
-## Use
-
-Open Claude Code in the `icma-skill` folder and ask for a hadith, in Arabic or English:
+Then open Claude Code in the folder and ask:
 
 ```
 Make an ICMA report of «إنما الأعمال بالنيات».
-Who is the common link of the hadith "whoever lies about me deliberately"?
-ICMA chart and presentation for the hadith of the splitting of the moon.
 ```
 
-Claude then works through the steps in the skill:
+You need Claude Code and Python 3.9 or later; there is nothing else to install.
 
-1. searches the database for every version of the hadith, including chains that only say «مثله» or «نحوه»;
-2. groups the chains into bundles, merges the spellings of one narrator, and checks the key identifications;
-3. finds the common link and partial common links, and any dives or spiders;
-4. compares the texts line by line (the matn test) and reconstructs the common link's version;
-5. writes the analysis and the presentation, and renders `reports/<name>/index.html`.
+**See an example:** [`examples/niyyat/`](examples/niyyat/) has 36 independent chains in 16 works, all passing
+through **Yaḥyā b. Saʿīd al-Anṣārī (d. 144 AH)**, the common link.
 
-Open the page in any browser. It is one self-contained file you can also send to someone. In the
-presentation, use → and ← or the buttons, and F for full screen. In the chart, pick a bundle, drag to move,
-scroll to zoom, and click a narrator to list his chains.
-
-**Example:** [`examples/niyyat/`](examples/niyyat/) is a finished report on «إنما الأعمال بالنيات»: 36
-independent chains in 16 works, all through ʿUmar → ʿAlqama → Muḥammad b. Ibrāhīm → **Yaḥyā b. Saʿīd
-al-Anṣārī (d. 144)**, the common link. To view it, download `index.html` and open it in a browser.
+<img src="docs/report.png" alt="Report page: overview and key facts" width="860">
 
 ## Updates
 
-Each time Claude starts a report it runs `setup_db.py`, which also checks this repository for a newer
-version of the skill (`.claude/skills/icma-report/VERSION`) or of the database (the latest release). If there is
-one, Claude tells you what changed, from [CHANGELOG.md](CHANGELOG.md) or the release, and asks before updating.
-You can also check yourself:
+Claude checks for a newer skill or database each time it starts a report, tells you what changed, and asks
+before updating. To update by hand, run `git pull` for the skill and `setup_db.py --force` for the database.
+[CHANGELOG](CHANGELOG.md) lists what changed in each version.
 
-```bash
-python .claude/skills/icma-report/scripts/check_updates.py   # only checks, changes nothing
-git pull                                                      # update the skill
-python .claude/skills/icma-report/scripts/setup_db.py --force # download the newest database
-```
-
-The check only reads two small files from GitHub. Set `ICMA_NO_UPDATE_CHECK=1` to turn it off.
-
-## What the package includes
+<details>
+<summary><b>What's inside</b></summary>
 
 ```
 .claude/skills/icma-report/
-  SKILL.md                  what Claude does, step by step, and the rules it follows
-  reference/methodology.md  the ICMA method: collecting, cleaning, common links, the matn test, dating, pitfalls
-  reference/chart_rules.md  terms (CL, PCL, dive, spider, seeming CL), decision table, charting rules, references
-  reference/workflow.md     every command, option and file field
-  scripts/setup_db.py       downloads and checks the database
-  scripts/check_updates.py  says whether a newer skill or database is on GitHub
-  VERSION                   the skill's version
-  scripts/search.py         searches the database (phrase, FTS, regex scan, by narrator, full record)
-  scripts/icma.py           builds bundles and the CL/PCL analysis, the synoptic table, and the web page
-  scripts/template.html     the page: chart, presentation, matn table, sources
-  scripts/icmalib.py        shared helpers (database location, Arabic normalization)
-examples/niyyat/            a finished report (selection.json, story.json, index.html)
-CHANGELOG.md                what changed in each version of the skill
-data/                       the database, after setup_db.py (not in git)
-reports/                    your reports (not in git)
+  SKILL.md              the steps Claude follows and the rules it keeps
+  reference/            the ICMA method, the chart rules, every command
+  scripts/              search, analysis, page rendering, database setup and update check
+examples/niyyat/        a finished report
+data/                   the database (downloaded, not in git)
+reports/                your reports (not in git)
 ```
 
-The extraction pipeline, the full Shamela library and the model runs that built the database are not part of
-this repository; only the screened result is distributed.
+The pipeline that extracted the database and the full Shāmila library are not included. Only the screened
+result is distributed.
+</details>
 
-## Method in brief
+<details>
+<summary><b>Method and limits</b></summary>
 
-ICMA (Motzki, Görke, Schoeler, building on Schacht and Juynboll) collects all chains of one report and
-overlays them. The **common link** is the earliest narrator from whom the chains branch out to several
-students who branch again. If the differences between the texts follow the same branches, the transmission
-is likely to be real, and the core shared by all branches can be dated to the common link's lifetime. For
-Juynboll the common link is normally the originator of the wording; for Motzki and Görke its earliest
-datable collector. ICMA dates a text. It does not prove that the event it describes took place. The full
-method, with references, is in [`reference/methodology.md`](.claude/skills/icma-report/reference/methodology.md)
-and [`reference/chart_rules.md`](.claude/skills/icma-report/reference/chart_rules.md).
+ICMA (Motzki, Görke and Schoeler, building on Schacht and Juynboll) draws all the chains of one hadith together.
+The **common link** is the earliest narrator from whom the chains branch out. If the differences between the
+texts follow the same branches, the hadith's core text can be dated to the common link's lifetime. ICMA dates a
+text; it does not prove that the event it describes happened. The full method is in
+[`methodology.md`](.claude/skills/icma-report/reference/methodology.md).
 
-## Limits
+- Chains were extracted automatically from the printed books and contain some misreadings. The skill checks the
+  identifications that its conclusions rest on, and every report links to its source page.
+- Only the screened waves are covered. A collection that is not yet in the database may hide a partial common
+  link.
+- Narrators' death dates come from Claude's own knowledge of the biographical sources. Check them wherever an
+  exact year matters.
+</details>
 
-- Chains and narrator identifications were extracted automatically from the printed text. They contain
-  misreadings and occasional wrong identifications, so the skill checks the identifications its conclusion
-  depends on, and every report links to its Shamela page.
-- Coverage is limited to the screened waves (see the table above). A missing collection can hide a partial
-  common link.
-- Death dates and places come from the standard biographical works as known to Claude, and should be checked
-  for any conclusion that depends on an exact year.
+---
 
-## Sources
+<div align="center">
 
-Texts: [al-Maktaba al-Shāmila](https://shamela.ws). The editions used are those in the Shāmila library; each
-report links to its page.
+Texts from [al-Maktaba al-Shāmila](https://shamela.ws) · Videos on [YouTube @MuhammadfromGOD](https://www.youtube.com/@MuhammadfromGOD)
+
+</div>
