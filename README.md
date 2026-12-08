@@ -8,7 +8,7 @@ An isnad-cum-matn analysis (ICMA) skill for [Claude Code](https://claude.com/cla
 pre-screened database of the early hadith collections.
 
 <!-- badges:start -->
-![hadith reports: 384,287](https://img.shields.io/badge/hadith%20reports-384%2C287-1f4d3a) ![waves complete: 2 of 4](https://img.shields.io/badge/waves%20complete-2%20of%204-2e7d5b) ![Python: 3.9+](https://img.shields.io/badge/Python-3.9+-3776ab) ![API key: not needed](https://img.shields.io/badge/API%20key-not%20needed-6b7280)
+![hadith reports: 384,287](https://img.shields.io/badge/hadith%20reports-384%2C287-1f4d3a) ![waves: 2 of 4 complete](https://img.shields.io/badge/waves-2%20of%204%20complete-2e7d5b) ![Python: 3.9+](https://img.shields.io/badge/Python-3.9+-3776ab) ![API key: not needed](https://img.shields.io/badge/API%20key-not%20needed-6b7280)
 <!-- badges:end -->
 
 [![YouTube: MuhammadfromGOD](https://img.shields.io/badge/YouTube-MuhammadfromGOD-ff0000?logo=youtube&logoColor=white)](https://www.youtube.com/@MuhammadfromGOD)
