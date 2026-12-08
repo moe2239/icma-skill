@@ -1,0 +1,26 @@
+[Unit]
+Description=ICMA connector (MCP server for Claude)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=icma
+Group=icma
+WorkingDirectory=/opt/icma/server
+Environment=ICMA_DATA=/var/lib/icma
+Environment=ICMA_DB=/var/lib/icma/hadith_icma.sqlite
+Environment=ICMA_PUBLIC_URL=https://icma.m2.quest
+Environment=ICMA_PORT=8000
+ExecStart=/opt/icma/venv/bin/python /opt/icma/server/icma_server.py
+Restart=always
+RestartSec=3
+# hardening: read-only system, writable data folder only
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/icma
+MemoryMax=700M
+
+[Install]
+WantedBy=multi-user.target

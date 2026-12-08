@@ -1,0 +1,10 @@
+icma.m2.quest {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8000
+	log {
+		output file /var/log/caddy/icma.log {
+			roll_size 20mb
+			roll_keep 5
+		}
+	}
+}

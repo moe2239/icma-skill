@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Update the ICMA connector. Run as root on the server:
+#   icma-update          new code from GitHub (git pull), then restart
+#   icma-update db       also download the newest database release
+set -euo pipefail
+cd /opt/icma
+git pull -q --ff-only
+/opt/icma/venv/bin/pip install -q --disable-pip-version-check -r server/requirements.txt
+install -m 644 server/deploy/icma.service /etc/systemd/system/icma.service
+install -m 644 server/deploy/Caddyfile /etc/caddy/Caddyfile
+if [ "${1:-}" = "db" ]; then
+  sudo -u icma env ICMA_DB=/var/lib/icma/hadith_icma.sqlite \
+    python3 /opt/icma/.claude/skills/icma-report/scripts/setup_db.py --force --no-check
+fi
+systemctl daemon-reload && systemctl restart icma && systemctl reload caddy
+sleep 2 && curl -fsS http://127.0.0.1:8000/healthz && echo && echo "Updated."
