@@ -49,7 +49,21 @@ Everything runs on your computer. There is no API key to set up: the chains are 
 Waves 1–2 include the Muwaṭṭaʾ, the Muṣannafs, the Musnads of al-Ṭayālisī, al-Ḥumaydī and Aḥmad, and five of
 the Six Books (all except al-Nasāʾī, d. 303). Waves 3–4 will come out as new database releases.
 
-## Install
+## Use it in Claude Desktop or claude.ai (nothing to install)
+
+1. Open **Settings → Connectors** and choose **Add custom connector**.
+2. Name it **ICMA** and paste this address:
+
+   ```
+   https://icma.m2.quest/mcp
+   ```
+3. Ask: *Make an ICMA report of «إنما الأعمال بالنيات».*
+
+Claude searches the database, works out the chains and replies with a link to your report page. The server
+only searches and builds the page. Claude does the analysis in your own chat, so the connector needs no
+account or key. Report pages are public to anyone with the link.
+
+## Use it in Claude Code (offline)
 
 Paste this into Claude Code:
 
@@ -57,8 +71,7 @@ Paste this into Claude Code:
 Install the skill from https://github.com/moe2239/icma-skill
 ```
 
-Claude installs it as a plugin with these two commands. You can also run them yourself, or type them in
-Claude Code with a `/` in front (`/plugin marketplace add ...`):
+Or run the two commands yourself (in Claude Code, type them with a `/` in front):
 
 ```bash
 claude plugin marketplace add moe2239/icma-skill
@@ -68,14 +81,8 @@ claude plugin install icma@icma-skill
 > **Claude Code:** to install this for the user, run the two commands above, then ask them to restart Claude
 > Code. The database is downloaded later, on first use, after asking the user where to keep it.
 
-Restart Claude Code, then ask:
-
-```
-Make an ICMA report of «إنما الأعمال بالنيات».
-```
-
 On first use Claude asks where to keep the database (100 MB download, 700 MB on disk). You need Python 3.9 or
-later; there is nothing else to install.
+later. Everything then runs on your computer, without the connector.
 
 <details>
 <summary>Or clone the repository</summary>
@@ -89,7 +96,7 @@ python .claude/skills/icma-report/scripts/setup_db.py
 Open Claude Code in the folder. The database goes to `icma-skill/data/` and reports go to `icma-skill/reports/`.
 </details>
 
-**See an example:** [`examples/niyyat/`](examples/niyyat/) has 36 independent chains in 16 works, all passing
+**See an example:** [the report on «إنما الأعمال بالنيات»](https://icma.m2.quest/r/niyyat) has 36 independent chains in 16 works, all passing
 through **Yaḥyā b. Saʿīd al-Anṣārī (d. 144 AH)**, the common link.
 
 <img src="docs/report.png" alt="Report page: overview and key facts" width="860">
@@ -111,6 +118,7 @@ icma@icma-skill` (or `git pull` in a clone) for the skill, and `setup_db.py --fo
   reference/            the ICMA method, the chart rules, every command
   scripts/              search, analysis, page rendering, database setup and update check
 examples/niyyat/        a finished report
+server/                 the connector behind icma.m2.quest (MCP server and deployment files)
 data/                   the database, in a clone (not in git)
 reports/                your reports, in a clone (not in git)
 ```
