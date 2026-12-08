@@ -85,6 +85,21 @@ scroll to zoom, and click a narrator to list his chains.
 independent chains in 16 works, all through ʿUmar → ʿAlqama → Muḥammad b. Ibrāhīm → **Yaḥyā b. Saʿīd
 al-Anṣārī (d. 144)**, the common link. To view it, download `index.html` and open it in a browser.
 
+## Updates
+
+Each time Claude starts a report it runs `setup_db.py`, which also checks this repository for a newer
+version of the skill (`.claude/skills/icma-report/VERSION`) or of the database (the latest release). If there is
+one, Claude tells you what changed, from [CHANGELOG.md](CHANGELOG.md) or the release, and asks before updating.
+You can also check yourself:
+
+```bash
+python .claude/skills/icma-report/scripts/check_updates.py   # only checks, changes nothing
+git pull                                                      # update the skill
+python .claude/skills/icma-report/scripts/setup_db.py --force # download the newest database
+```
+
+The check only reads two small files from GitHub. Set `ICMA_NO_UPDATE_CHECK=1` to turn it off.
+
 ## What the package includes
 
 ```
@@ -94,11 +109,14 @@ al-Anṣārī (d. 144)**, the common link. To view it, download `index.html` and
   reference/chart_rules.md  terms (CL, PCL, dive, spider, seeming CL), decision table, charting rules, references
   reference/workflow.md     every command, option and file field
   scripts/setup_db.py       downloads and checks the database
+  scripts/check_updates.py  says whether a newer skill or database is on GitHub
+  VERSION                   the skill's version
   scripts/search.py         searches the database (phrase, FTS, regex scan, by narrator, full record)
   scripts/icma.py           builds bundles and the CL/PCL analysis, the synoptic table, and the web page
   scripts/template.html     the page: chart, presentation, matn table, sources
   scripts/icmalib.py        shared helpers (database location, Arabic normalization)
 examples/niyyat/            a finished report (selection.json, story.json, index.html)
+CHANGELOG.md                what changed in each version of the skill
 data/                       the database, after setup_db.py (not in git)
 reports/                    your reports (not in git)
 ```

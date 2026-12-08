@@ -20,8 +20,14 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
 
 ## Steps
 
-1. **Database.** Run `python S/setup_db.py`. If the database is missing it downloads it once (~100 MB), then
-   prints the coverage. Note which waves are complete; it goes into the report.
+1. **Database and updates.** Run `python S/setup_db.py`. If the database is missing it downloads it once
+   (~100 MB), then prints the coverage. Note which waves are complete; it goes into the report.
+   It then checks GitHub for a newer skill or database ("Updates:"). If one is available, tell the user in a
+   line or two what is new (the changelog lines or the new database version) and ask whether to update first.
+   Do not update without their yes. If they agree: for the skill, run the `git pull` it prints and then read
+   this SKILL.md and the reference files again, since the steps may have changed; for the database, run
+   `python S/setup_db.py --force`. A report made with an older database says so through its coverage section.
+   If the check could not reach GitHub, carry on without mentioning it.
 
 2. **Pin down the hadith.** From the user's words, establish the Arabic wording and its clauses. If the user
    gives only a topic or an English paraphrase that fits several hadiths, ask which one. Choose a short

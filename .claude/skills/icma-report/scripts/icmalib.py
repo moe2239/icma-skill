@@ -14,6 +14,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = SKILL_DIR.parent.parent.parent if SKILL_DIR.parent.parent.name == ".claude" else None
 DB_NAME = "hadith_icma.sqlite"
+DB_SCHEMA = 1  # the database layout these scripts need; raise it when export_skill.py changes the tables
 DB_URL = os.environ.get("ICMA_DB_URL",
                         "https://github.com/moe2239/icma-skill/releases/latest/download/hadith_icma.sqlite.xz")
 
@@ -44,6 +45,10 @@ def connect() -> sqlite3.Connection:
         sys.exit(f"Database not found at {path}.\nRun: python {SKILL_DIR / 'scripts' / 'setup_db.py'}")
     con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
+    row = con.execute("SELECT v FROM meta WHERE k='schema'").fetchone()
+    if (int(row[0]) if row else 1) < DB_SCHEMA:
+        sys.exit(f"The database at {path} is older than this version of the skill needs."
+                 f"\nRun: python {SKILL_DIR / 'scripts' / 'setup_db.py'} --force")
     return con
 
 

@@ -7,6 +7,11 @@ folder. In the commands below, `python` means Python 3 and `S` is the skill's `s
 
 `python S/setup_db.py` downloads `hadith_icma.sqlite` once (≈100 MB download, ≈700 MB unpacked) and prints
 the coverage. It is saved to `<repo>/data/` (or the path in the `ICMA_DB` environment variable).
+It then runs `check_updates.py`, which compares the skill's `VERSION` with the one on GitHub's main branch
+and the database's `meta.version` (`db-YYYY-MM-DD`) with the latest release tag, and prints the changelog
+entries that are newer than this copy. `--force` downloads the newest database again; `--no-check` skips the
+check. `meta.schema` is the table layout; the scripts stop with a message if it is older than `DB_SCHEMA` in
+`icmalib.py`.
 
 | Table | Contents |
 |---|---|

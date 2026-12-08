@@ -3,6 +3,7 @@
     python setup_db.py            # download if missing, then print coverage
     python setup_db.py --force    # download again (e.g. after a new wave was released)
     python setup_db.py --from FILE.sqlite.xz   # install from a file you already downloaded
+    python setup_db.py --no-check # skip the check for a newer skill or database on GitHub
 
 The file goes to the path printed below (ICMA_DB, or <repo>/data/). About 1 GB once unpacked.
 """
@@ -16,6 +17,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+from check_updates import report as check_updates
 from icmalib import DB_URL, db_path
 
 
@@ -54,7 +56,8 @@ def install(src, dest: Path, total: int = 0) -> None:
 def coverage(dest: Path) -> None:
     con = sqlite3.connect(f"file:{dest.as_posix()}?mode=ro", uri=True)
     meta = {k: json.loads(v) for k, v in con.execute("SELECT k, v FROM meta")}
-    print(f"\nDatabase: {dest}  (built {meta['built']})")
+    version = meta.get("version") or f"db-{meta['built']}"
+    print(f"\nDatabase: {dest}  ({version}, built {meta['built']})")
     print(f"Reports: {meta['reports']:,}  (full chains {meta['full_isnad']:,}, marfu {meta['marfu']:,})"
           f"  from {meta['books_with_reports']:,} books")
     for w in meta["waves"]:
@@ -69,11 +72,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--from", dest="src", help="a local hadith_icma.sqlite.xz")
+    ap.add_argument("--no-check", action="store_true", help="do not look for updates on GitHub")
     a = ap.parse_args()
     dest = db_path()
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists() and not a.force and not a.src:
         coverage(dest)
+        if not a.no_check:
+            check_updates()
         return
     if a.src:
         print(f"Unpacking {a.src} -> {dest}")
@@ -89,6 +95,8 @@ def main() -> None:
             sys.exit(f"\nDownload failed: {e}\nDownload the .xz from the repository's Releases page and run:"
                      f"\n  python setup_db.py --from PATH_TO/hadith_icma.sqlite.xz")
     coverage(dest)
+    if not a.no_check:
+        check_updates()
 
 
 if __name__ == "__main__":
