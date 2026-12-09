@@ -13,9 +13,9 @@ import sqlite3
 from pathlib import Path
 
 ASCRIPTION = {  # key in the database -> (label, explanation)
-    "marfu": ("Marfūʿ", "attributed to the Prophet ﷺ"),
-    "mawquf": ("Mawqūf", "a Companion's saying or deed"),
-    "maqtu": ("Maqṭūʿ", "a Successor's or later authority's saying"),
+    "marfu": ("Marfūʿ · Prophet", "attributed to the Prophet ﷺ"),
+    "mawquf": ("Mawqūf · Companions", "a Companion's saying or deed"),
+    "maqtu": ("Maqṭūʿ · Successors", "a Successor's or later authority's saying"),
     "other": ("Other", "not classified"),
 }
 
@@ -98,11 +98,9 @@ def _header(active: str) -> str:
     return f'<header class="top"><div class="wrap"><a class="name" href="/">ICMA hadith analysis</a><nav>{nav}</nav></div></header>'
 
 
-FOOTER = """<footer><div class="wrap">This server only searches the database and builds the report pages; the analysis
-is done by Claude in your own chat. Report pages are public to anyone with the link. Texts from
-<a href="https://shamela.ws">al-Maktaba al-Shāmila</a>. Code MIT, data CC BY 4.0 ·
-<a href="https://github.com/moe2239/icma-skill">GitHub</a> ·
-<a href="https://www.youtube.com/@MuhammadfromGOD">YouTube @MuhammadfromGOD</a></div></footer>"""
+FOOTER = """<footer><div class="wrap">Texts from <a href="https://shamela.ws">al-Maktaba al-Shāmila</a> ·
+Report pages are public by link · Code MIT, data CC BY 4.0 · <a href="https://github.com/moe2239/icma-skill">GitHub</a> ·
+<a href="https://www.youtube.com/@MuhammadfromGOD">YouTube</a></div></footer>"""
 
 
 # --- homepage --------------------------------------------------------------------------------------------------
@@ -112,19 +110,18 @@ HOME = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>ICMA hadith analysis for Claude</title>
 <meta name="description" content="Isnad-cum-matn analysis of any hadith in Claude, on __REPORTS__ screened hadith reports from the early collections.">
 <style>__STYLE__
-.hero{padding:44px 0 26px}
-.hero .lead{font-size:19px;color:var(--ink2);max-width:700px;margin:0 0 22px}
+.hero{padding:40px 0 24px}
+.hero .lead{font-size:19px;color:var(--ink2);max-width:760px;margin:0 0 20px}
 .connect{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .endpoint{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
 .endpoint code{background:none;font-size:16px;padding:10px 14px}
 .endpoint button{border:0;border-left:1px solid var(--line);background:var(--hover);color:var(--ink);font:inherit;font-size:14px;padding:10px 14px;cursor:pointer}
 .endpoint button:hover{background:var(--track)}
-.steps{margin:14px 0 0;padding-left:20px;color:var(--ink2)}.steps li{margin:3px 0}
-.figures{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:14px;margin:8px 0 18px}
-.figures .card{padding:18px 20px}
-.figures .label{font-size:14px;color:var(--ink2)}
-.figures .value{font-size:28px;font-weight:650;line-height:1.15;margin-top:4px}
-.figures .heroval{font-size:52px;font-weight:700;line-height:1.05;margin-top:6px}
+.steps{margin:14px 0 0;color:var(--ink2);font-size:15px}
+.figures{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:4px 0 10px}
+.figures .card{padding:18px 20px;text-align:left}
+.figures .value{font-size:30px;font-weight:700;line-height:1.1;white-space:nowrap}
+.figures .label{font-size:14px;color:var(--ink2);margin-top:4px;white-space:nowrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
 #chart{width:100%;height:auto;display:block;margin-top:12px;overflow:visible}
 #chart text{font-size:12px;fill:var(--ink2)}#chart .wave{font-size:12.5px;fill:var(--ink);font-weight:600}
@@ -142,51 +139,40 @@ table.data td.n,table.data th.n{text-align:right;font-variant-numeric:tabular-nu
 .meters .track{grid-column:1/3;height:10px;border-radius:5px;background:var(--track);overflow:hidden}
 .meters .fill{height:100%;border-radius:5px;background:var(--accent)}
 .hbars{margin-top:14px}
-.hbar{display:grid;grid-template-columns:200px 1fr;align-items:center;gap:12px;margin:0 0 12px;outline:none}
+.hbar{display:grid;grid-template-columns:190px 1fr;align-items:center;gap:12px;margin:0 0 12px;outline:none}
 .hbar .nm{font-size:15px;line-height:1.25}.hbar .nm span{display:block;font-size:12.5px;color:var(--ink2)}
 .hbar .row{display:flex;align-items:center;gap:8px}
 .hbar .b{height:20px;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
 .hbar .v{font-size:14px;font-weight:600;white-space:nowrap}
 .hbar:hover .b,.hbar:focus .b{filter:brightness(1.15)}.hbar:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
-.how h3{margin:0 0 6px;font-size:17px}.how p{margin:0;color:var(--ink2);font-size:15px}
-@media (max-width:860px){.figures{grid-template-columns:1fr 1fr}.figures .hero-card{grid-column:1/3}.grid2,.how{grid-template-columns:1fr}h1{font-size:28px}}
+.grid2 h2,section.card>h2{margin-bottom:6px}
+@media (max-width:980px){.figures{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}h1{font-size:28px}}
+@media (max-width:560px){.figures{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.figures .card{padding:14px 16px}.figures .value{font-size:24px}.hbar{grid-template-columns:140px 1fr}.endpoint code{font-size:14px;padding:9px 10px}h1{font-size:25px}}
 </style></head><body>
 __HEADER__
 <main class="wrap">
 <section class="hero">
   <h1>Trace a hadith back to the person who first spread it</h1>
-  <p class="lead">Ask Claude for an isnad-cum-matn analysis (ICMA) of any hadith. It searches every chain in a screened
-  database of the early collections, finds the common link and the partial common links, compares the wordings,
-  and gives you a page with the ICMA chart and a presentation of how the hadith came to be.</p>
+  <p class="lead">Ask Claude for an ICMA report of any hadith: the chain chart, the common link, and how it came to be.</p>
   <div class="connect">
     <div class="endpoint"><code id="ep">__ENDPOINT__</code><button type="button" id="copy">Copy</button></div>
-    <a href="/r/niyyat">See an example report →</a>
+    <a href="/r/niyyat">Example report →</a>
   </div>
-  <ol class="steps">
-    <li>In Claude Desktop or claude.ai, open <b>Settings → Connectors</b> and choose <b>Add custom connector</b>.</li>
-    <li>Name it <b>ICMA</b> and paste the address above.</li>
-    <li>Ask: <i>Make an ICMA report of «إنما الأعمال بالنيات».</i> Nothing to install, no key.</li>
-  </ol>
+  <p class="steps">Claude Desktop or claude.ai → <b>Settings → Connectors → Add custom connector</b> → paste the address.</p>
 </section>
 
-<section aria-label="The database in numbers">
-  <div class="figures">
-    <div class="card hero-card"><div class="label">Hadith reports with their chains</div><div class="heroval" id="f-reports"></div></div>
-    <div class="card"><div class="label">Complete chains</div><div class="value" id="f-full"></div></div>
-    <div class="card"><div class="label">Attributed to the Prophet ﷺ</div><div class="value" id="f-marfu"></div></div>
-    <div class="card"><div class="label">Books with reports</div><div class="value" id="f-books"></div></div>
-    <div class="card"><div class="label">Narrator links</div><div class="value" id="f-links"></div></div>
-  </div>
-  <p class="small">Database built <span id="f-built"></span>. Every report was read page by page from the
-  hadith-bearing books of al-Maktaba al-Shāmila and split into its chain of narrators and its text.
-  <a href="/books">See every book and how much of it was screened →</a></p>
+<section class="figures" aria-label="The database in numbers">
+  <div class="card"><div class="value" id="f-reports"></div><div class="label">Reports</div></div>
+  <div class="card"><div class="value" id="f-full"></div><div class="label">Complete chains</div></div>
+  <div class="card"><div class="value" id="f-marfu"></div><div class="label">Marfūʿ</div></div>
+  <div class="card"><div class="value" id="f-books"></div><div class="label">Books</div></div>
+  <div class="card"><div class="value" id="f-links"></div><div class="label">Narrator links</div></div>
 </section>
+<p class="small">Updated <span id="f-built"></span> · <a href="/books">All books and their coverage →</a></p>
 
 <section class="card" style="margin-top:22px">
-  <h2>Where the reports come from</h2>
-  <p class="sub">Reports by the death date of the book's author, in 20-year periods. The database is screened in four
-  waves, each covering authors up to a cut-off year.</p>
+  <h2>Reports by the author's death</h2>
   <svg id="chart" role="img" aria-labelledby="chart-desc"><desc id="chart-desc"></desc></svg>
   <details><summary>Show as a table</summary><table class="data" id="bins-table"><thead><tr>
     <th>Authors who died</th><th class="n">Books</th><th class="n">Reports</th></tr></thead><tbody></tbody></table></details>
@@ -195,24 +181,13 @@ __HEADER__
 <div class="grid2">
   <section class="card">
     <h2>Screening progress</h2>
-    <p class="sub">Share of each wave's pages that have been read.</p>
     <ul class="meters" id="waves"></ul>
   </section>
   <section class="card">
     <h2>Who the reports go back to</h2>
-    <p class="sub">The last authority in each chain, as classified during screening.</p>
     <div class="hbars" id="asc"></div>
   </section>
 </div>
-
-<section class="how">
-  <div class="card"><h3>1 · Collect</h3><p>Claude searches every wording of the hadith, including chains that only say
-  «مثله» or «نحوه», and keeps the full and partial reports.</p></div>
-  <div class="card"><h3>2 · Analyse</h3><p>The chains are drawn as a tree. Claude merges spellings of one narrator,
-  finds the common link and partial common links, and tests the texts line by line.</p></div>
-  <div class="card"><h3>3 · Present</h3><p>You get a page with the ICMA chart, a step-by-step presentation, the
-  wording compared, and every source linked to its page on Shamela.</p></div>
-</section>
 </main>
 __FOOTER__
 <div id="tip" role="tooltip"></div>
@@ -298,7 +273,7 @@ document.getElementById("copy").onclick = async e => {
     const li = document.createElement("li");
     const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = w.label + " ";
     const sp = document.createElement("span");
-    sp.textContent = `authors d. ${prev ? (prev + 1) + "–" + w.max_death : "by " + w.max_death} AH · ${fmt(w.books)} books · ${fmt(w.reports)} reports`;
+    sp.textContent = `to ${w.max_death} AH · ${fmt(w.reports)} reports`;
     nm.append(sp);
     const fig = document.createElement("div"); fig.className = "fig num";
     fig.textContent = w.complete ? "100%" : (pct * 100).toFixed(pct > .995 ? 2 : 1) + "%";
@@ -318,7 +293,6 @@ document.getElementById("copy").onclick = async e => {
   for (const a of D.ascription) {
     const row = document.createElement("div"); row.className = "hbar"; row.tabIndex = 0;
     const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = a.label;
-    const note = document.createElement("span"); note.textContent = a.note; nm.append(note);
     const r = document.createElement("div"); r.className = "row";
     const b = document.createElement("div"); b.className = "b"; b.style.width = `calc((100% - 60px) * ${a.n / max})`;
     const v = document.createElement("div"); v.className = "v num"; v.textContent = Math.round(100 * a.n / total) + "%";
