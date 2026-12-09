@@ -1,33 +1,196 @@
 {
-  "subtitle": "Who spread one of the most-quoted hadiths, and when: 36 independent chains in 16 works up to 300 AH, all through one Medinan scholar.",
-  "verdict": "Every complete chain of this hadith in the screened corpus goes back to **ʿUmar b. al-Khaṭṭāb** by a **single strand** of three generations (ʿAlqama b. Waqqāṣ → Muḥammad b. Ibrāhīm al-Taymī → **Yaḥyā b. Saʿīd al-Anṣārī**), and branches out only at Yaḥyā. Yaḥyā (d. 144, Medina) passes it to 13 students in Mecca, Medina, Basra, Kufa, Wasit, Egypt, Syria and Merv, and six of them branch again. He is a clear **common link**, and the matn test supports him: the core wording (actions by intention, each person gets what he intended, the two kinds of hijra) is shared by every line, while smaller features follow particular lines. The wording can therefore be dated to **Yaḥyā's lifetime, before 144 AH, in Medina**. Who stands behind him cannot be tested from the chains: the three generations above him have no independent witnesses. The only other route, Abū Saʿīd al-Khudrī's, is a late single strand that al-Khaṭṭābī already called *maqlūb* (a chain grafted onto this text).",
+  "subtitle": "Who spread one of the most-quoted hadiths, and when: 194 independent chains in 75 works up to 460 AH, all through one Medinan scholar.",
+  "verdict": "Every reliable chain of this hadith in the database goes back to **ʿUmar b. al-Khaṭṭāb** by a **single strand** of three generations (ʿAlqama b. Waqqāṣ → Muḥammad b. Ibrāhīm al-Taymī → **Yaḥyā b. Saʿīd al-Anṣārī**), and branches out only at Yaḥyā. Yaḥyā (d. 144, Medina) passes it to 28 recorded students from Mecca and Medina to Basra, Kufa, Wasit, Egypt, Syria and Khurasan; twelve of them branch again. He is a clear **common link**, and the matn test supports him: every line shares the core, and the features that vary follow the lines. Comparing the lines also recovers Yaḥyā's own wording: *bi-l-niyya* (singular), *wa-innamā li-mriʾin mā nawā*, and ʿUmar quoting «I heard the Messenger of God say», probably from the pulpit. The wording can be dated to **Yaḥyā's lifetime, before 144 AH, in Medina**. Two routes avoid Yaḥyā (one through Abū Saʿīd al-Khudrī, one through Muḥammad b. ʿAmr b. ʿAlqama). Both are late single strands, and Abū Ḥātim, Ibn ʿAdī and al-Dāraquṭnī already rejected them as mistakes. Above Yaḥyā the chains give no independent witness.",
   "key_facts": [
-    ["Independent complete chains", "36 (bundle A) + 1 (bundle B)"],
-    ["Compilers up to 300 AH", "16, from Ibn al-Mubārak (d. 181) to al-Bazzār (d. 292)"],
-    ["Common link", "Yaḥyā b. Saʿīd al-Anṣārī (d. 144), Medina"],
-    ["Partial common links", "Ibn ʿUyayna, Ḥammād b. Zayd, al-Thawrī, Mālik, Yazīd b. Hārūn, al-Thaqafī"],
-    ["Single strand above the CL", "ʿUmar → ʿAlqama → Muḥammad b. Ibrāhīm"],
-    ["Earliest datable version", "by 144 AH (Yaḥyā's death)"]
+    [
+      "Independent complete chains",
+      "194 (ʿUmar) + 6 (Abū Saʿīd, a dive)"
+    ],
+    [
+      "Compilers",
+      "50, from Ibn al-Mubārak (d. 181) to al-Bayhaqī (d. 458); 16 of them by 300 AH"
+    ],
+    [
+      "Common link",
+      "Yaḥyā b. Saʿīd al-Anṣārī (d. 144), Medina"
+    ],
+    [
+      "Partial common links",
+      "Yazīd b. Hārūn, Ḥammād b. Zayd, Ibn ʿUyayna, al-Thaqafī, Ibn al-Mubārak, Jaʿfar b. ʿAwn, Mālik, al-Thawrī, al-Awzāʿī and three more"
+    ],
+    [
+      "Single strand above the CL",
+      "ʿUmar → ʿAlqama → Muḥammad b. Ibrāhīm"
+    ],
+    [
+      "Earliest datable version",
+      "by 144 AH (Yaḥyā's death)"
+    ]
   ],
   "sections": [
-    {"title": "1. The chains", "body": "The search found 39 reports: 37 complete chains, of which 36 run through ʿUmar (bundle A) and one through Abū Saʿīd al-Khudrī (bundle B), plus two partial quotations without a usable chain (P1, P2). No report repeats the same transmission. Muslim gives eight chains (A17–A25) but writes out only Mālik's wording; for the others he refers back to it («بإسناد مالك ومعنى حديثه»), so seven of his chains carry no text of their own (marked ~ in the matn table).\n\nAbove Yaḥyā b. Saʿīd every chain is identical: ʿUmar → ʿAlqama b. Waqqāṣ al-Laythī → Muḥammad b. Ibrāhīm al-Taymī → Yaḥyā. The automatic extraction had split ʿAlqama (b. Waqqāṣ / al-Laythī) and Muḥammad b. Ibrāhīm (al-Taymī / b. al-Ḥārith al-Taymī) into two names each; they have been merged. No chain bypasses any of them."},
-    {"title": "2. The common link and the partial common links", "body": "| Student of Yaḥyā | d. | City | Chains | Branches again? |\n|---|---|---|---|---|\n| Sufyān b. ʿUyayna | 198 | Mecca | 7 | yes: al-Ḥumaydī, Aḥmad, Ibn Abī ʿUmar |\n| Ḥammād b. Zayd | 179 | Basra | 5 | yes: al-Ṭayālisī, Musaddad, ʿĀrim, Abū al-Rabīʿ, Ibn Zanjawayh |\n| Sufyān al-Thawrī | 161 | Kufa | 4 | yes: Wakīʿ, Muḥammad b. Kathīr |\n| Mālik b. Anas | 179 | Medina | 4 | yes: al-Qaʿnabī, Yaḥyā b. Qazaʿa |\n| Yazīd b. Hārūn | 206 | Wasit | 4 | yes: Aḥmad, Ibn Abī Shayba, Ibn Numayr, al-Ḥārith |\n| ʿAbd al-Wahhāb al-Thaqafī | 194 | Basra | 3 | yes: Qutayba, Ibn al-Muthannā |\n| al-Layth b. Saʿd | 175 | Egypt | 2 | no: one student, Ibn Rumḥ (to Muslim and Ibn Māja) |\n| Ibn al-Mubārak, Zuhayr b. Muḥammad, al-Awzāʿī, Abū Khālid al-Aḥmar, Ḥafṣ b. Ghiyāth, Jaʿfar b. ʿAwn | 157–207 | Merv, Syria, Kufa | 1 or 2 | single strands |\n\nYaḥyā meets every test for a common link: one strand above him, many students, and several of those students branching again into independent compilers. In classical terms he is the hadith's *madār*: later critics describe it as *gharīb* (single-strand) up to Yaḥyā and widespread after him."},
-    {"title": "3. The matn test", "body": "The synoptic table (Matn comparison, below) splits each text into eight elements. Three findings:\n\n- **The core is common to every line.** «Actions are by intention», «each person gets what he intended» and the contrast between hijra for God and hijra for the world or a woman appear in the lines of Ibn ʿUyayna, Ḥammād, al-Thawrī, Mālik, Yazīd, al-Thaqafī and al-Layth. Only the lines' agreement can carry an element back to the CL, and here they agree.\n- **Some features belong to one line.** «O people» (a sermon frame) occurs only in Ḥammād b. Zayd's line (A3, A10) and in Zuhayr's, which al-Ṭayālisī combined with Ḥammād's in a single report (A3/A4), so it is one witness, not two. «On the minbar» is in Ibn ʿUyayna's line (A5, A11, A25, A34). «I heard the Messenger of God say» is in the lines of Yazīd b. Hārūn, al-Thaqafī and al-Layth. This is the pattern ICMA expects of genuine transmission: a stable core, with each line keeping its own small features.\n- **Differences at the compiler level are not the CL's.** Al-Ḥumaydī's own *Musnad* (A5) has the hijra-to-God clause; al-Bukhārī's first hadith, from the same al-Ḥumaydī (A11), lacks it. The clause was dropped in al-Bukhārī's text, not earlier. The singular *niyya* and the plural *niyyāt* cross the lines (both occur under al-Thawrī), so neither can be assigned to Yaḥyā with confidence."},
-    {"title": "4. The dive: Abū Saʿīd al-Khudrī", "body": "B1 reaches the Prophet through Abū Saʿīd → ʿAṭāʾ b. Yasār → Zayd b. Aslam → Mālik → ʿAbd al-Majīd b. Abī Rawwād, avoiding Yaḥyā altogether. It is a single strand. It first appears in a work of the late fourth century (al-Khaṭṭābī, d. 388), and after the opening words it only refers back to ʿUmar's hadith («فذكر نحوا من حديث عمر»). Al-Khaṭṭābī himself comments: «وهذا عند أهل المعرفة بالحديث مقلوب، وإنما هو إسناد حديث آخر ألصق به هذا المتن», and blames Nūḥ b. Ḥabīb. Every criterion for a dive applies, and it adds nothing to the dating."},
-    {"title": "5. Conclusion", "body": "The wording «إنما الأعمال بالنيات … فمن كانت هجرته …» can be dated with confidence to **Yaḥyā b. Saʿīd al-Anṣārī, before 144 AH, in Medina**. From him it spread within one generation to the main centres of learning. Read with Juynboll, Yaḥyā is the originator of the wording and the strand above him is unverifiable. Read with Motzki and Görke, he is its earliest datable collector, and may well have had it from Muḥammad b. Ibrāhīm as he says. The chains alone cannot decide between the two. There is no independent second bundle (B is a dive), so the method cannot carry the text back beyond Yaḥyā."}
+    {
+      "title": "1. The chains",
+      "body": "The searches found 769 candidate reports. After reading them, 231 belong to this hadith: 200 independent complete chains, 23 partial chains (mostly the variant lists in the critics' works of al-Dāraquṭnī, Ibn Abī Ḥātim and al-Khalīlī), and 8 repeats of the same transmission. Chainless quotations in legal and commentary works (Ibn Baṭṭāl, Ibn Ḥazm, al-Māwardī…) and sayings *about* the hadith («it holds a third of knowledge») are left out.\n\nMany chains carry no text of their own: Muslim's seven chains after Mālik's («بإسناد مالك ومعنى حديثه»), al-Ṭaḥāwī's and al-Ṭabarī's «مثله», Tammām's «نحوه». They were found through their narrators, not their wording.\n\nFour reports were excluded: two of Ibn al-Mundhir's, whose printed chain stops at ʿAlqama; Ibn Jumayʿ's, where ʿAbd Allāh b. Hāshim (d. 259) is made to hear Yaḥyā al-Anṣārī directly (a link, Yaḥyā al-Qaṭṭān, has dropped out); and an anecdote in al-Ṣūlī where an unnamed speaker quotes Yaḥyā.\n\nAbove Yaḥyā b. Saʿīd every chain of bundle A is the same: ʿUmar → ʿAlqama b. Waqqāṣ al-Laythī → Muḥammad b. Ibrāhīm al-Taymī → Yaḥyā."
+    },
+    {
+      "title": "2. The common link and the partial common links",
+      "body": "| Student of Yaḥyā | d. | City | Chains | Their students | Compilers |\n|---|---|---|---|---|---|\n| Yazīd b. Hārūn | 206 | Wasit | 29 | 16 | 13 |\n| Ḥammād b. Zayd | 179 | Basra | 23 | 13 | 10 |\n| Mālik b. Anas | 179 | Medina | 22 | 5 | 12 |\n| Sufyān b. ʿUyayna | 198 | Mecca | 14 | 8 | 14 |\n| Sufyān al-Thawrī | 161 | Kufa | 9 | 4 | 9 |\n| Jaʿfar b. ʿAwn | 207 | Kufa | 9 | 7 | 8 |\n| al-Awzāʿī | 157 | Beirut | 8 | 4 | 7 |\n| ʿAbd al-Wahhāb al-Thaqafī | 194 | Basra | 8 | 8 | 10 |\n| Ibn al-Mubārak | 181 | Merv | 7 | 8 | 6 |\n| al-Layth b. Saʿd | 175 | Egypt | 4 | 2 | 4 |\n| Zuhayr b. Muʿāwiya | 173 | Kufa | 4 | 2 | 3 |\n| Abū Khālid al-Aḥmar | 190 | Kufa | 3 | 3 | 3 |\n| 16 others (Shuʿba, Ibn Jurayj, Ibrāhīm b. Adham, Abū Ḥanīfa, Yaḥyā al-Qaṭṭān, ʿAmr b. al-Ḥārith …) | 148–198 | | 1–4 | 1 | 1–3 |\n\nYaḥyā meets every test for a common link: one strand above him, many students, and twelve of those students branching again into independent compilers. In classical terms he is the hadith's *madār*.\n\nSeveral of the single-strand students appear only in works of the fourth and fifth centuries (Ibrāhīm b. Adham, Ibn Jurayj and Abū Ḥanīfa in Abū Nuʿaym and Ibn Manda; Shuʿba in Ibn Ḥibbān). They add little to the dating: the case rests on the lines that are attested by 300 AH and branch in several directions."
+    },
+    {
+      "title": "3. The matn test",
+      "body": "The text was split into ten elements and compared across the lines of Yaḥyā's students (Matn comparison, below). Counts are chains with the element, out of the chains with their own text.\n\n| Element | Yazīd (29) | Ḥammād (23) | Mālik (22) | Ibn ʿUyayna (14) | al-Thawrī (9) | al-Thaqafī (8) |\n|---|---|---|---|---|---|---|\n| hijra to God and the Messenger | 28 | 19 | 22 | 7 | 8 | 6 |\n| «wa-innamā li-mriʾin» | 20 | 17 | 17 | 1 | 4 | 5 |\n| «li-kulli mriʾin» | 9 | 3 | 3 | 12 | 4 | 2 |\n| plural *niyyāt* | 10 | 8 | 5 | 12 | 3 | 2 |\n| «I heard the Messenger» | 29 | 18 | 3 | 11 | 1 | 6 |\n| «on the minbar» | 11 | 0 | 5 | 9 | 0 | 0 |\n| «O people» | 0 | 13 | 0 | 1 | 0 | 0 |\n\nFindings:\n\n- **The core is in every line**: actions by intention, each person gets what he intended, and the two kinds of hijra. It goes back to Yaḥyā.\n- **Yaḥyā's own wording can be recovered.** The independent lines of Yazīd, Ḥammād, Mālik and al-Thaqafī agree on the singular *bi-l-niyya* and on «wa-innamā li-mriʾin mā nawā». The plural *niyyāt* and «li-kulli mriʾin» dominate only in **Ibn ʿUyayna's line** (12 of 14 each), which is the wording of al-Bukhārī's opening hadith and became the best-known form.\n- **«I heard the Messenger of God say»** is in most lines (Yazīd, Ḥammād, Ibn ʿUyayna, al-Thaqafī, al-Layth, Jaʿfar b. ʿAwn), so it goes back to Yaḥyā; Mālik's and al-Thawrī's lines have «ʿan» instead.\n- **The sermon setting.** «On the minbar» appears in three independent lines (Ibn ʿUyayna; Yazīd, in several of his students; Ibn Wahb's chains from both Mālik and ʿAmr b. al-Ḥārith), and Ḥammād's line has a sermon opening of its own, «O people». The setting of ʿUmar preaching probably goes back to Yaḥyā, while each line phrases it differently. It is not in Mālik's *Muwaṭṭaʾ* line.\n- **Differences at the compiler.** Al-Ḥumaydī's own *Musnad* has the hijra-to-God clause; al-Bukhārī's first hadith, from the same al-Ḥumaydī, lacks it. Half of Ibn ʿUyayna's line lacks it, so the omission spread from that line, not from Yaḥyā.\n\nThis is the pattern ICMA expects of real transmission: a stable core, with each line keeping its own small features."
+    },
+    {
+      "title": "4. The dives",
+      "body": "Two routes reach the Prophet without Yaḥyā. Both are single strands, both appear late, and early critics rejected both.\n\n**Abū Saʿīd al-Khudrī** (bundle B): Abū Saʿīd → ʿAṭāʾ b. Yasār → Zayd b. Aslam → Mālik → ʿAbd al-Majīd b. Abī Rawwād → Nūḥ b. Ḥabīb al-Qūmisī (d. 242). All six complete chains (al-Khaṭṭābī, Abū Nuʿaym, al-Quḍāʿī, al-Khalīlī) meet at Nūḥ, who passes it to four students. Abū Ḥātim (d. 277) already said: «هذا حديث باطل ليس له أصل؛ إنما هو: مالك، عن يحيى بن سعيد». Al-Dāraquṭnī: «لم يتابع عليه»; Abū Nuʿaym: «تفرد به عبد المجيد». The misattribution therefore existed by the mid-third century and goes back to Nūḥ or ʿAbd al-Majīd. It adds nothing to the dating.\n\n**Muḥammad b. ʿAmr b. ʿAlqama** in place of Yaḥyā: al-Rabīʿ b. Ziyād → Muḥammad b. ʿAmr → Muḥammad b. Ibrāhīm (A90, A96, A149, in Ibn Ḥibbān's *Thiqāt*, Ibn ʿAdī's *Kāmil* and al-Khalīlī). Ibn ʿAdī: «لا أصل». Al-Dāraquṭnī says al-Rabīʿ is alone in it, that Sahl b. Ṣuqayr's version of it from al-Darāwardī, Ibn ʿUyayna and Anas b. ʿIyāḍ is a mistake («ووهم على هؤلاء الثلاثة»), and that a version from Ḥajjāj b. Arṭāt also exists; Mālik's chain through Yaḥyā «هو الصواب». The variants are kept as partial chains (P8–P12)."
+    },
+    {
+      "title": "5. Conclusion",
+      "body": "The wording «إنما الأعمال بالنية، وإنما لامرئ ما نوى، فمن كانت هجرته إلى الله ورسوله …», introduced as ʿUmar's report «I heard the Messenger of God say», probably in a sermon, can be dated with confidence to **Yaḥyā b. Saʿīd al-Anṣārī, before 144 AH, in Medina**. From him it spread within one generation to every major centre of learning. The plural *niyyāt* and «li-kulli mriʾin» of the famous version entered through Sufyān b. ʿUyayna's line.\n\nRead with Juynboll, Yaḥyā is the originator of the wording, and the strand above him cannot be verified. Read with Motzki and Görke, he is its earliest datable collector, and may well have had it from Muḥammad b. Ibrāhīm as he says. The chains alone cannot decide between the two: there is no independent second bundle, since both alternative routes are dives that the early critics had already traced back to errors."
+    }
   ],
   "slides": [
-    {"title": "The saying", "body": "> إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى، فمن كانت هجرته إلى الله ورسوله فهجرته إلى الله ورسوله، ومن كانت هجرته إلى دنيا يصيبها أو امرأة يتزوجها فهجرته إلى ما هاجر إليه\n\n«Actions are only by intentions, and each person has only what he intended…» It opens al-Bukhārī's *Ṣaḥīḥ* and is one of the most quoted hadiths. The question here is narrower: **when, and through whom, did this wording begin to circulate?**", "bundle": "A", "reveal": 1, "focus": ["prophet", "عمر بن الخطاب"]},
-    {"title": "A single strand for three generations", "body": "Every one of the 36 chains passes through the same three men after ʿUmar: **ʿAlqama b. Waqqāṣ** (d. c. 80), **Muḥammad b. Ibrāhīm al-Taymī** (d. 120) and **Yaḥyā b. Saʿīd al-Anṣārī** (d. 144), all in Medina.\n\nNo one else is recorded hearing it from ʿUmar, from ʿAlqama or from Muḥammad b. Ibrāhīm. For about a century the report has one witness per generation.", "bundle": "A", "reveal": "يحيى بن سعيد الأنصاري", "focus": ["prophet", "عمر بن الخطاب", "علقمة بن وقاص الليثي", "محمد بن إبراهيم التيمي", "يحيى بن سعيد الأنصاري"], "zoom": true},
-    {"title": "Yaḥyā b. Saʿīd: the common link", "body": "With Yaḥyā the transmission **branches out** to 13 students, among them Sufyān b. ʿUyayna (Mecca), Ḥammād b. Zayd (Basra), Sufyān al-Thawrī (Kufa), Mālik (Medina), Yazīd b. Hārūn (Wasit) and al-Layth (Egypt).\n\nThis branching point is the **common link (CL)**: the earliest person who demonstrably spread the report.", "bundle": "A", "reveal": "سفيان بن عيينة", "trace": ["يحيى بن سعيد الأنصاري"], "focus": ["يحيى بن سعيد الأنصاري"]},
-    {"title": "Partial common links", "body": "Six of Yaḥyā's students pass it on to several students of their own, who lead to **different compilers**. These are the **partial common links (PCLs)** that make the CL secure: Ibn ʿUyayna (7 chains), Ḥammād b. Zayd (5), al-Thawrī (4), Mālik (4), Yazīd b. Hārūn (4) and al-Thaqafī (3).\n\nThe line widths show how many independent chains run along each link.", "bundle": "A", "focus": ["يحيى بن سعيد الأنصاري", "سفيان بن عيينة", "حماد بن زيد", "سفيان الثوري", "مالك بن أنس", "يزيد بن هارون", "عبد الوهاب بن عبد المجيد الثقفي"]},
-    {"title": "Does the text follow the lines?", "body": "The **core** (intention, «each person gets what he intended», the two kinds of hijra) is in every line, so it goes back to Yaḥyā.\n\nSmaller features belong to single lines:\n- **«O people»**: only Ḥammād b. Zayd's line (Basra);\n- **«on the minbar»**: Ibn ʿUyayna's line (Mecca);\n- **«I heard the Messenger say»**: the lines of Yazīd b. Hārūn, al-Thaqafī and al-Layth.\n\nA stable core with line-specific details is the pattern of real transmission.", "bundle": "A", "trace": ["حماد بن زيد"], "focus": ["حماد بن زيد"]},
-    {"title": "Al-Bukhārī's first hadith", "body": "Ibn ʿUyayna → **al-Ḥumaydī** → al-Bukhārī is the chain that opens the *Ṣaḥīḥ*. Al-Ḥumaydī's own *Musnad* (A5) has the clause «whoever's hijra is to God and His Messenger…»; al-Bukhārī's text from him (A11) does not.\n\nThe clause was lost **at the compiler**, not at Yaḥyā or Ibn ʿUyayna. The matn test tells the two apart.", "bundle": "A", "trace": ["عبد الله بن الزبير الحميدي"], "focus": ["عبد الله بن الزبير الحميدي", "سفيان بن عيينة"], "zoom": true},
-    {"title": "The compilers", "body": "Sixteen works up to 300 AH preserve the report, from Ibn al-Mubārak's *Zuhd* (d. 181) through Aḥmad, al-Bukhārī, Muslim, Abū Dāwūd, Ibn Māja and al-Tirmidhī to al-Bazzār (d. 292). Al-Khaṭṭābī (d. 388) is shown for the chains he quotes.\n\nMuslim lists eight chains but writes out only Mālik's text.", "bundle": "A"},
-    {"title": "A dive: Abū Saʿīd al-Khudrī", "body": "One chain reaches the Prophet **without Yaḥyā**: Abū Saʿīd → ʿAṭāʾ b. Yasār → Zayd b. Aslam → Mālik → ʿAbd al-Majīd b. Abī Rawwād. It is a single strand, first found in al-Khaṭṭābī (d. 388), and it only refers back to ʿUmar's text.\n\nAl-Khaṭṭābī: «for those who know hadith this is *maqlūb*: the chain of another hadith attached to this text».", "bundle": "all", "trace": ["أبو سعيد الخدري"], "focus": ["أبو سعيد الخدري", "مالك بن أنس"], "zoom": true},
-    {"title": "What can be dated", "body": "- The wording existed **by Yaḥyā b. Saʿīd's death (144 AH)** and spread from **Medina** to Mecca, Iraq, Egypt, Syria and Khurasan within a generation.\n- Above Yaḥyā the chains give **no independent evidence**: for Juynboll he is the originator; for Motzki and Görke the earliest datable collector.\n- There is no second independent bundle to push the date earlier.", "bundle": "all"}
+    {
+      "title": "The saying",
+      "body": "> إنما الأعمال بالنية، وإنما لامرئ ما نوى، فمن كانت هجرته إلى الله ورسوله فهجرته إلى الله ورسوله، ومن كانت هجرته إلى دنيا يصيبها أو امرأة يتزوجها فهجرته إلى ما هاجر إليه\n\n«Actions are only by intention, and each person has only what he intended…» It opens al-Bukhārī's *Ṣaḥīḥ* and is one of the most quoted hadiths. The question here is narrower: **when, and through whom, did this wording begin to circulate?**",
+      "bundle": "A",
+      "reveal": 1,
+      "focus": [
+        "prophet",
+        "عمر بن الخطاب"
+      ]
+    },
+    {
+      "title": "A single strand for three generations",
+      "body": "Every one of the 194 chains passes through the same three men after ʿUmar: **ʿAlqama b. Waqqāṣ** (d. c. 80), **Muḥammad b. Ibrāhīm al-Taymī** (d. 120) and **Yaḥyā b. Saʿīd al-Anṣārī** (d. 144), all in Medina.\n\nNo reliable chain records anyone else hearing it from ʿUmar, from ʿAlqama or from Muḥammad b. Ibrāhīm. For about a century the report has one witness per generation.",
+      "bundle": "A",
+      "reveal": "يحيى بن سعيد الأنصاري",
+      "focus": [
+        "prophet",
+        "عمر بن الخطاب",
+        "علقمة بن وقاص الليثي",
+        "محمد بن إبراهيم التيمي",
+        "يحيى بن سعيد الأنصاري"
+      ],
+      "zoom": true
+    },
+    {
+      "title": "Yaḥyā b. Saʿīd: the common link",
+      "body": "With Yaḥyā the transmission **branches out** to 28 recorded students, among them Yazīd b. Hārūn (Wasit), Ḥammād b. Zayd (Basra), Mālik (Medina), Sufyān b. ʿUyayna (Mecca), al-Thawrī (Kufa), al-Awzāʿī (Syria), al-Layth (Egypt) and Ibn al-Mubārak (Merv).\n\nThis branching point is the **common link (CL)**: the earliest person who demonstrably spread the report.",
+      "bundle": "A",
+      "reveal": 5,
+      "trace": [
+        "يحيى بن سعيد الأنصاري"
+      ],
+      "focus": [
+        "يحيى بن سعيد الأنصاري"
+      ],
+      "min": 1
+    },
+    {
+      "title": "Partial common links",
+      "body": "Twelve of Yaḥyā's students pass it on to several students of their own, who lead to **different compilers**. These **partial common links (PCLs)** make the CL secure: Yazīd b. Hārūn (29 chains), Ḥammād b. Zayd (23), Mālik (22), Ibn ʿUyayna (14), al-Thawrī and Jaʿfar b. ʿAwn (9 each), al-Awzāʿī and al-Thaqafī (8 each), Ibn al-Mubārak (7) and others.\n\nThe line widths show how many independent chains run along each link.",
+      "bundle": "A",
+      "min": 2,
+      "focus": [
+        "يحيى بن سعيد الأنصاري",
+        "يزيد بن هارون",
+        "حماد بن زيد",
+        "مالك بن أنس",
+        "سفيان بن عيينة",
+        "سفيان الثوري",
+        "جعفر بن عون العمري",
+        "عبد الرحمن بن عمرو الأوزاعي",
+        "عبد الوهاب بن عبد المجيد الثقفي",
+        "عبد الله بن المبارك"
+      ],
+      "reveal": 5
+    },
+    {
+      "title": "Does the text follow the lines?",
+      "body": "The **core** (intention, «each person gets what he intended», the two kinds of hijra) is in every line, so it goes back to Yaḥyā.\n\nThe lines also agree on details: the singular *bi-l-niyya*, «wa-innamā li-mriʾin», and ʿUmar saying «I heard the Messenger of God». Smaller features belong to single lines:\n- **«O people»**: only Ḥammād b. Zayd's line (Basra);\n- the plural **«niyyāt»** and **«li-kulli mriʾin»**: Ibn ʿUyayna's line (Mecca).",
+      "bundle": "A",
+      "min": 2,
+      "trace": [
+        "حماد بن زيد"
+      ],
+      "focus": [
+        "حماد بن زيد"
+      ],
+      "zoom": true
+    },
+    {
+      "title": "Ibn ʿUyayna and the famous wording",
+      "body": "Ibn ʿUyayna → **al-Ḥumaydī** → al-Bukhārī is the chain that opens the *Ṣaḥīḥ*. In this line 12 of 14 texts have the plural *niyyāt* and «li-kulli mriʾin»; the other lines mostly do not. The best-known wording is this line's.\n\nAl-Ḥumaydī's own *Musnad* has the clause «whoever's hijra is to God and His Messenger…»; al-Bukhārī's text from him does not. The clause was lost **at the compiler**, not at Yaḥyā.",
+      "bundle": "A",
+      "trace": [
+        "سفيان بن عيينة"
+      ],
+      "focus": [
+        "سفيان بن عيينة",
+        "عبد الله بن الزبير الحميدي"
+      ],
+      "zoom": true
+    },
+    {
+      "title": "From the pulpit",
+      "body": "«ʿUmar said on the minbar» appears in three independent lines: Ibn ʿUyayna's, Yazīd b. Hārūn's (in several of his students) and Ibn Wahb's. Ḥammād's line opens differently, with «O people».\n\nEach line phrases the setting in its own way, so the setting itself, ʿUmar quoting the Prophet in a sermon, probably goes back to Yaḥyā.",
+      "bundle": "A",
+      "min": 2,
+      "trace": [
+        "يزيد بن هارون",
+        "سفيان بن عيينة"
+      ],
+      "focus": [
+        "يزيد بن هارون",
+        "سفيان بن عيينة"
+      ],
+      "zoom": true
+    },
+    {
+      "title": "The compilers",
+      "body": "Fifty compilers preserve the report: sixteen by 300 AH, from Ibn al-Mubārak's *Zuhd* (d. 181) through Aḥmad, al-Bukhārī, Muslim, Abū Dāwūd, Ibn Māja and al-Tirmidhī to al-Bazzār (d. 292), and thirty-four after, from al-Nasāʾī, Ibn Khuzayma and Abū ʿAwāna to Abū Nuʿaym and al-Bayhaqī (d. 458).\n\nThe late collectors add many branches, but only in late generations: they do not change the picture above Yaḥyā.",
+      "bundle": "A",
+      "min": 3
+    },
+    {
+      "title": "Two dives",
+      "body": "Two routes reach the Prophet **without Yaḥyā**:\n- **Abū Saʿīd al-Khudrī** → ʿAṭāʾ → Zayd b. Aslam → Mālik → ʿAbd al-Majīd → **Nūḥ b. Ḥabīb**, where all six chains meet;\n- **Muḥammad b. ʿAmr b. ʿAlqama** in Yaḥyā's place, from al-Rabīʿ b. Ziyād.\n\nAbū Ḥātim called the first «bāṭil, it has no basis: it is Mālik from Yaḥyā b. Saʿīd»; Ibn ʿAdī and al-Dāraquṭnī rejected the second. Both are late single strands.",
+      "bundle": "all",
+      "trace": [
+        "أبو سعيد الخدري",
+        "الربيع بن زياد الضبي"
+      ],
+      "focus": [
+        "أبو سعيد الخدري",
+        "نوح بن حبيب",
+        "محمد بن عمرو بن علقمة"
+      ],
+      "zoom": true
+    },
+    {
+      "title": "What can be dated",
+      "body": "- The wording existed **by Yaḥyā b. Saʿīd's death (144 AH)** and spread from **Medina** to Mecca, Iraq, Egypt, Syria and Khurasan within a generation.\n- His version: *bi-l-niyya*, «wa-innamā li-mriʾin», «I heard the Messenger», probably in a sermon. The plural form came through Ibn ʿUyayna.\n- Above Yaḥyā the chains give **no independent evidence**: for Juynboll he is the originator; for Motzki and Görke the earliest datable collector.",
+      "bundle": "all"
+    }
   ],
-  "roles": {"يحيى بن سعيد الأنصاري": "CL", "عبد المجيد بن عبد العزيز بن أبي رواد": "dive", "نوح بن حبيب": "dive"},
-  "dives": [1403],
-  "caveats": "- The corpus covers works by authors who died by 300 AH (Waves 1–2). Al-Nasāʾī (d. 303), Ibn Khuzayma, Ibn Ḥibbān and the later collections are not yet screened. They could add partial common links but would not change the single strand above Yaḥyā.\n- Al-Ṭayālisī's A3 and A4 are one report with a combined chain (Ḥammād and Zuhayr «both from Yaḥyā»), so their identical wording is one witness.\n- Al-Khaṭṭābī (d. 388) is outside the screened waves. His three chains through al-Ḥumaydī are collector-era branching and are not counted as evidence for the early history.\n- Death dates are the usual ones from Ibn Ḥajar's *Taqrīb* and al-Mizzī's *Tahdhīb*; check them before relying on a precise year."
+  "roles": {
+    "يحيى بن سعيد الأنصاري": "CL",
+    "عبد المجيد بن عبد العزيز بن أبي رواد": "dive",
+    "نوح بن حبيب": "dive",
+    "الربيع بن زياد الضبي": "dive",
+    "محمد بن عمرو بن علقمة": "dive"
+  },
+  "dives": [
+    755134,
+    767174,
+    1040785,
+    1403,
+    879257,
+    907788,
+    1040327,
+    1040328,
+    1040329
+  ],
+  "caveats": "- The database covers works by authors who died by 460 AH. Later works that quote early chains (Ibn ʿAsākir, al-Mizzī) could add partial common links but would not change the single strand above Yaḥyā.\n- Counts of elements include late compilers, who may have brought a text closer to al-Bukhārī's famous wording. The conclusions about Yaḥyā's wording rest on the lines that are already attested by 300 AH.\n- Al-Ṭayālisī's report with Ḥammād and Zuhayr «both from Yaḥyā» is one text for two chains, so it is one witness.\n- Al-Nasāʾī's «Sulaym b. Ḥayyān» is read as Sulaymān b. Ḥayyān (Abū Khālid al-Aḥmar), as in his other chains and the edition's note.\n- A quotation of the hijra clause attributed to ʿAmr b. al-ʿĀṣ in *Futūḥ al-Shām* and al-Awzāʿī's chainless «balaghanī» are not transmissions and are left out.\n- Death dates are the usual ones from Ibn Ḥajar's *Taqrīb* and al-Mizzī's *Tahdhīb*; check them before relying on a precise year."
 }

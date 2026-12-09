@@ -74,7 +74,7 @@ will send to `icma_analyse` and `icma_render`. All judgement is yours; the tools
 and render the page."""
 
 mcp = MCPServer(name="icma", title="ICMA hadith analysis", instructions=INSTRUCTIONS,
-                website_url="https://github.com/moe2239/icma-skill", version="1.3.1")
+                website_url="https://github.com/moe2239/icma-skill", version="1.3.2")
 
 
 # --- running the skill's scripts ------------------------------------------------------------------------------
@@ -308,9 +308,11 @@ def main() -> None:
         d.mkdir(parents=True, exist_ok=True)
     if Path(ENV["ICMA_DB"]).exists():
         pages.load(ENV["ICMA_DB"])  # compute the site statistics once, before the first visitor
-    example = REPO / "examples" / "niyyat"
-    if example.exists() and not (REPORTS / "niyyat" / "index.html").exists():
-        shutil.copytree(example, REPORTS / "niyyat", dirs_exist_ok=True)
+    # the repository's example reports are published at /r/<folder>, and replaced when the example changes
+    for example in sorted((REPO / "examples").glob("*/index.html")):
+        live = REPORTS / example.parent.name / "index.html"
+        if not live.exists() or live.read_bytes() != example.read_bytes():
+            shutil.copytree(example.parent, live.parent, dirs_exist_ok=True)
     app = mcp.streamable_http_app(
         stateless_http=True, json_response=True,
         # Public server behind a reverse proxy: the DNS-rebinding check is for servers on a user's own machine.

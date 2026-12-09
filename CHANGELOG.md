@@ -5,6 +5,14 @@ release tag (`db-YYYY-MM-DD`); see the [Releases](https://github.com/moe2239/icm
 what each database adds. `setup_db.py` checks both on every run and shows the entries below that are newer
 than your copy.
 
+## 1.3.2 (2026-12-09)
+
+- Database `db-2026-12-09.2`: all four waves fully screened (1,114,424 reports).
+- Presentation: a zoomed slide frames the highlighted narrators and the chains below them, so large bundles stay
+  readable.
+- The example report (actions by intentions) was redone on the full database; the earlier version stays at
+  icma.m2.quest/r/niyyat-2026-12-07.
+
 ## 1.3.1 (2026-12-09)
 
 - Method text: coverage is now described as every hadith-bearing book in Shāmila by authors who died by 460 AH,

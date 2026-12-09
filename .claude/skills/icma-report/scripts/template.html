@@ -442,8 +442,11 @@ function showSlide(i){
   if (s.reveal !== undefined && s.reveal !== null && s.reveal !== "all") reveal = typeof s.reveal === "number" ? s.reveal : keyOf(s.reveal);
   const bkey = (bsel ? [...bsel].join() : "all") + "|" + reveal + "|" + (s.min || 1);
   if (bkey !== curB || cur < 0) { pchart.draw(bsel, s.min || 1, reveal); curB = bkey; }
-  const r = pchart.view({focus: toKeys(s.focus), trace: toKeys(s.trace)});
-  pchart.fit(s.zoom && r.lit.length ? r.lit : r.vis);
+  const fk = toKeys(s.focus), r = pchart.view({focus: fk, trace: toKeys(s.trace)});
+  // zoom on the highlighted names and the chains below them, not the trunk above (it can sit far off in big bundles)
+  let zk = r.lit;
+  if (s.zoom && fk.length) { const t0 = Math.min(...fk.map(k => pchart.G.tier[k] ?? 0)); zk = r.lit.filter(k => (pchart.G.tier[k] ?? 0) >= t0); }
+  pchart.fit(s.zoom && zk.length ? zk : r.vis);
   cur = i; $("#pcount").textContent = `${i + 1} / ${SLIDES.length}`; $("#ptitle").textContent = s.title || "";
   $("#pbody").innerHTML = md(s.body || ""); $("#pbody").scrollTop = 0;
   $("#pdots").innerHTML = SLIDES.map((_, j) => `<i class="${j === i ? "on" : ""}" data-i="${j}" title="${esc(SLIDES[j].title || "")}"></i>`).join("");

@@ -8,7 +8,7 @@ An isnad-cum-matn analysis (ICMA) skill for [Claude Code](https://claude.com/cla
 pre-screened database of the early hadith collections.
 
 <!-- badges:start -->
-![hadith reports: 1,100,524](docs/badges/reports.svg) ![waves: 2 of 4 complete](docs/badges/waves.svg) ![Python: 3.9+](docs/badges/python.svg) ![API key: not needed](docs/badges/api.svg)
+![hadith reports: 1,114,424](docs/badges/reports.svg) ![waves: 4 of 4 complete](docs/badges/waves.svg) ![Python: 3.9+](docs/badges/python.svg) ![API key: not needed](docs/badges/api.svg)
 <!-- badges:end -->
 
 [![YouTube: MuhammadfromGOD](https://img.shields.io/badge/YouTube-MuhammadfromGOD-ff0000?logo=youtube&logoColor=white)](https://www.youtube.com/@MuhammadfromGOD)
@@ -34,16 +34,16 @@ Everything runs on your computer. There is no API key to set up: the chains are 
 ## The database
 
 <!-- stats:start -->
-**1,100,524** hadith reports · **709,933** complete chains · **1,280** books · updated 2026-12-09
+**1,114,424** hadith reports · **719,228** complete chains · **1,290** books · updated 2026-12-09
 
 | Wave | Authors who died by | Progress | Reports |
 |:---:|:---:|---|---:|
 | 1 | 200 AH | `████████████████████` 100% ✅ | 29,755 |
 | 2 | 300 AH | `████████████████████` 100% ✅ | 353,752 |
-| 3 | 400 AH | `████████████████████` 98% ⏳ | 480,494 |
-| 4 | 460 AH | `████████████████████` 100% ⏳ | 236,523 |
+| 3 | 400 AH | `████████████████████` 100% ✅ | 493,418 |
+| 4 | 460 AH | `████████████████████` 100% ✅ | 237,499 |
 
-**Overall** `████████████████████` 99% of 1,148,283 pages screened
+**Overall** `████████████████████` 100% of 1,148,283 pages screened
 <!-- stats:end -->
 
 Waves 1–2 include the Muwaṭṭaʾ, the Muṣannafs, the Musnads of al-Ṭayālisī, al-Ḥumaydī and Aḥmad, and five of
