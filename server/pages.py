@@ -49,10 +49,8 @@ def _json(obj) -> str:
 
 
 STYLE = """
-:root{color-scheme:light;--bg:#f5f7f5;--surface:#ffffff;--ink:#17231c;--ink2:#56645b;--ink3:#7b877f;--line:#e2e8e4;
+:root{color-scheme:light only;--bg:#f5f7f5;--surface:#ffffff;--ink:#17231c;--ink2:#56645b;--ink3:#7b877f;--line:#e2e8e4;
  --brand:#1f4d3a;--brand-ink:#ffffff;--accent:#1d8558;--track:#d3ebdd;--hover:#eef5f0;--code:#eef3f0;--shadow:0 1px 2px rgba(0,0,0,.05)}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1512;--surface:#17201b;--ink:#e7eee9;--ink2:#a5b3aa;--ink3:#7f8d84;
- --line:#2a3630;--brand:#173a2c;--brand-ink:#e7eee9;--accent:#3fa877;--track:#24392d;--hover:#1e2a23;--code:#22302a;--shadow:none}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--accent)}a:hover{text-decoration-thickness:2px}
