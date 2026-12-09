@@ -92,7 +92,7 @@ const compact = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\\.
 
 
 def _header(active: str) -> str:
-    links = [("/", "Home"), ("/books", "Books"), ("/r/niyyat", "Example report"),
+    links = [("/", "Home"), ("/method", "Method"), ("/books", "Books"), ("/r/niyyat", "Example report"),
              ("https://github.com/moe2239/icma-skill", "GitHub")]
     nav = "".join(f'<a href="{u}"{" aria-current=page" if u == active else ""}>{t}</a>' for u, t in links)
     return f'<header class="top"><div class="wrap"><a class="name" href="/">ICMA hadith analysis</a><nav>{nav}</nav></div></header>'
@@ -146,8 +146,13 @@ table.data td.n,table.data th.n{text-align:right;font-variant-numeric:tabular-nu
 .hbar .v{font-size:14px;font-weight:600;white-space:nowrap}
 .hbar:hover .b,.hbar:focus .b{filter:brightness(1.15)}.hbar:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
 .grid2 h2,section.card>h2{margin-bottom:6px}
+.how ol{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;padding:0;margin:16px 0 14px}
+.how li{counter-increment:s;font-size:14px;color:var(--ink2);line-height:1.45}
+.how li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--track);color:var(--brand);font-weight:700;margin-bottom:8px}
+.how li b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:2px}
 @media (max-width:980px){.figures{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:860px){.grid2{grid-template-columns:1fr}h1{font-size:28px}}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}h1{font-size:28px}
+ .how ol{grid-template-columns:1fr;gap:12px}.how li{display:grid;grid-template-columns:28px 1fr;column-gap:12px}.how li::before{grid-row:1/3;margin:0}}
 @media (max-width:560px){.figures{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.figures .card{padding:14px 16px}.figures .value{font-size:24px}.hbar{grid-template-columns:140px 1fr}.endpoint code{font-size:14px;padding:9px 10px}h1{font-size:25px}}
 </style></head><body>
 __HEADER__
@@ -188,6 +193,18 @@ __HEADER__
     <div class="hbars" id="asc"></div>
   </section>
 </div>
+
+<section class="card how" style="margin-top:18px">
+  <h2>How a report is made</h2>
+  <ol>
+    <li><b>Collect</b>every version of the hadith in the database</li>
+    <li><b>Clean</b>merge names, drop repeats, check the key chains</li>
+    <li><b>Find the common link</b>the narrator where the chains first branch out</li>
+    <li><b>Compare the wording</b>does the text vary along the same branches?</li>
+    <li><b>Date</b>the shared version goes back to the common link's lifetime</li>
+  </ol>
+  <a href="/method">Read the full method →</a>
+</section>
 </main>
 __FOOTER__
 <div id="tip" role="tooltip"></div>
@@ -312,6 +329,185 @@ def home_page(db: str, endpoint: str) -> str:
     return (HOME.replace("__STYLE__", STYLE).replace("__HEADER__", _header("/")).replace("__FOOTER__", FOOTER)
             .replace("__TIP_JS__", TIP_JS).replace("__ENDPOINT__", html.escape(endpoint))
             .replace("__REPORTS__", f"{data['meta']['reports']:,}").replace("__DATA__", _json(slim)))
+
+
+# --- method ----------------------------------------------------------------------------------------------------
+
+METHOD = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The method: isnad-cum-matn analysis</title>
+<meta name="description" content="How the ICMA reports date a hadith: collecting every chain, finding the common link and testing the wording against the lines of transmission.">
+<style>__STYLE__
+.doc{max-width:860px}
+.doc h1{margin-top:36px}.doc .lead{font-size:19px;color:var(--ink2);margin:0 0 24px}
+.doc h2{font-size:23px;margin:40px 0 10px}
+.doc p,.doc li{max-width:760px}
+.figure{margin-top:8px}.figure .scroll{overflow-x:auto}
+#tree{display:block;width:100%;min-width:560px;height:auto}
+#tree text{font-size:15px;fill:var(--ink)}#tree .muted{fill:var(--ink2);font-style:italic}#tree .strong{font-weight:700}
+#tree .e{stroke:#b6c3bb;stroke-width:2;fill:none}#tree .dive{stroke:#8a968e;stroke-dasharray:6 5}
+#tree .n{fill:var(--ink2)}#tree .cl{fill:var(--accent);stroke:var(--surface);stroke-width:3}
+#tree .pcl{fill:var(--surface);stroke:var(--accent);stroke-width:3}#tree .comp{fill:var(--brand)}
+#tree .dn{fill:var(--surface);stroke:#8a968e;stroke-width:2}
+.figure .cap{font-size:14px;color:var(--ink2);margin:10px 0 0}
+dl.terms{display:grid;grid-template-columns:200px 1fr;gap:10px 20px;margin:12px 0 0}
+dl.terms dt{font-weight:650}dl.terms dd{margin:0;color:var(--ink2)}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:14px 0 0;display:grid;gap:14px}
+ol.steps>li{counter-increment:s;position:relative;padding-left:66px;max-width:none}
+ol.steps>li::before{content:counter(s);position:absolute;left:22px;top:22px;display:grid;place-items:center;width:30px;height:30px;
+ border-radius:50%;background:var(--track);color:var(--brand);font-weight:700}
+ol.steps h3{margin:0 0 6px;font-size:18px}ol.steps p{margin:0 0 8px}ol.steps p:last-child{margin-bottom:0}
+ol.steps ul{margin:0;padding-left:20px}ol.steps ul li{margin:4px 0}
+.ar{font-size:1.08em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two h3{margin:0 0 6px;font-size:17px}.two p{margin:0}
+ul.plain{padding-left:20px}ul.plain li{margin:6px 0}
+.refs li{margin:6px 0;color:var(--ink2)}
+@media (max-width:700px){dl.terms{grid-template-columns:1fr;gap:2px}dl.terms dd{margin-bottom:10px}.two{grid-template-columns:1fr}
+ ol.steps>li{padding-left:20px;padding-top:62px}ol.steps>li::before{left:20px;top:20px}.doc h1{font-size:27px}}
+</style></head><body>
+__HEADER__
+<main class="wrap doc">
+<h1>The method: isnad-cum-matn analysis</h1>
+<p class="lead">Every report on this site follows the same method. It compares the chains of narrators (<i>isnad</i>)
+with the wording of the text (<i>matn</i>) to find who first spread a hadith, and when. It dates the wording. It
+cannot show whether the event it describes happened.</p>
+
+<section class="card figure" aria-labelledby="fig-h">
+  <h2 id="fig-h" style="margin:0 0 4px;font-size:20px">What a bundle of chains looks like</h2>
+  <div class="scroll">
+  <svg id="tree" viewBox="0 0 700 395" role="img" aria-labelledby="tree-desc">
+    <desc id="tree-desc">A schematic chain tree. The Prophet, a Companion and a Successor form a single strand down to
+    the common link. The common link has three students, the partial common links, who pass the report to six
+    compilers. A separate dashed single strand, a dive, runs from a seventh compiler up to the Companion, avoiding
+    the common link.</desc>
+    <path class="e" d="M340 30V210M340 210L190 275M340 210V275M340 210L490 275M190 275L135 345M190 275L245 345M340 275L295 345M340 275L385 345M490 275L450 345M490 275L530 345"/>
+    <path class="e dive" d="M660 345V90H352"/>
+    <circle class="n" cx="340" cy="30" r="7"/><circle class="n" cx="340" cy="90" r="7"/><circle class="n" cx="340" cy="150" r="7"/>
+    <circle class="cl" cx="340" cy="210" r="13"/>
+    <circle class="pcl" cx="190" cy="275" r="9"/><circle class="pcl" cx="340" cy="275" r="9"/><circle class="pcl" cx="490" cy="275" r="9"/>
+    <circle class="dn" cx="660" cy="150" r="6"/><circle class="dn" cx="660" cy="210" r="6"/><circle class="dn" cx="660" cy="275" r="6"/>
+    <g class="comp"><rect x="128" y="338" width="14" height="14" rx="3"/><rect x="238" y="338" width="14" height="14" rx="3"/>
+    <rect x="288" y="338" width="14" height="14" rx="3"/><rect x="378" y="338" width="14" height="14" rx="3"/>
+    <rect x="443" y="338" width="14" height="14" rx="3"/><rect x="523" y="338" width="14" height="14" rx="3"/>
+    <rect x="653" y="338" width="14" height="14" rx="3"/></g>
+    <text x="322" y="35" text-anchor="end">The Prophet ﷺ</text>
+    <text x="322" y="95" text-anchor="end">Companion</text>
+    <text x="322" y="155" text-anchor="end">Successor</text>
+    <text x="358" y="125" class="muted">single strand</text>
+    <text x="362" y="216" class="strong">Common link</text>
+    <text x="172" y="280" text-anchor="end">Partial common links</text>
+    <text x="646" y="246" text-anchor="end" class="muted">dive</text>
+    <text x="400" y="383" text-anchor="middle">Compilers: the authors of the books</text>
+  </svg>
+  </div>
+  <p class="cap">A schematic, not real data. Each report's own chart is drawn the same way, earliest at the top.</p>
+</section>
+
+<h2>The terms</h2>
+<dl class="terms">
+  <dt>Isnad</dt><dd>The chain of narrators: “A told me, from B, from C …”.</dd>
+  <dt>Matn</dt><dd>The text of the report itself.</dd>
+  <dt>Bundle</dt><dd>All the chains that go back to one Companion or other earliest authority.</dd>
+  <dt>Common link</dt><dd>The earliest narrator from whom the chains branch out to several students, who branch again.</dd>
+  <dt>Partial common link</dt><dd>A narrator below the common link who passes the report to two or more students.</dd>
+  <dt>Single strand</dt><dd>A stretch of chain with one narrator per generation and no branching. It cannot be checked.</dd>
+  <dt>Dive</dt><dd>A chain that reaches the Companion by its own single strand, avoiding the common link.</dd>
+  <dt>Spider</dt><dd>A bundle of single strands that meet only at the top. It has no common link and cannot be dated this way.</dd>
+</dl>
+
+<h2>The steps</h2>
+<ol class="steps">
+  <li class="card"><h3>Collect every version</h3>
+    <p>The aim is every report of the hadith in the database, weak, late and partial ones included. Leaving
+    reports out because of their grading or wording can create or hide a common link.</p>
+    <ul><li>Search many wordings of each clause, singular and plural, with and without prefixes.</li>
+    <li>Scan every text with a pattern to catch wordings the search missed.</li>
+    <li>Find the chains whose text only says <span class="ar" lang="ar">«مثله»</span> or <span class="ar" lang="ar">«نحوه»</span> (“the same”, “similar”), by searching for their narrators.</li>
+    <li>Read every candidate before it is included, and record each search with its number of hits.</li></ul></li>
+  <li class="card"><h3>Clean the chains</h3>
+    <ul><li>Count one transmission once, even if it is printed in two editions or repeated by its author.</li>
+    <li>Merge one person written under two names, but keep different people with the same name apart. A split
+    name hides a common link; a wrong merge invents one.</li>
+    <li>Check the identifications that the conclusions rest on against the printed page.</li>
+    <li>Ignore branching among the compilers and their teachers, which only shows who collected the report.</li></ul></li>
+  <li class="card"><h3>Find the common link</h3>
+    <p>Each bundle is read from the top down. Usually a single strand comes first, then branching. The common link
+    is the earliest narrator with several students who are themselves partial common links. Branches carried by a
+    single chain do not count on their own. Dives are noted, and a bundle that is only a spider is not dated.</p></li>
+  <li class="card"><h3>Compare the wording along the lines</h3>
+    <p>This is what separates ICMA from studying the chains alone. The text is split into elements, and a table
+    shows which chains carry which element, grouped by the student of the common link they run through.</p>
+    <ul><li>If each line has its own wording around a shared core, the transmission is real and the core goes back
+    to the common link.</li>
+    <li>If the wording is identical everywhere, or random across the lines, the chains may have been copied or
+    attached to the text later.</li>
+    <li>A late chain whose wording matches another line exactly was probably borrowed: the sign of a dive.</li></ul></li>
+  <li class="card"><h3>Reconstruct and date</h3>
+    <p>The common link's version is what several independent lines share. Elements found in one line belong to
+    that line. The reconstructed version existed by the common link's death, and where he and his students
+    worked shows where it spread.</p></li>
+  <li class="card"><h3>Look beyond the common link</h3>
+    <p>Scholars read the common link in two ways, and a report gives both when the evidence does not decide:</p>
+    <div class="two"><div><h3>Juynboll</h3><p>The common link usually originated or first spread the wording. The single strand above him cannot be verified.</p></div>
+    <div><h3>Motzki, Schoeler, Görke</h3><p>The common link can be a real collector who heard it from the person he names, when evidence supports it.</p></div></div>
+    <p style="margin-top:10px">Such evidence: independent bundles with different Companions whose reconstructed cores agree, two
+    common links in one bundle, typical rather than identical differences, or outside context such as a Qurʾānic
+    verse or an early legal debate.</p></li>
+</ol>
+
+<h2>Who does what</h2>
+<p>The connector runs no AI. It searches the database, builds the chain trees and draws the page. The judgement
+(which reports belong to the hadith, which names are one person, where the common link is, what the wording
+shows) is made by Claude following these steps. Every claim in a report cites the chains it rests on, and every
+chain links to its page in al-Maktaba al-Shāmila, so a reader can check it.</p>
+
+<h2>Limits</h2>
+<ul class="plain">
+  <li><b>Coverage.</b> __COVERAGE__ Later works that quote early chains, books missing from Shāmila, and chains
+  the extraction missed can add a partial common link. <a href="/books">Every book and how much of it was screened →</a></li>
+  <li><b>Extraction.</b> The chains were extracted automatically from the printed books and contain some
+  misreadings. The chains a conclusion depends on are checked.</li>
+  <li><b>Dates.</b> Narrators' death dates come from Claude's knowledge of the biographical works (al-Mizzī, Ibn
+  Ḥajar, al-Dhahabī). Check them where an exact year matters.</li>
+  <li><b>What it dates.</b> ICMA dates a wording to a person and a period. It does not prove the event, and on its
+  own it does not prove that the common link heard the report from the person he names.</li>
+</ul>
+
+<h2>Further reading</h2>
+<ul class="refs">
+  <li>Juynboll, G.H.A. <i>Encyclopedia of Canonical Ḥadīth</i>. Leiden: Brill, 2007.</li>
+  <li>Motzki, H. “Dating Muslim Traditions: A Survey.” <i>Arabica</i> 52 (2005): 204–253.</li>
+  <li>Motzki, H. (ed.). <i>The Biography of Muḥammad: The Issue of the Sources</i>. Leiden: Brill, 2000.</li>
+  <li>Görke, A. “Eschatology, History, and the Common Link: A Study in Methodology.” In H. Berg (ed.), <i>Method and Theory in the Study of Islamic Origins</i>. Leiden: Brill, 2003, 179–208.</li>
+  <li>Schoeler, G. <i>Charakter und Authentie der muslimischen Überlieferung über das Leben Mohammeds</i>. Berlin: de Gruyter, 1996.</li>
+  <li>Cook, M. “Eschatology and the Dating of Traditions.” <i>Princeton Papers in Near Eastern Studies</i> 1 (1992): 23–47.</li>
+  <li>Pavlovitch, P. <i>The Formation of the Islamic Understanding of Kalāla in the Second Century AH</i>. Leiden: Brill, 2016.</li>
+</ul>
+<p class="small">The working version of this method, with the commands Claude uses, is
+<a href="https://github.com/moe2239/icma-skill/blob/main/.claude/skills/icma-report/reference/methodology.md">methodology.md</a> on GitHub.
+<a href="/r/niyyat">See it applied in the example report →</a></p>
+</main>
+__FOOTER__
+</body></html>"""
+
+
+def method_page(db: str) -> str:
+    meta = load(db)["meta"]
+    waves = meta.get("waves", [])
+    last = max((w["max_death"] for w in waves), default=None)
+    open_ = [w for w in waves if not w.get("complete") and w["pages"] and w["pages_done"] < w["pages"]]
+    if last is None:
+        coverage = "Only the screened books are covered."
+    else:
+        coverage = (f"The database holds {meta['reports']:,} reports from the hadith-bearing books of al-Maktaba "
+                    f"al-Shāmila by authors who died up to {last} AH (built {meta.get('built', '?')}).")
+        if open_:
+            coverage += " Still being screened: " + ", ".join(
+                f"{w['label']} ({100 * w['pages_done'] / w['pages']:.1f}% of pages)" for w in open_) + "."
+        else:
+            coverage += " Every page of those books was screened."
+    return (METHOD.replace("__STYLE__", STYLE).replace("__HEADER__", _header("/method")).replace("__FOOTER__", FOOTER)
+            .replace("__COVERAGE__", html.escape(coverage)))
 
 
 # --- books table -----------------------------------------------------------------------------------------------

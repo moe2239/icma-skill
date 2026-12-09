@@ -11,7 +11,8 @@ them when a step below is not clear to you, and before your first report if you 
 
 ## Steps
 
-1. **Coverage.** Call `icma_books()` and note which waves are complete; it goes into the report.
+1. **Coverage.** Call `icma_books()` and note the date limit and any wave still incomplete; it goes into the
+   report.
 
 2. **Pin down the hadith.** From the user's words, establish the Arabic wording and its clauses. If they give
    only a topic or an English paraphrase that fits several hadiths, ask which one.
@@ -54,7 +55,8 @@ them when a step below is not clear to you, and before your first report if you 
   whole bundles.
 - One person = one node: merge spelling variants, keep homonyms apart, and explain doubtful identifications.
 - Collector-era branching (the compilers and their teachers) is not evidence for the early history.
-- State the coverage: the database covers the screened waves only. Later collections may add PCLs.
+- State the coverage: the hadith-bearing books in Shāmila by authors who died by 460 AH. Later works, books
+  absent from Shāmila and missed chains may add PCLs.
 - If the hadith has fewer than about three independent chains, say that ICMA cannot date it, and still render
   the page with what there is.
 - Report pages are public to anyone with the link. Say so if the user asks.

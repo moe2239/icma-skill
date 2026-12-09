@@ -20,8 +20,8 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
 
 ## Steps
 
-1. **Database and updates.** Run `python S/setup_db.py`. It prints the coverage; note which waves are
-   complete, because it goes into the report. If the database is not installed yet, it exits with the folder
+1. **Database and updates.** Run `python S/setup_db.py`. It prints the coverage (the date limit and any
+   wave still incomplete); it goes into the report. If the database is not installed yet, it exits with the folder
    it would use (100 MB download, 700 MB on disk). Ask the user whether that folder is fine. Then run it again
    with `--yes`, or with `--dir FOLDER` for the folder they name (it is remembered).
    It then checks GitHub for a newer skill or database ("Updates:"). If one is available, tell the user in a
@@ -74,8 +74,8 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
   bundles.
 - One person = one node: merge spelling variants, keep homonyms apart, and explain doubtful identifications.
 - Collector-era branching (compilers and their teachers) is not evidence for the early history.
-- State the coverage: the database covers the screened waves only (see `setup_db.py`: authors who died by
-  460 AH, with any pages not yet screened), and later collections or unscreened pages may add PCLs.
+- State the coverage: the hadith-bearing books in Shāmila by authors who died by 460 AH (see `setup_db.py`
+  for any wave still incomplete). Later works, books absent from Shāmila and missed chains may add PCLs.
 - If the hadith has fewer than about three independent chains, say that ICMA cannot date it, and still render
   the page with what there is.
 - Save reports where `icma.py new` puts them: `<clone>/reports/` in a clone of the repository, otherwise

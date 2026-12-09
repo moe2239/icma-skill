@@ -170,15 +170,20 @@ it? Report the result as "the formulation goes back to X (CL/PCL), or is limited
 
 For each bundle give the CL, its date and place, the reconstructed version, and the elements added later and
 by whom; then the cross-bundle conclusion. Every claim cites sigla (A3, B1) or report ids. State the coverage
-(which waves of the database were complete) and what a missing collection could change.
+(works by authors who died up to the database's limit, and the build date) and what a work outside it could
+change.
 
 ## 9. Pitfalls
 
 - **Extraction errors.** Model-made chains contain misreadings, merged narrators and missed links. Check every
   chain your conclusion depends on with `show`, and the Shamela page via its link.
 - **Name splits and merges** inflate or hide branching. Merge before counting.
-- **Coverage.** Only the screened waves are searched (see `search.py stats`). Later collections (al-Nasāʾī,
-  Ibn Khuzayma, Ibn Ḥibbān, al-Ṭabarānī, al-Ḥākim, al-Bayhaqī) may be missing; they can add PCLs.
+- **Coverage.** Every page of the hadith-bearing books in al-Maktaba al-Shāmila by authors who died up to
+  460 AH was screened, from the Muwaṭṭaʾ to al-Bayhaqī (`search.py stats` gives the limit and any wave still
+  incomplete). Not covered: works by later authors (Ibn ʿAsākir, al-Ḍiyāʾ al-Maqdisī, al-Mizzī), who still
+  quote early chains, some from sources now lost; early works missing from Shāmila; and chains the extraction
+  missed. Any of these can add a PCL. Because the covered books were read in full, a missing line within
+  them is some evidence, but not proof, that it did not exist by 460 AH.
 - **Late collections** create apparent branching in late generations. Only the early branching dates the
   tradition.
 - **Counting editions.** One transmission printed in three editions is one data point.

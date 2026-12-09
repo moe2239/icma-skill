@@ -135,13 +135,13 @@ result is distributed.
 ICMA (Motzki, Görke and Schoeler, building on Schacht and Juynboll) draws all the chains of one hadith together.
 The **common link** is the earliest narrator from whom the chains branch out. If the differences between the
 texts follow the same branches, the hadith's core text can be dated to the common link's lifetime. ICMA dates a
-text; it does not prove that the event it describes happened. The full method is in
+text; it does not prove that the event it describes happened. The full method is at [icma.m2.quest/method](https://icma.m2.quest/method) and in
 [`methodology.md`](.claude/skills/icma-report/reference/methodology.md).
 
 - Chains were extracted automatically from the printed books and contain some misreadings. The skill checks the
   identifications that its conclusions rest on, and every report links to its source page.
-- Only the screened waves are covered. A collection that is not yet in the database may hide a partial common
-  link.
+- Only works by authors who died by 460 AH are covered, and only those in al-Maktaba al-Shāmila. A later work
+  that quotes an early chain, or a book missing from Shāmila, may hide a partial common link.
 - Narrators' death dates come from Claude's own knowledge of the biographical sources. Check them wherever an
   exact year matters.
 </details>

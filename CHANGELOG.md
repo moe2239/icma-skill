@@ -5,6 +5,12 @@ release tag (`db-YYYY-MM-DD`); see the [Releases](https://github.com/moe2239/icm
 what each database adds. `setup_db.py` checks both on every run and shows the entries below that are newer
 than your copy.
 
+## 1.3.1 (2026-12-09)
+
+- Method text: coverage is now described as every hadith-bearing book in Shāmila by authors who died by 460 AH,
+  with later works, books missing from Shāmila and missed chains named as what can still add a PCL.
+- Report pages link to the method, explained for readers, at icma.m2.quest/method.
+
 ## 1.3.0 (2026-12-09)
 
 - New database: Waves 3 and 4 screened (authors who died by 460 AH), over a million reports.

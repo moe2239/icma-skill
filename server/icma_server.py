@@ -74,7 +74,7 @@ will send to `icma_analyse` and `icma_render`. All judgement is yours; the tools
 and render the page."""
 
 mcp = MCPServer(name="icma", title="ICMA hadith analysis", instructions=INSTRUCTIONS,
-                website_url="https://github.com/moe2239/icma-skill", version="1.3.0")
+                website_url="https://github.com/moe2239/icma-skill", version="1.3.1")
 
 
 # --- running the skill's scripts ------------------------------------------------------------------------------
@@ -274,6 +274,11 @@ async def healthz(request: Request):
 @mcp.custom_route("/", methods=["GET"])
 async def home(request: Request):
     return HTMLResponse(pages.home_page(ENV["ICMA_DB"], f"{PUBLIC_URL}/mcp"), headers=CACHE)
+
+
+@mcp.custom_route("/method", methods=["GET"])
+async def method(request: Request):
+    return HTMLResponse(pages.method_page(ENV["ICMA_DB"]), headers=CACHE)
 
 
 @mcp.custom_route("/books", methods=["GET"])
