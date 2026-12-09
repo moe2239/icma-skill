@@ -404,7 +404,8 @@ function nodeStyle(role, comp){
 
 /* ---------- header + overview ---------- */
 const meta = A.db || {}, waves = meta.waves || [];
-const doneW = waves.filter(w => w.complete), maxDone = doneW.length ? Math.max(...doneW.map(w => w.max_death)) : null;
+// waves at least 90% screened count as covered in the caption; the coverage table gives the exact share
+const doneW = waves.filter(w => w.complete || (w.pages && w.pages_done / w.pages >= 0.9)), maxDone = doneW.length ? Math.max(...doneW.map(w => w.max_death)) : null;
 $("#t-en").textContent = A.title_en || A.title_ar || "ICMA report";
 $("#t-ar").textContent = A.title_en ? A.title_ar : "";
 $("#t-sub").textContent = S.subtitle || "";
@@ -551,7 +552,7 @@ ${meta.reports ? meta.reports.toLocaleString() : "?"} reports with chains, extra
 |---|---|---|---|
 ${cov}
 
-Works outside the screened waves (later collections such as al-Tabarani, al-Hakim, al-Bayhaqi, unless screened) and books absent from Shamela are not covered, and a missing collection can hide a partial common link.
+${waves.length ? `Works by authors who died after ${Math.max(...waves.map(w => w.max_death))} AH, pages not yet screened (see the status above), and books absent from Shamela are not covered.` : "Only the screened books are covered."} A missing collection can hide a partial common link. The list of books and how much of each was screened is at [icma.m2.quest/books](https://icma.m2.quest/books).
 
 ### Method
 Chains are grouped into **bundles** by their earliest authority and drawn from the top (earliest) to the bottom (compilers), one generation per row. The **common link (CL)** is the earliest narrator from whom the transmission branches to several students who branch again; **partial common links (PCLs)** branch below it; a **dive** reaches the earliest authority while avoiding the CL; a **spider** has single strands only. The **matn test** asks whether variation in the text follows these lines: if each PCL's students share wording the others lack, the elements common to all lines go back to the CL, and that version can be dated to his lifetime (Motzki, Görke). For Juynboll the CL is normally the originator of the wording; for Motzki and Görke he is its earliest datable collector. Neither reading proves the event itself.

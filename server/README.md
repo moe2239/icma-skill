@@ -24,7 +24,7 @@ curl -fsSL https://raw.githubusercontent.com/moe2239/icma-skill/main/server/depl
 ```
 
 This installs Caddy (HTTPS), a firewall, a 1 GB swap file, the code in `/opt/icma`, the database in
-`/var/lib/icma`, and the `icma` service. To use another domain, change it in `deploy/Caddyfile` and
+`/var/lib/icma`, and the `icma` service. To use another domain, change it in `deploy/icma.caddy` (installed as `/etc/caddy/sites/icma.caddy`; the main Caddyfile only imports it, so other sites on the server are left alone) and
 `ICMA_PUBLIC_URL` in `deploy/icma.service`.
 
 | To | Run on the server |

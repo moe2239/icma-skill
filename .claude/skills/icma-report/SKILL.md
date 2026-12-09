@@ -1,6 +1,6 @@
 ---
 name: icma-report
-description: Isnad-cum-matn analysis (ICMA) of a hadith the user names. Finds every chain of it in a local, pre-screened database of 384,000 hadith reports from works up to 300 AH, finds the common link and partial common links, tests the matn against the lines of transmission, dates the earliest version, and writes a single HTML page with an ICMA chart, a step-by-step presentation of how the hadith came to be, a synoptic matn table and the sources. Use when the user asks for an ICMA, isnad analysis, isnad bundle or chart, common link, dating or origin of a hadith, "how did this hadith come about", or gives a hadith (Arabic or English) to analyse.
+description: Isnad-cum-matn analysis (ICMA) of a hadith the user names. Finds every chain of it in a local, pre-screened database of over a million hadith reports from works by authors who died up to 460 AH, finds the common link and partial common links, tests the matn against the lines of transmission, dates the earliest version, and writes a single HTML page with an ICMA chart, a step-by-step presentation of how the hadith came to be, a synoptic matn table and the sources. Use when the user asks for an ICMA, isnad analysis, isnad bundle or chart, common link, dating or origin of a hadith, "how did this hadith come about", or gives a hadith (Arabic or English) to analyse.
 ---
 
 # ICMA report
@@ -74,8 +74,8 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
   bundles.
 - One person = one node: merge spelling variants, keep homonyms apart, and explain doubtful identifications.
 - Collector-era branching (compilers and their teachers) is not evidence for the early history.
-- State the coverage: the database covers the screened waves only (authors who died by 300 AH, when Waves 1–2
-  are the complete ones), and later collections may add PCLs.
+- State the coverage: the database covers the screened waves only (see `setup_db.py`: authors who died by
+  460 AH, with any pages not yet screened), and later collections or unscreened pages may add PCLs.
 - If the hadith has fewer than about three independent chains, say that ICMA cannot date it, and still render
   the page with what there is.
 - Save reports where `icma.py new` puts them: `<clone>/reports/` in a clone of the repository, otherwise

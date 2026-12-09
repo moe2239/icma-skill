@@ -7,7 +7,14 @@ cd /opt/icma
 git pull -q --ff-only
 /opt/icma/venv/bin/pip install -q --disable-pip-version-check -r server/requirements.txt
 install -m 644 server/deploy/icma.service /etc/systemd/system/icma.service
-install -m 644 server/deploy/Caddyfile /etc/caddy/Caddyfile
+# Caddy: the connector's site lives in its own file; the main Caddyfile only imports it, so other sites on the
+# same server (added by hand) are never overwritten.
+mkdir -p /etc/caddy/sites
+install -m 644 /opt/icma/server/deploy/icma.caddy /etc/caddy/sites/icma.caddy
+if ! grep -qF 'import /etc/caddy/sites/*.caddy' /etc/caddy/Caddyfile; then
+  echo 'import /etc/caddy/sites/*.caddy' >> /etc/caddy/Caddyfile
+fi
+caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
 install -m 755 server/deploy/update.sh /usr/local/bin/icma-update
 if [ "${1:-}" = "db" ]; then
   sudo -u icma env ICMA_DB=/var/lib/icma/hadith_icma.sqlite \

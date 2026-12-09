@@ -5,6 +5,14 @@ release tag (`db-YYYY-MM-DD`); see the [Releases](https://github.com/moe2239/icm
 what each database adds. `setup_db.py` checks both on every run and shows the entries below that are newer
 than your copy.
 
+## 1.3.0 (2026-12-09)
+
+- New database: Waves 3 and 4 screened (authors who died by 460 AH), over a million reports.
+- Report pages: the coverage note follows the database (waves at least 90% screened count as covered) and links
+  to the list of screened books at icma.m2.quest/books.
+- Connector site: a homepage with statistics and a chart of where the reports come from, and a searchable table
+  of every book.
+
 ## 1.2.0 (2026-12-07)
 
 - Install as a Claude Code plugin: paste the repository link into Claude Code and ask it to install the skill.

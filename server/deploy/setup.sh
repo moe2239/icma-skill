@@ -36,7 +36,16 @@ if [ ! -f /var/lib/icma/hadith_icma.sqlite ]; then
 fi
 
 install -m 644 /opt/icma/server/deploy/icma.service /etc/systemd/system/icma.service
-install -m 644 /opt/icma/server/deploy/Caddyfile /etc/caddy/Caddyfile
+# Caddy: the connector's site lives in its own file; the main Caddyfile only imports it, so other sites on the
+# same server (added by hand) are never overwritten.
+mkdir -p /etc/caddy/sites
+install -m 644 /opt/icma/server/deploy/icma.caddy /etc/caddy/sites/icma.caddy
+# a fresh install comes with a sample Caddyfile (a welcome page on port 80): start from an empty one instead
+if grep -q "The Caddyfile is an easy way" /etc/caddy/Caddyfile 2>/dev/null; then : > /etc/caddy/Caddyfile; fi
+if ! grep -qF 'import /etc/caddy/sites/*.caddy' /etc/caddy/Caddyfile; then
+  echo 'import /etc/caddy/sites/*.caddy' >> /etc/caddy/Caddyfile
+fi
+caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
 install -m 755 /opt/icma/server/deploy/update.sh /usr/local/bin/icma-update
 systemctl daemon-reload
 systemctl enable --now icma

@@ -11,7 +11,6 @@ same as in Claude Code.
 from __future__ import annotations
 
 import asyncio
-import html
 import json
 import os
 import re
@@ -23,6 +22,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 import uvicorn
+
+import pages
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
@@ -39,6 +40,7 @@ WORK = DATA / "work"
 PUBLIC_URL = os.environ.get("ICMA_PUBLIC_URL", "http://127.0.0.1:8000").rstrip("/")
 MAX_OUTPUT = 60_000          # characters returned to Claude per call
 MAX_JOBS = int(os.environ.get("ICMA_MAX_JOBS", "3"))   # scripts running at once (1 CPU)
+CACHE = {"Cache-Control": "public, max-age=300"}
 ID_RE = re.compile(r"^[a-z0-9-]{4,40}$")
 
 ENV = dict(os.environ, ICMA_NO_UPDATE_CHECK="1", PYTHONIOENCODING="utf-8")
@@ -53,14 +55,26 @@ REFERENCE = {
     "files": SKILL / "reference" / "workflow.md",
 }
 
-INSTRUCTIONS = """\
-ICMA (isnad-cum-matn analysis) of hadith, on a pre-screened database of about 384,000 reports from works by
-authors who died by 300 AH. Before the first report in a conversation, call `icma_guide`: it gives the steps,
-the rules and the fields of the selection and story you will send to `icma_analyse` and `icma_render`.
-All judgement is yours; the tools only search, build chain trees and render the page."""
+def _coverage() -> str:
+    """'about 1,100,000 reports from works by authors who died by 460 AH', from the database's meta table."""
+    try:
+        import sqlite3
+        con = sqlite3.connect(f"file:{Path(ENV['ICMA_DB']).as_posix()}?mode=ro", uri=True)
+        meta = {k: json.loads(v) for k, v in con.execute("SELECT k, v FROM meta")}
+        con.close()
+        last = max(w["max_death"] for w in meta["waves"] if w["pages"] and w["pages_done"] / w["pages"] >= 0.9)
+        return f"about {round(meta['reports'], -4):,} reports from works by authors who died by {last} AH"
+    except Exception:  # noqa: BLE001
+        return "a large set of reports from the early collections"
+
+
+INSTRUCTIONS = f"""ICMA (isnad-cum-matn analysis) of hadith, on a pre-screened database of {_coverage()}. Before the first report
+in a conversation, call `icma_guide`: it gives the steps, the rules and the fields of the selection and story you
+will send to `icma_analyse` and `icma_render`. All judgement is yours; the tools only search, build chain trees
+and render the page."""
 
 mcp = MCPServer(name="icma", title="ICMA hadith analysis", instructions=INSTRUCTIONS,
-                website_url="https://github.com/moe2239/icma-skill", version="1.2.0")
+                website_url="https://github.com/moe2239/icma-skill", version="1.3.0")
 
 
 # --- running the skill's scripts ------------------------------------------------------------------------------
@@ -259,30 +273,36 @@ async def healthz(request: Request):
 
 @mcp.custom_route("/", methods=["GET"])
 async def home(request: Request):
-    endpoint = html.escape(f"{PUBLIC_URL}/mcp")
-    return HTMLResponse(f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>ICMA hadith analysis for Claude</title>
-<style>body{{font:16px/1.6 system-ui,sans-serif;max-width:680px;margin:48px auto;padding:0 20px;color:#1f2937}}
-h1{{color:#1f4d3a}}code{{background:#eef3f0;padding:3px 7px;border-radius:5px;font-size:15px}}
-a{{color:#1f4d3a}}ol li{{margin:6px 0}}</style></head><body>
-<h1>ICMA hadith analysis for Claude</h1>
-<p>Ask Claude for an isnad-cum-matn analysis of any hadith. It searches about 384,000 screened reports from the
-early collections, finds the common link, and gives you a page with the ICMA chart and a presentation of how
-the hadith came to be.</p>
-<h2>Add it to Claude</h2>
-<ol><li>In Claude Desktop or claude.ai, open <b>Settings → Connectors</b>.</li>
-<li>Choose <b>Add custom connector</b>, name it <b>ICMA</b>, and paste <code>{endpoint}</code></li>
-<li>Ask: <i>Make an ICMA report of «إنما الأعمال بالنيات».</i></li></ol>
-<p><a href="/r/niyyat">See an example report</a> · <a href="https://github.com/moe2239/icma-skill">Source code and
-database</a> · <a href="https://www.youtube.com/@MuhammadfromGOD">YouTube</a></p>
-<p style="color:#6b7280;font-size:14px">This server only searches the database and builds the pages; the analysis is
-done by Claude in your own chat. Report pages are public to anyone with the link. Texts from al-Maktaba
-al-Shāmila. Code MIT, data CC BY 4.0.</p></body></html>""")
+    return HTMLResponse(pages.home_page(ENV["ICMA_DB"], f"{PUBLIC_URL}/mcp"), headers=CACHE)
+
+
+@mcp.custom_route("/books", methods=["GET"])
+async def books(request: Request):
+    return HTMLResponse(pages.books_page(ENV["ICMA_DB"]), headers=CACHE)
+
+
+@mcp.custom_route("/books.json", methods=["GET"])
+async def books_json(request: Request):
+    return JSONResponse(pages.load(ENV["ICMA_DB"])["books"], headers=CACHE)
+
+
+@mcp.custom_route("/books.csv", methods=["GET"])
+async def books_csv(request: Request):
+    return PlainTextResponse(pages.books_csv(ENV["ICMA_DB"]), media_type="text/csv; charset=utf-8",
+                             headers={**CACHE, "Content-Disposition": 'attachment; filename="icma-books.csv"'})
+
+
+@mcp.custom_route("/stats.json", methods=["GET"])
+async def stats_json(request: Request):
+    data = pages.load(ENV["ICMA_DB"])
+    return JSONResponse({k: v for k, v in data.items() if k != "books"}, headers=CACHE)
 
 
 def main() -> None:
     for d in (REPORTS, WORK):
         d.mkdir(parents=True, exist_ok=True)
+    if Path(ENV["ICMA_DB"]).exists():
+        pages.load(ENV["ICMA_DB"])  # compute the site statistics once, before the first visitor
     example = REPO / "examples" / "niyyat"
     if example.exists() and not (REPORTS / "niyyat" / "index.html").exists():
         shutil.copytree(example, REPORTS / "niyyat", dirs_exist_ok=True)
