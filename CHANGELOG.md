@@ -5,6 +5,24 @@ release tag (`db-YYYY-MM-DD`); see the [Releases](https://github.com/moe2239/icm
 what each database adds. `setup_db.py` checks both on every run and shows the entries below that are newer
 than your copy.
 
+## 1.4.0 (2026-12-10)
+
+- **Raising test (rafʿ).** Every chain gets a form: marfūʿ, mursal, mawqūf or maqṭūʿ. `analyse` counts the forms
+  per line below the common link and says what the pattern means: attribution to the Prophet in several
+  independent lines goes back at least to the CL; in one line only, it was probably raised there. Report pages
+  show the table and a Form column in the matn comparison.
+- **Short chains stay in the tree.** A group whose earliest narrator has a teacher in a bigger bundle's chains
+  (a chain stopping at a Companion or Successor, or a mursal that skips the link above) is put into that
+  bundle instead of a bundle of its own, unless it has its own common link or is listed in the new
+  `selection.separate`. Mursal links are drawn dotted from the Prophet.
+- **Dives.** Dive candidates are now only single strands, each with where it joins, how late it is, whether it
+  fans out without branching again, and whether it passes a narrator who sits below the CL in other chains
+  (a swapped teacher or a dropped link). Routes that avoid the CL and branch again are listed separately, as a
+  possible second CL.
+- **Dives that change the Companion.** Each smaller bundle is compared with the bigger ones: shared narrators
+  (at, above or below the CL) and, for each chain, the line whose wording it is closest to.
+- Method: new section 4a on raising and backward growth; the /method page explains both checks.
+
 ## 1.3.2 (2026-12-09)
 
 - Database `db-2026-12-09.2`: all four waves fully screened (1,114,424 reports).

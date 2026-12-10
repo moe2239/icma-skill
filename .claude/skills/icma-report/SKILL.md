@@ -40,6 +40,8 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
    whose matn only refers to another wording (مثله، نحوه، بإسناده) with `search.py narrator`. Read the
    candidates and put the ids of those that match the definition into `selection.json` → `include`, with
    `definition` and `searches` (each query and its hit count). Keep partial and late reports too.
+   Keep versions that stop at a Companion or a Successor, or reach the Prophet without the Companion
+   (mawqūf, maqṭūʿ, mursal), and versions with another Companion: the raising and dive checks need them.
 
 4. **Analyse and clean** (methodology §2–3). Run `python S/icma.py analyse SLUG`. Then:
    - check the "Possibly the same person" pairs and other split names, and add real ones to `merge`;
@@ -51,6 +53,10 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
 5. **Matn test** (methodology §4). Define 5–10 `elements` that can vary, re-run `analyse`, and read the
    synoptic table line by line. Read the actual matns of each line as well. Decide what the CL's version was,
    which features belong to which PCL, and whether the dive candidates are dives.
+   Then read the three checks `analyse` prints (methodology §3 and §4a): the dive candidates (where each joins,
+   how late it is, and whether it passes narrators who sit below the CL in other chains); the comparison of
+   bundles with another Companion against the bigger bundle (shared narrators, closest line); and the raising
+   test (how far the chains in each line go). Say in the write-up what each check showed.
 
 6. **Write `story.json`**: `verdict`, `key_facts`, `sections` (the chains, CL and PCLs, matn test, dives
    or other bundles, conclusion), `slides` (the presentation of how the hadith came to be, generation by

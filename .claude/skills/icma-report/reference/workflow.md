@@ -45,8 +45,10 @@ Output rows: `id | compiler (d.) | book vol/page #no | full/PART ascription | ch
 
 ```
 python S/icma.py new SLUG                 creates <repo>/reports/SLUG/selection.json and story.json
-python S/icma.py analyse SLUG             prints bundles, trees, CL/PCL candidates, dive candidates,
-                                          name-variant suspects, synoptic table; writes analysis.json
+python S/icma.py analyse SLUG             prints bundles, trees, CL/PCL candidates, dive candidates and
+                                          alternative routes, the raising test, other-Companion bundles
+                                          compared with the bigger ones, name-variant suspects, synoptic
+                                          table; writes analysis.json
 python S/icma.py render SLUG              analyses again and writes reports/SLUG/index.html
 ```
 
@@ -65,6 +67,7 @@ python S/icma.py render SLUG              analyses again and writes reports/SLUG
 | `people` | `{"name": {"en": "Yaḥyā b. Saʿīd al-Anṣārī", "d": 144, "place": "Medina", "note": "…"}}` for narrators *and* compilers (use the compiler name as the database gives it, e.g. "البخاري"). `d` can be a number or text like "c. 80" |
 | `elements` | `[{"key": "plural", "en": "«niyyāt» (plural)", "pattern": "بالنيات", "in": "matn"}]`. `pattern` is a regex on normalized text (no diacritics, ا for أإآ, ي for ى, ه for ة). `in`: `matn` (default), `isnad` or `both` |
 | `versions` | optional: `{"V1": {"en": "short version", "ids": [ … ]}}`; colours the compiler boxes by version |
+| `separate` | optional: names of earliest authorities to keep as bundles of their own. By default a group whose earliest narrator has a teacher in a bigger bundle's chains, and no CL of its own, is put into that bundle as short chains (mawqūf/maqṭūʿ, or mursal when it reaches the Prophet) |
 
 ### story.json (the write-up)
 

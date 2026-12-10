@@ -412,6 +412,8 @@ cannot show whether the event it describes happened.</p>
   <dt>Partial common link</dt><dd>A narrator below the common link who passes the report to two or more students.</dd>
   <dt>Single strand</dt><dd>A stretch of chain with one narrator per generation and no branching. It cannot be checked.</dd>
   <dt>Dive</dt><dd>A chain that reaches the Companion by its own single strand, avoiding the common link.</dd>
+  <dt>Raising (<i>rafʿ</i>)</dt><dd>Attributing to the Prophet what other chains give as a Companion's or
+  Successor's words, or adding the missing link to a <i>mursal</i>.</dd>
   <dt>Spider</dt><dd>A bundle of single strands that meet only at the top. It has no common link and cannot be dated this way.</dd>
 </dl>
 
@@ -433,7 +435,12 @@ cannot show whether the event it describes happened.</p>
   <li class="card"><h3>Find the common link</h3>
     <p>Each bundle is read from the top down. Usually a single strand comes first, then branching. The common link
     is the earliest narrator with several students who are themselves partial common links. Branches carried by a
-    single chain do not count on their own. Dives are noted, and a bundle that is only a spider is not dated.</p></li>
+    single chain do not count on their own. A bundle that is only a spider is not dated.</p>
+    <p><b>Dives</b> are checked in two places. Inside a bundle, a single strand that avoids the common link is
+    flagged, with where it joins, how late it appears, and whether it passes a narrator who sits below the
+    common link in the other chains (a swapped teacher or a dropped link). Across bundles, a small bundle with
+    another Companion is compared with the big one: a shared narrator at or below its common link, or wording
+    copied from one of its lines, marks a dive that changed the Companion.</p></li>
   <li class="card"><h3>Compare the wording along the lines</h3>
     <p>This is what separates ICMA from studying the chains alone. The text is split into elements, and a table
     shows which chains carry which element, grouped by the student of the common link they run through.</p>
@@ -442,6 +449,14 @@ cannot show whether the event it describes happened.</p>
     <li>If the wording is identical everywhere, or random across the lines, the chains may have been copied or
     attached to the text later.</li>
     <li>A late chain whose wording matches another line exactly was probably borrowed: the sign of a dive.</li></ul></li>
+  <li class="card"><h3>Test the raising of the chain</h3>
+    <p>Chains can grow backwards: a Successor's saying is later given to a Companion, then to the Prophet, and a
+    chain that skipped the Companion acquires one (Schacht, Juynboll). Versions that stop at a Companion or
+    a Successor (<i>mawqūf</i>, <i>maqṭūʿ</i>) or reach the Prophet without the link above (<i>mursal</i>)
+    are put in the same tree, and the form of every chain is counted line by line, like the wording.</p>
+    <ul><li>Attribution to the Prophet in several independent lines goes back at least to the common link.</li>
+    <li>Attribution to the Prophet in one line only was probably added in that line, by its partial common link
+    or later.</li></ul></li>
   <li class="card"><h3>Reconstruct and date</h3>
     <p>The common link's version is what several independent lines share. Elements found in one line belong to
     that line. The reconstructed version existed by the common link's death, and where he and his students

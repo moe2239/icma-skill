@@ -74,7 +74,7 @@ will send to `icma_analyse` and `icma_render`. All judgement is yours; the tools
 and render the page."""
 
 mcp = MCPServer(name="icma", title="ICMA hadith analysis", instructions=INSTRUCTIONS,
-                website_url="https://github.com/moe2239/icma-skill", version="1.3.2")
+                website_url="https://github.com/moe2239/icma-skill", version="1.4.0")
 
 
 # --- running the skill's scripts ------------------------------------------------------------------------------
@@ -203,8 +203,9 @@ def write_report(folder: Path, selection: dict[str, Any], story: dict[str, Any] 
 async def icma_analyse(selection: dict[str, Any], max_lines: int = 120) -> str:
     """Analyse the chosen reports. `selection` is the selection object described in icma_guide (include,
     exclude, merge, people, elements, versions, title_en, title_ar, definition, searches). Returns the bundles,
-    the chain trees, CL / PCL / dive candidates, possible duplicate names, and the synoptic matn table for the
-    elements. Call it again after each change to merge, people or elements."""
+    the chain trees, CL / PCL candidates, dive candidates and alternative routes, the raising test (marfūʿ /
+    mursal / mawqūf / maqṭūʿ per line), other-Companion bundles compared with the bigger ones (possible dives
+    that changed the Companion), possible duplicate names, and the synoptic matn table for the elements. Call it again after each change to merge, people or elements."""
     if not selection.get("include"):
         return "selection.include is empty: put the report ids you chose in it."
     folder = WORK / secrets.token_hex(8)

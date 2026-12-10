@@ -185,6 +185,7 @@ def build(sel: dict) -> dict:
             top = next((k for k in n["chain"] if k != PROPHET), None)
             if top:
                 groups[top].append(n)
+    attach_short(groups, {names.key(x) for x in sel.get("separate", [])})
     order = sorted(groups, key=lambda k: -len(groups[k]))
     bundles = []
     for i, top in enumerate(order):
@@ -192,6 +193,10 @@ def build(sel: dict) -> dict:
         for j, n in enumerate(sorted(groups[top], key=lambda n: (n["death"] or 9999, n["book_id"], n["id"])), 1):
             n["bundle"], n["sig"] = bid, f"{bid}{j}"
         bundles.append(analyse_bundle(bid, top, groups[top]))
+    for n in narrations:
+        n["form"] = form_of(n)
+    for b in bundles:
+        b["forms"] = forms_by_line(groups[b["top"]])
     by_id = {n["id"]: n for n in narrations}
     p = 0
     for n in narrations:
@@ -216,7 +221,104 @@ def build(sel: dict) -> dict:
             "elements": [{k: v for k, v in e.items() if k != "re"} for e in elements],
             "versions": {v: {k: x for k, x in s.items() if k != "ids"} for v, s in sel["versions"].items()},
             "nodes": nodes, "narrations": narrations, "bundles": bundles,
+            "swaps": companion_swaps(bundles, groups),
             "suspects": suspects(narrations, nodes)}
+
+
+# --- raising (rafʿ) and short chains ---------------------------------------------------------------------
+
+FORMS = {"marfu": "marfūʿ", "mursal": "mursal", "mawquf": "mawqūf", "maqtu": "maqṭūʿ", "other": "other"}
+
+
+def path_of(n: dict) -> list[str]:
+    return [k for k in n["chain"] if k != PROPHET] + [n["compiler"]]
+
+
+def attach_short(groups: dict, separate: set) -> None:
+    """A group whose earliest authority X has a teacher in a bigger group's chains is the same transmission
+    stopping short at X (mawqūf / maqṭūʿ) or reaching the Prophet from X without the link above him (mursal).
+    Put it in that bundle, marked n["short"] = X, so the raising test can compare it with the full chains. A
+    group with its own common link stays a bundle of its own, as do the names in selection.separate."""
+    order = sorted(groups, key=lambda k: -len(groups[k]))
+    hosts = {}
+    for t in order:
+        if t in separate:
+            continue
+        below = Counter(h for h in order[:order.index(t)] for n in groups[h] if t in path_of(n)[1:-1])
+        if not below:
+            continue
+        for n in groups[t]:
+            n["sig"] = str(n["id"])
+        if analyse_bundle("?", t, groups[t])["cl_kind"] == "CL":
+            continue
+        h = below.most_common(1)[0][0]
+        hosts[t] = hosts.get(h, h)
+    for t, h in hosts.items():
+        for n in groups.pop(t):
+            n["short"] = t
+            groups[h].append(n)
+
+
+def form_of(n: dict) -> str:
+    marfu = bool(n["chain"]) and n["chain"][0] == PROPHET
+    if n.get("short") and marfu:
+        return "mursal"
+    if marfu:
+        return "marfu"
+    return n["asc"] if n["asc"] in FORMS and n["asc"] != "marfu" else "other"
+
+
+def forms_by_line(ns: list[dict]) -> dict:
+    out = defaultdict(Counter)
+    for n in ns:
+        out[n.get("line", "")][n["form"]] += 1
+    return {k: dict(v) for k, v in out.items()}
+
+
+def bigrams(s: str) -> set:
+    w = normalize_words(s).split()
+    return {" ".join(w[i:i + 2]) for i in range(len(w) - 1)} or set(w)
+
+
+def dice(a: set, b: set) -> float:
+    return 2 * len(a & b) / (len(a) + len(b)) if a and b else 0.0
+
+
+def companion_swaps(bundles: list[dict], groups: dict) -> list[dict]:
+    """Compare each smaller bundle with each bigger bundle that has a common link: narrators they share and,
+    per chain, the line of the bigger bundle whose wording it is closest to. A bundle with another Companion
+    that shares narrators below the CL, or copies one line's wording, may be a dive that changed the Companion."""
+    out = []
+    for i, b in enumerate(bundles):
+        for h in bundles[:i]:
+            if not h["cl"]:
+                continue
+            hn = groups[h["top"]]
+            below = {k: n["line"] for n in hn if n.get("line") not in ("", "(avoids CL)", "(CL)")
+                     for k in path_of(n)[path_of(n).index(h["cl"]) + 1:-1] if h["cl"] in path_of(n)}
+            above = {k for n in hn if h["cl"] in path_of(n) for k in path_of(n)[:path_of(n).index(h["cl"])]}
+            shared = []
+            for k in dict.fromkeys(k for n in groups[b["top"]] for k in path_of(n)[1:-1]):
+                if k == h["cl"]:
+                    shared.append([k, "CL", ""])
+                elif k in below:
+                    shared.append([k, "below CL", below[k]])
+                elif k in above:
+                    shared.append([k, "above CL", ""])
+            lines = defaultdict(list)
+            for n in hn:
+                if n["own"] and n.get("line") not in ("", "(avoids CL)", "(CL)"):
+                    lines[n["line"]].append(bigrams(n["matn"]))
+            chains = []
+            for n in groups[b["top"]]:
+                if not n["own"] or not lines:
+                    continue
+                g = bigrams(n["matn"])
+                sc = sorted(((max(dice(g, x) for x in v), k) for k, v in lines.items()), reverse=True)
+                chains.append([n["sig"], sc[0][1], round(sc[0][0], 2)] +
+                              ([sc[1][1], round(sc[1][0], 2)] if len(sc) > 1 else ["", 0]))
+            out.append({"bundle": b["id"], "host": h["id"], "shared": shared, "chains": chains})
+    return out
 
 
 def element_found(e: dict, own: bool, matn: str, isnad: str) -> bool:
@@ -242,13 +344,19 @@ def analyse_bundle(bid: str, top: str, ns: list[dict]) -> dict:
     """Juynboll/Motzki roles from the branching of the bundle's independent chains (duplicates excluded)."""
     st = defaultdict(lambda: {"chains": set(), "students": defaultdict(set), "teachers": set(),
                               "compilers": set(), "pos": []})
+    base = defaultdict(list)  # generation of each narrator in the full-length chains, to place short ones
     for n in ns:
-        path = [k for k in n["chain"] if k != PROPHET] + [n["compiler"]]
+        if not n.get("short"):
+            for i, k in enumerate(path_of(n)):
+                base[k].append(i)
+    for n in ns:
+        path = path_of(n)
+        off = sorted(base[path[0]])[len(base[path[0]]) // 2] if n.get("short") and base.get(path[0]) else 0
         for i, k in enumerate(path):
             s = st[k]
             s["chains"].add(n["sig"])
             s["compilers"].add(n["compiler"])
-            s["pos"].append(i)
+            s["pos"].append(i + off)
             if i:
                 s["teachers"].add(path[i - 1])
             if i + 1 < len(path):
@@ -282,9 +390,52 @@ def analyse_bundle(bid: str, top: str, ns: list[dict]) -> dict:
         kind = "spider / seeming CL" if stats[cl]["pcl_students"] == 0 else "seeming CL"
     if cl:
         roles[cl] = kind if kind != "spider / seeming CL" else "seeming CL"
-    dives = [n["sig"] for n in ns if cl and cl not in n["chain"] and n["compiler"] != cl]
+
+    # the line of each chain: the CL's student it runs through (the unit of the matn and raising tests). A short
+    # chain that stops below the CL belongs to the line its earliest narrator sits on in the full chains.
+    node_line = defaultdict(Counter)
+    for n in ns:
+        p = path_of(n)
+        n["line"] = ""
+        if cl and cl in p:
+            i = p.index(cl)
+            n["line"] = p[i + 1] if i + 1 < len(p) else "(CL)"
+            for k in p[i + 1:-1]:
+                node_line[k][n["line"]] += 1
+    for n in ns:
+        if cl and not n["line"]:
+            p0 = path_of(n)[0]
+            n["line"] = node_line[p0].most_common(1)[0][0] if n.get("short") and node_line[p0] else "(avoids CL)"
+
+    # chains that avoid the CL: single strands are dive candidates; chains that branch again among themselves are
+    # an alternative route (a second CL?)
+    avoid = [n for n in ns if n.get("line") == "(avoids CL)" and n["compiler"] != cl]
+    via_cl = [n for n in ns if cl and cl in path_of(n)]
+    upper = {k for n in via_cl for k in path_of(n)[:path_of(n).index(cl)]}  # the trunk above the CL
+    deaths = sorted(n["death"] for n in via_cl if n["death"])
+    ast = defaultdict(lambda: (set(), set()))
+    for n in avoid:
+        p = path_of(n)
+        for i, k in enumerate(p[1:-1], 1):
+            if k not in upper:
+                ast[k][0].add(p[i + 1])
+                ast[k][1].add(n["compiler"])
+    fans = {k for k, (s, c) in ast.items() if len(s) >= 2 and len(c) >= 2}
+    hubs = {k for k in fans if ast[k][0] & fans}  # a student branches again: the route has its own PCL
+    routes, dives, dive_info = defaultdict(list), [], {}
+    for n in avoid:
+        p = path_of(n)
+        hub = next((k for k in p[1:-1] if k in hubs), None)
+        if hub:
+            routes[hub].append(n["sig"])
+            continue
+        dives.append(n["sig"])
+        dive_info[n["sig"]] = {"joins": next((k for k in reversed(p[:-1]) if k in upper), p[0]),
+                               "fans": next((k for k in p[1:-1] if k in fans), None),
+                               "shares": [k for k in p[1:-1] if k in node_line], "death": n["death"]}
     return {"id": bid, "top": top, "chains": len(ns), "compilers": len({n["compiler"] for n in ns}),
-            "cl": cl, "cl_kind": kind, "roles": roles, "stats": stats, "dives": dives}
+            "cl": cl, "cl_kind": kind, "roles": roles, "stats": stats, "dives": dives, "dive_info": dive_info,
+            "routes": dict(routes), "cl_median_death": deaths[len(deaths) // 2] if deaths else None}
 
 
 def suspects(narrations: list[dict], nodes: dict) -> list[list[str]]:
@@ -337,9 +488,32 @@ def print_summary(a: dict, max_lines: int) -> None:
                   f"({s['students']} students, {s['pcl_students']} of them branch again, {s['compilers']} compilers)")
         else:
             print("   no branching node: single strand(s) only")
+        short = [n for n in sub if n.get("short")]
+        if short:
+            print(f"   short chains attached here (stop at, or reach the Prophet directly from, a narrator who has a "
+                  f"teacher in the other chains): " + ", ".join(f"{n['sig']} {FORMS[n['form']]} from "
+                                                              f"{nodes[n['short']]['ar']}" for n in short))
         if b["dives"]:
-            print(f"   chains avoiding it (dive candidates): {', '.join(b['dives'])}")
+            med = b["cl_median_death"]
+            print(f"   dive candidates (avoid the CL, single strand; the CL's chains reach compilers who died "
+                  f"around {med or '?'} AH):")
+            for sig in b["dives"]:
+                d = b["dive_info"][sig]
+                n = next(x for x in sub if x["sig"] == sig)
+                late = f", {d['death'] - med} years later" if d["death"] and med and d["death"] > med else ""
+                print(f"     {sig} {nodes[n['compiler']]['ar']} (d. {d['death'] or '?'}{late}); joins at "
+                      f"{nodes[d['joins']]['ar']}" +
+                      (f"; fans out at {nodes[d['fans']]['ar']} (no further branching: a spider)" if d["fans"] else "") +
+                      (f"; also passes {', '.join(nodes[k]['ar'] for k in d['shares'])}, below the CL in the other "
+                       f"chains" if d["shares"] else ""))
+        for hub, sigs in b["routes"].items():
+            rd = sorted(n["death"] for n in sub if n["sig"] in sigs and n["death"])
+            print(f"   alternative route avoiding the CL, branching again at {label(nodes, hub)}: {', '.join(sigs)} "
+                  f"(compilers d. {rd[0] if rd else '?'}–{rd[-1] if rd else '?'}). A second CL if its branches are "
+                  f"independent and its wording has its own features; a dive that spread if it is late and copies a line.")
         print_trie(sub, nodes, b, max_lines)
+    print_raising(a)
+    print_swaps(a)
     if a["suspects"]:
         print("\n## Possibly the same person (check, then add to selection.merge):")
         for x, y in a["suspects"]:
@@ -386,22 +560,92 @@ def print_trie(ns: list[dict], nodes: dict, b: dict, max_lines: int) -> None:
         print(f"   … {len(lines) - max_lines} more lines (use --max-lines)")
 
 
-def line_of(n: dict, b: dict) -> str:
-    """The CL's student (and next branching node) this chain runs through: the unit of the matn test."""
-    chain = [k for k in n["chain"] if k != PROPHET] + [n["compiler"]]
-    cl = b["cl"]
-    if not cl or cl not in chain:
-        return "(avoids CL)"
-    i = chain.index(cl)
-    return chain[i + 1] if i + 1 < len(chain) else "(CL)"
+FORM_ORDER = ["marfu", "mursal", "mawquf", "maqtu", "other"]
+FORM_MARK = {"marfu": "M", "mursal": "R", "mawquf": "Q", "maqtu": "T", "other": "?"}
+
+
+def print_raising(a: dict) -> None:
+    """Raising test: does the attribution (to the Prophet, a Companion, a Successor) follow the lines?"""
+    nodes = a["nodes"]
+    found = {n["form"] for n in a["narrations"] if not n.get("dup_of")}
+    print("\n## Raising test (rafʿ): the form of attribution in each line below the CL")
+    if found <= {"marfu"}:
+        print("   every chain is marfūʿ; nothing to test. (Search for mawqūf/maqṭūʿ/mursal versions of the text "
+              "before concluding that it was always attributed to the Prophet.)")
+        return
+    print("   " + "  ".join(f"{FORMS[f]:>7}" for f in FORM_ORDER) + "   line")
+    for b in a["bundles"]:
+        if not b["cl"]:
+            continue
+        print(f"-- Bundle {b['id']} (CL {nodes[b['cl']]['ar']})")
+        for line, c in sorted(b["forms"].items(), key=lambda x: -sum(x[1].values())):
+            name = nodes[line]["ar"] if line in nodes else line
+            print("   " + "  ".join(f"{c.get(f, 0) or '·':>7}" for f in FORM_ORDER) + f"   {name}")
+        odd = [n for n in a["narrations"] if n.get("bundle") == b["id"] and not n.get("dup_of") and n["form"] != "marfu"]
+        if odd:
+            print("   not marfūʿ: " + ", ".join(f"{n['sig']} {FORMS[n['form']]}" +
+                                               (f" from {nodes[n['short']]['ar']}" if n.get("short") else "") +
+                                               f" ({nodes[n['compiler']]['ar']})" for n in odd))
+        real = {k: v for k, v in b["forms"].items() if k in nodes}
+        with_m = [k for k, v in real.items() if v.get("marfu")]
+        without = [k for k, v in real.items() if not v.get("marfu")]
+        big_without = [k for k in without if sum(real[k].values()) >= 2]
+        if len(with_m) >= 2 and not odd:
+            print("   → every line is marfūʿ: the attribution to the Prophet goes back at least to the CL.")
+        elif len(with_m) == 1 and without:
+            print(f"   → marfūʿ only in the line of {nodes[with_m[0]]['ar']}: the raising probably happened in that "
+                  f"line (at the PCL or later), unless the other lines dropped it.")
+        elif len(with_m) >= 2 and not big_without:
+            print("   → marfūʿ in several independent lines, so the attribution goes back at least to the CL; the "
+                  "chains above are isolated exceptions (one narrator or compiler shortened or raised the chain, or "
+                  "the source dropped a link). Read them before deciding.")
+        elif with_m and big_without:
+            print("   → the lines differ: " + "، ".join(nodes[k]["ar"] for k in big_without) + " have no marfūʿ "
+                  "chain. The CL may have given both forms, or the raising happened in the marfūʿ lines. Compare "
+                  "the dates and places of the lines.")
+        elif not with_m:
+            print("   → no line is marfūʿ: the CL's version did not name the Prophet.")
+
+
+def print_swaps(a: dict) -> None:
+    nodes = a["nodes"]
+    if not a.get("swaps"):
+        return
+    bmap = {b["id"]: b for b in a["bundles"]}
+    print("\n## Bundles with another earliest authority, compared with the bigger bundles (a changed Companion?)")
+    for s in a["swaps"]:
+        b, h = bmap[s["bundle"]], bmap[s["host"]]
+        print(f"-- Bundle {b['id']} ({nodes[b['top']]['ar']}, {b['chains']} chains) vs bundle {h['id']} "
+              f"({nodes[h['top']]['ar']}, CL {nodes[h['cl']]['ar']})")
+        if s["shared"]:
+            print("   shared narrators: " + "; ".join(
+                f"{nodes[k]['ar']} ({where}{', line ' + nodes[ln]['ar'] if ln in nodes else ''})"
+                for k, where, ln in s["shared"]))
+        else:
+            print("   shared narrators: none")
+        if s["chains"]:
+            print("   closest wording among bundle " + h["id"] + "'s lines (Dice on word pairs, 1 = identical): " +
+                  "; ".join(f"{sig} → {nodes[l1]['ar']} {s1:.2f}" + (f" (next {nodes[l2]['ar']} {s2:.2f})" if l2 else "")
+                            for sig, l1, s1, l2, s2 in s["chains"][:12]) +
+                  (f"; … {len(s['chains']) - 12} more" if len(s["chains"]) > 12 else ""))
+        below = [x for x in s["shared"] if x[1] in ("CL", "below CL")]
+        close = [c for c in s["chains"] if c[2] >= 0.7 and c[2] - c[4] >= 0.15]
+        if below or close:
+            print("   → possible dive with a changed Companion: " +
+                  ("it shares narrators at or below the CL" if below else "") +
+                  (" and " if below and close else "") +
+                  (f"{len(close)} chain(s) follow one line's wording closely" if close else "") + ".")
+        elif not s["shared"]:
+            print("   → no shared narrators: if the reconstructed cores agree, this is independent support "
+                  "(methodology §6).")
 
 
 def print_synoptic(a: dict) -> None:
     els = a["elements"]
     nodes = a["nodes"]
-    print("\n## Synoptic matn table (✓ element present, · absent, ~ no own matn)")
+    print("\n## Synoptic matn table (✓ element present, · absent, ~ no own matn; form: M marfūʿ, R mursal, "
+          "Q mawqūf, T maqṭūʿ, ? other)")
     print("   " + "  ".join(f"{e['key']}={e.get('en', '')}" for e in els))
-    bmap = {b["id"]: b for b in a["bundles"]}
     rows = [n for n in a["narrations"] if not n.get("dup_of")]
     for bid in [b["id"] for b in a["bundles"]] + [""]:
         sub = [n for n in rows if n.get("bundle", "") == bid]
@@ -409,12 +653,13 @@ def print_synoptic(a: dict) -> None:
             continue
         print(f"-- {'Bundle ' + bid if bid else 'Partial'}")
         if bid:
-            sub.sort(key=lambda n: (line_of(n, bmap[bid]), n["sig"]))
+            sub.sort(key=lambda n: (n.get("line", ""), n["sig"]))
         for n in sub:
             marks = "".join("✓" if e["key"] in n["el"] else "·" if n["own"] or e.get("in", "matn") != "matn" else "~"
                             for e in els)
-            line = nodes.get(line_of(n, bmap[bid]), {}).get("ar", line_of(n, bmap[bid])) if bid else ""
-            print(f"   {n['sig']:<5} {marks}  {line[:28]:<28} {nodes[n['compiler']]['ar'][:24]}")
+            ln = n.get("line", "")
+            line = nodes.get(ln, {}).get("ar", ln) if bid else ""
+            print(f"   {n['sig']:<5} {FORM_MARK[n['form']]} {marks}  {line[:28]:<28} {nodes[n['compiler']]['ar'][:24]}")
 
 
 # --- commands ---------------------------------------------------------------------------------------------

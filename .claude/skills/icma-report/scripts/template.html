@@ -85,6 +85,8 @@ select,input[type=range]{font:inherit;font-size:14px}
 .tbl .matn{font-family:var(--ar);font-size:15.5px;line-height:1.8;direction:rtl;text-align:right;max-width:560px}
 .tbl .chain{font-family:var(--ar);direction:rtl;text-align:right;font-size:14px;min-width:150px}
 .sig{font-weight:700;white-space:nowrap}
+.tag.fm{background:#efe7f6;color:#5b3a7a}
+.raise{margin:0 0 18px;max-height:340px;display:inline-block;max-width:100%}.raise .tbl{width:auto}.raise th{text-align:center}.raise td{padding:4px 14px}.raise td.n{text-align:center}.raise td.z{text-align:center;color:#c9cdd2}
 .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;background:#eef0f3;color:#4b525b;margin-inline-start:4px}
 .scroll{overflow:auto;max-height:80vh;border:1px solid var(--line);border-radius:10px}
 footer{color:var(--muted);font-size:13px;padding:30px 0 50px}
@@ -152,6 +154,7 @@ a{color:#1d5fa8}
 
   <section id="matn">
     <h2>Matn comparison</h2>
+    <div id="raising"></div>
     <p class="caption" id="matnnote"></p>
     <div class="scroll"><table class="tbl" id="syn"></table></div>
   </section>
@@ -223,6 +226,9 @@ const BUNDLE = Object.fromEntries(A.bundles.map(b => [b.id, b]));
 const BYID = Object.fromEntries(NARR.map(n => [n.id, n]));
 const DIVES = new Set((S.dives || []).map(x => BYID[x] ? BYID[x].sig : String(x)));
 const ROLE_OVR = {}; for (const [name, r] of Object.entries(S.roles || {})) { const k = keyOf(name); if (k) ROLE_OVR[k] = r; }
+const FORMS = {marfu: "marfūʿ", mursal: "mursal", mawquf: "mawqūf", maqtu: "maqṭūʿ", other: "other"};
+const FORM = Object.fromEntries(NARR.map(n => [n.sig, n.form || "other"]));
+const formTag = n => n.form && n.form !== "marfu" ? `<span class="tag fm">${esc(FORMS[n.form] || n.form)}${n.short ? " · " + esc(shortName(n.short, false)) : ""}</span>` : "";
 const VCOL = ["#d1495b","#2e86ab","#66a182","#edae49","#8e6c8a","#3d5a80","#c06c2b","#5c946e"];
 const VERS = Object.keys(A.versions || {}); const vcolor = v => VCOL[VERS.indexOf(v) % VCOL.length];
 function roleOf(k, bids){
@@ -320,9 +326,9 @@ class Chart {
     for (const e of G.edges) {
       const x1 = G.X[e.a], y1 = G.Y[e.a] + G.H[e.a] / 2, x2 = G.X[e.b], y2 = G.Y[e.b] - G.H[e.b] / 2 - 2, my = (y1 + y2) / 2;
       const grp = el("g", {class: "e"}, this.ge); const n = e.sigs.length;
-      const dive = e.sigs.every(s => DIVES.has(s));
-      el("path", {d: `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`, fill: "none", stroke: dive ? "#b5651d" : "#8b929c",
-        "stroke-width": 1.1 + 1.7 * Math.log2(n), "stroke-dasharray": dive ? "6 4" : "", "marker-end": `url(#${this.svg.id}-arr)`, opacity: .85}, grp);
+      const dive = e.sigs.every(s => DIVES.has(s)), mursal = e.a === PROPHET && e.sigs.every(s => FORM[s] === "mursal");
+      el("path", {d: `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`, fill: "none", stroke: dive ? "#b5651d" : mursal ? "#7b4fa0" : "#8b929c",
+        "stroke-width": 1.1 + 1.7 * Math.log2(n), "stroke-dasharray": dive ? "6 4" : mursal ? "2 4" : "", "marker-end": `url(#${this.svg.id}-arr)`, opacity: .85}, grp);
       if (n > 1) { const t = el("text", {x: (x1 + x2) / 2 + 3, y: my + 4, class: "cnt"}, grp); t.textContent = n; }
       el("title", {}, grp).textContent = `${shortName(e.a, true)} → ${shortName(e.b, true)}: ${n} chain${n > 1 ? "s" : ""} (${e.sigs.join(", ")})`;
       this.edgeEl.push({e, grp});
@@ -499,6 +505,7 @@ const legendItems = [["#1f5130", "#1f5130", "Prophet"], ["#2f6f5e", "#2f6f5e", "
 $("#legend").innerHTML = legendItems.map(([f, s, t, d]) => `<span><i class="sw" style="background:${f};border-color:${s};${d ? "border-style:dashed" : ""}"></i>${t}</span>`).join("") +
   `<span><svg width="30" height="10"><path d="M0,5 H30" stroke="#8b929c" stroke-width="3"/></svg>line width = number of independent chains</span>` +
   `<span><svg width="30" height="10"><path d="M0,5 H30" stroke="#b5651d" stroke-width="2" stroke-dasharray="6 4"/></svg>dive</span>` +
+  (NARR.some(n => n.form === "mursal") ? `<span><svg width="30" height="10"><path d="M0,5 H30" stroke="#7b4fa0" stroke-width="2" stroke-dasharray="2 4"/></svg>mursal: to the Prophet without the link above</span>` : "") +
   VERS.map(v => `<span><i class="sw" style="background:${vcolor(v)};border-color:${vcolor(v)};width:10px;height:10px;border-radius:50%"></i>${esc(A.versions[v].en || v)}</span>`).join("");
 $("#caption").innerHTML = inline(`Time runs from top (the earliest authority) to bottom (the compilers). One box is one person; one line is one teacher-to-student transmission, counted once per independent chain. Partial chains and repeats of the same transmission are left out of the tree (see Sources). Coverage: ${meta.reports ? meta.reports.toLocaleString() : "?"} screened reports${maxDone ? ` from works by authors who died by ${maxDone} AH` : ""}. Roles are ${Object.keys(ROLE_OVR).length ? "set by the analyst" : "automatic candidates"} following Juynboll's terms. Drag to pan, scroll to zoom, click a box for its chains.`);
 
@@ -509,19 +516,42 @@ $("#matnnote").innerHTML = inline(ELS.length
   : "Every independent chain's text, grouped by bundle and line. No matn elements were defined for this report.");
 (function(){
   const rows = NARR.filter(n => !n.dup_of);
-  const lineOf = n => { const b = BUNDLE[n.bundle]; if (!b || !b.cl) return ""; const p = n.chain.filter(k => k !== PROPHET).concat([n.compiler]);
+  const lineOf = n => { const b = BUNDLE[n.bundle]; if (!b || !b.cl) return "";
+    if (n.line !== undefined) return NODES[n.line] ? shortName(n.line, false) : n.line === "(avoids CL)" ? "(avoids the CL)" : n.line;
+    const p = n.chain.filter(k => k !== PROPHET).concat([n.compiler]);
     const i = p.indexOf(b.cl); return i < 0 ? "(avoids the CL)" : (p[i + 1] ? shortName(p[i + 1], false) : ""); };
-  let h = `<thead><tr><th>Siglum</th><th>Line below the CL</th><th>Compiler</th>${ELS.map(e => `<th title="${esc(e.ar || "")}">${esc(e.en || e.key)}</th>`).join("")}<th>Matn</th></tr></thead><tbody>`;
+  let h = `<thead><tr><th>Siglum</th><th>Line below the CL</th><th>Compiler</th><th title="How far the chain goes: marfūʿ (to the Prophet), mursal (to the Prophet without the link above), mawqūf (stops at a Companion), maqṭūʿ (stops at a Successor)">Form</th>${ELS.map(e => `<th title="${esc(e.ar || "")}">${esc(e.en || e.key)}</th>`).join("")}<th>Matn</th></tr></thead><tbody>`;
   const groups = [...A.bundles.map(b => b.id), ""];
   for (const g of groups) {
     const sub = rows.filter(n => (n.bundle || "") === g); if (!sub.length) continue;
     sub.forEach(n => n._line = g ? lineOf(n) : ""); sub.sort((a, b) => a._line.localeCompare(b._line) || a.sig.localeCompare(b.sig, undefined, {numeric: true}));
-    h += `<tr class="grp"><td colspan="${4 + ELS.length}">${g ? `Bundle ${g}: <span class="arx">${esc(NODES[BUNDLE[g].top].ar)}</span>${BUNDLE[g].cl ? ` · CL candidate: <span class="arx">${esc(NODES[BUNDLE[g].cl].ar)}</span>` : ""}` : "Partial chains"}</td></tr>`;
-    for (const n of sub) h += `<tr><td class="sig"><a href="#row-${n.id}">${n.sig}</a>${DIVES.has(n.sig) ? '<span class="tag">dive</span>' : ""}</td><td class="chain">${esc(n._line)}</td><td>${esc(NODES[n.compiler].en || NODES[n.compiler].ar)} <span class="tag">d. ${n.death ?? "?"}</span></td>` +
+    h += `<tr class="grp"><td colspan="${5 + ELS.length}">${g ? `Bundle ${g}: <span class="arx">${esc(NODES[BUNDLE[g].top].ar)}</span>${BUNDLE[g].cl ? ` · CL candidate: <span class="arx">${esc(NODES[BUNDLE[g].cl].ar)}</span>` : ""}` : "Partial chains"}</td></tr>`;
+    for (const n of sub) h += `<tr><td class="sig"><a href="#row-${n.id}">${n.sig}</a>${DIVES.has(n.sig) ? '<span class="tag">dive</span>' : ""}</td><td class="chain">${esc(n._line)}</td><td>${esc(NODES[n.compiler].en || NODES[n.compiler].ar)} <span class="tag">d. ${n.death ?? "?"}</span></td><td>${n.form === "marfu" ? '<span class="no">marfūʿ</span>' : formTag(n)}</td>` +
       ELS.map(e => n.el.includes(e.key) ? '<td class="y">✓</td>' : (n.own || (e.in && e.in !== "matn")) ? '<td class="no">·</td>' : '<td class="na">~</td>').join("") +
       `<td class="matn">${n.own ? esc(n.matn.slice(0, 260)) + (n.matn.length > 260 ? "…" : "") : `<span class="tag">${esc(n.mref || "no own text")}</span> ${esc(n.matn.slice(0, 120))}`}</td></tr>`;
   }
   $("#syn").innerHTML = h + "</tbody>";
+})();
+
+/* ---------- raising test ---------- */
+(function(){
+  const order = ["marfu", "mursal", "mawquf", "maqtu", "other"];
+  const bs = A.bundles.filter(b => b.cl && b.forms);
+  const anyOdd = NARR.some(n => !n.dup_of && n.bundle && n.form && n.form !== "marfu");
+  if (!bs.length) return;
+  let h = `<h3>Raising test (rafʿ)</h3><p class="caption">${anyOdd
+    ? "How far each chain goes, counted per line below the common link. If the attribution to the Prophet is found in several independent lines, it goes back at least to the CL; if it is found in one line only, it was probably raised in that line, by its partial common link or later."
+    : "Every chain in the bundles goes back to the Prophet (marfūʿ), in every line: the attribution to the Prophet goes back at least to the common link. No mawqūf, maqṭūʿ or mursal versions were selected."}</p>`;
+  if (anyOdd) {
+    h += `<div class="scroll raise"><table class="tbl"><thead><tr><th>Bundle · line below the CL</th>${order.map(f => `<th>${FORMS[f]}</th>`).join("")}</tr></thead><tbody>`;
+    for (const b of bs) {
+      h += `<tr class="grp"><td colspan="${order.length + 1}">Bundle ${b.id}: <span class="arx">${esc(NODES[b.top].ar)}</span> · CL <span class="arx">${esc(NODES[b.cl].ar)}</span></td></tr>`;
+      Object.entries(b.forms).sort((x, y) => Object.values(y[1]).reduce((a, c) => a + c, 0) - Object.values(x[1]).reduce((a, c) => a + c, 0)).forEach(([line, c]) => {
+        h += `<tr><td class="chain">${esc(NODES[line] ? shortName(line, false) : line === "(avoids CL)" ? "(avoids the CL)" : line)}</td>${order.map(f => c[f] ? `<td class="n"><b>${c[f]}</b></td>` : '<td class="z">·</td>').join("")}</tr>`; });
+    }
+    h += "</tbody></table></div>";
+  }
+  $("#raising").innerHTML = h;
 })();
 
 /* ---------- sources ---------- */
@@ -530,7 +560,7 @@ $("#matnnote").innerHTML = inline(ELS.length
   let h = `<thead><tr><th>Siglum</th><th>Compiler &amp; work</th><th>Chain (earliest first)</th><th>Matn</th></tr></thead><tbody>`;
   for (const n of rows) {
     const chain = n.chain.map(k => esc(NODES[k].ar)).join(" ← ");
-    h += `<tr id="row-${n.id}"><td class="sig">${n.sig}${DIVES.has(n.sig) ? '<span class="tag">dive</span>' : ""}<div class="tag">${esc(n.asc)}</div></td>
+    h += `<tr id="row-${n.id}"><td class="sig">${n.sig}${DIVES.has(n.sig) ? '<span class="tag">dive</span>' : ""}<div>${n.form && n.form !== "marfu" ? formTag(n) : `<span class="tag">${esc(FORMS[n.form] || n.asc)}</span>`}</div></td>
       <td><b>${esc(n.author)}</b> (d. ${n.death ?? "?"})<br><span class="arx">${esc(n.book)}</span> ${esc(n.ref)}<br><a href="${n.url}" target="_blank" rel="noopener">shamela.ws</a> · id ${n.id}${n.version ? ` <span class="tag" style="background:${vcolor(n.version)};color:#fff">${esc(A.versions[n.version]?.en || n.version)}</span>` : ""}</td>
       <td class="chain">${chain}</td>
       <td class="matn"><details><summary>${esc((n.matn || n.mref || "—").slice(0, 90))}…</summary>${esc(n.matn)}${n.mref ? `<div class="tag">${esc(n.mref)}</div>` : ""}<div style="font-size:13px;color:#5d6672;margin-top:6px">${esc(n.isnad)}</div>${n.note ? `<div class="tag">${esc(n.note)}</div>` : ""}</details></td></tr>`;
@@ -558,7 +588,7 @@ ${cov}
 ${waves.length ? `Works by authors who died after ${Math.max(...waves.map(w => w.max_death))} AH, pages not yet screened (see the status above), books absent from Shamela and chains the extraction missed are not covered.` : "Only the screened books are covered."} A missing collection can hide a partial common link. The list of books and how much of each was screened is at [icma.m2.quest/books](https://icma.m2.quest/books).
 
 ### Method
-Chains are grouped into **bundles** by their earliest authority and drawn from the top (earliest) to the bottom (compilers), one generation per row. The **common link (CL)** is the earliest narrator from whom the transmission branches to several students who branch again; **partial common links (PCLs)** branch below it; a **dive** reaches the earliest authority while avoiding the CL; a **spider** has single strands only. The **matn test** asks whether variation in the text follows these lines: if each PCL's students share wording the others lack, the elements common to all lines go back to the CL, and that version can be dated to his lifetime (Motzki, Görke). For Juynboll the CL is normally the originator of the wording; for Motzki and Görke he is its earliest datable collector. Neither reading proves the event itself. The full method, step by step: [icma.m2.quest/method](https://icma.m2.quest/method).
+Chains are grouped into **bundles** by their earliest authority and drawn from the top (earliest) to the bottom (compilers), one generation per row. The **common link (CL)** is the earliest narrator from whom the transmission branches to several students who branch again; **partial common links (PCLs)** branch below it; a **dive** reaches the earliest authority while avoiding the CL; a **spider** has single strands only. The **raising test** counts, per line, how far each chain goes (to the Prophet, a Companion or a Successor): an attribution to the Prophet found in only one line was probably raised there. The **matn test** asks whether variation in the text follows these lines: if each PCL's students share wording the others lack, the elements common to all lines go back to the CL, and that version can be dated to his lifetime (Motzki, Görke). For Juynboll the CL is normally the originator of the wording; for Motzki and Görke he is its earliest datable collector. Neither reading proves the event itself. The full method, step by step: [icma.m2.quest/method](https://icma.m2.quest/method).
 
 Chains and narrator identifications were extracted automatically from the printed text and checked by the analyst only where stated; death dates and places come from the standard biographical works (al-Mizzi, Ibn Hajar) as known to the analyst and should be verified for any conclusion that depends on them.
 

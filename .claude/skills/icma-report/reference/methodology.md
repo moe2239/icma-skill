@@ -94,12 +94,26 @@ counts.
    themselves PCLs (they branch again into different compilers).
 3. **Separate real branching from noise.** Branches carried by one chain each are single attestations: they
    may be real, but they cannot carry a CL by themselves. (In the page, raise "Min. chains per link".)
-4. **Dives and spiders.** Chains that reach the Companion by a route that avoids the CL are dives (`analyse`
-   lists them as "dive candidates"). Note who uses them and how late they appear. A bundle where everything
-   meets only at the top (a spider) gives no CL and cannot be dated by isnad alone.
+4. **Dives and spiders.** Chains that reach the Companion by a route that avoids the CL are dives. `analyse`
+   lists the single-stranded ones as "dive candidates", with where each joins the bundle, how many years after
+   the CL's typical compilers it appears, whether it fans out once without branching again (a spider), and
+   whether it passes a narrator who sits *below* the CL in the other chains. That last sign usually means a
+   teacher was swapped or a link dropped (in the transmission, the edition or the extraction): open the
+   page before calling it a dive. A bundle where everything meets only at the top (a spider) gives no CL and
+   cannot be dated by isnad alone.
 5. **Second CL or dive?** An alternative route with its own branching is a second bundle with its own CL,
-   not a dive. A dive is single-stranded.
-6. **Record per bundle**: Companion → single strand → CL (death date, city) → PCLs. Put confirmed roles in
+   not a dive. A dive is single-stranded. `analyse` lists routes that avoid the CL and branch again (a student
+   of the branching node branches too) as "alternative routes": decide by their dates and wording whether
+   they are a second CL or a dive that later spread.
+6. **Dives that change the Companion.** The commonest dive replaces the whole trunk, Companion included, so
+   it lands in a bundle of its own. `analyse` compares every smaller bundle with each bigger bundle that has a
+   CL: the narrators they share (a narrator who is *at or below* the bigger bundle's CL is a strong sign of a
+   dive), and for each chain the line of the bigger bundle whose wording it is closest to (Dice coefficient on
+   word pairs). A late bundle that shares lower narrators with the big one and copies one of its lines is
+   probably a dive with a new Companion; a bundle with no shared narrators and its own wording is independent
+   evidence (§6). Name the classical critics' verdicts on such chains where you know them (Abū Ḥātim's
+   *ʿIlal*, Ibn ʿAdī, al-Dāraquṭnī), marked as your knowledge.
+7. **Record per bundle**: Companion → single strand → CL (death date, city) → PCLs. Put confirmed roles in
    `story.json` → `roles` and confirmed dives (report ids) in `dives`.
 
 ---
@@ -131,6 +145,37 @@ The regex marks are a first pass. Read the matns themselves (Sources table, or `
 conclusions, and fix element patterns that miss obvious wordings.
 
 ---
+
+## 4a. Raising (rafʿ) and backward growth
+
+Schacht argued that isnads "grew backwards": a Successor's opinion (maqṭūʿ) was later ascribed to a Companion
+(mawqūf) and then to the Prophet (marfūʿ), and a mursal (a Successor quoting the Prophet directly) acquired a
+Companion (Schacht, *Origins*, 1950, esp. pp. 163–175; chart_rules.md [1]). Juynboll reads the same growth into many bundles; Motzki holds that it
+must be shown case by case. ICMA tests it along the lines, like any matn element.
+
+1. **Collect the short versions.** Search without `--marfu` and keep mawqūf, maqṭūʿ and mursal versions of the
+   text; they are often in the *muṣannaf*s (ʿAbd al-Razzāq, Ibn Abī Shayba) and in the *ʿilal* books.
+2. **Short chains are put in the bundle.** A group whose earliest narrator has a teacher in a bigger bundle's
+   chains is the same transmission stopping short or skipping a link, so `analyse` puts it in that bundle
+   (unless it has a CL of its own, or is named in `selection.separate`) and marks it: *mursal* when it reaches
+   the Prophet without the link above, otherwise *mawqūf* / *maqṭūʿ*. A mursal in this sense can also be a
+   link dropped by a later copyist, an edition or the extraction: check the page.
+3. **Read the raising test.** `analyse` counts the form of each chain (marfūʿ, mursal, mawqūf, maqṭūʿ) per line
+   below the CL and states the pattern:
+   - marfūʿ in several independent lines: the attribution to the Prophet goes back at least to the CL;
+   - marfūʿ in one line only, the others stopping at a Companion or Successor: the raising probably happened in
+     that line, at its PCL or later;
+   - whole lines without marfūʿ: the CL may have given both forms (as an opinion and as a report), or the
+     marfūʿ lines raised it; compare the dates and places of the lines;
+   - isolated short chains inside marfūʿ lines: one narrator or compiler shortened or raised it, or a link was
+     dropped. They do not date the raising.
+4. **Above the CL.** The test dates the attribution only back to the CL. Whether the CL's own informant gave it
+   as marfūʿ cannot be tested from a single strand (Juynboll); evidence for it is the same as in §6.
+5. **Mawqūf in another bundle.** If a different Companion's bundle carries the text as his own saying, compare
+   it with the marfūʿ bundle as in §3.6: shared narrators and copied wording point to borrowing; an independent
+   bundle with its own wording points to a saying that circulated in both forms.
+6. **Report it.** Say which form the CL's version had, which lines raised or stopped it, and give both the
+   Juynboll and the Motzki readings when the evidence allows both.
 
 ## 5. Reconstruct and date the CL's version
 
@@ -188,6 +233,10 @@ change.
   tradition.
 - **Counting editions.** One transmission printed in three editions is one data point.
 - **Heuristic roles.** The automatic CL/PCL labels are a starting point for judgement, not a result.
+- **The ascription label** (marfūʿ / mawqūf / maqṭūʿ) comes from the extraction. Check the chains your raising
+  conclusion depends on: a chain the model labelled mawqūf may only quote the Companion's frame story.
+- **Heuristic checks.** The dive, alternative-route, raising and other-Companion checks point at chains to
+  read. They are not verdicts.
 
 ## References
 

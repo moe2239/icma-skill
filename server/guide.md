@@ -21,7 +21,9 @@ them when a step below is not clear to you, and before your first report if you 
    plural, with and without prefixes, and each clause. Use `fts=true` with OR for variants. Check recall with
    `icma_scan`. Find chains whose matn only refers to another wording (مثله، نحوه، بإسناده) with
    `icma_narrator`, using the narrators of the main chains. Read the candidates and keep the ids of the reports
-   that fit the definition, partial and late ones included. Record each search and its hit count for
+   that fit the definition, partial and late ones included, and also versions that stop at a Companion or a
+   Successor or reach the Prophet without the Companion (mawqūf, maqṭūʿ, mursal), and versions with another
+   Companion: the raising and dive checks need them. Record each search and its hit count for
    `selection.searches`.
 
 4. **Analyse and clean** (methodology §2–3). Call `icma_analyse(selection)`. Then:
@@ -34,6 +36,11 @@ them when a step below is not clear to you, and before your first report if you 
 5. **Matn test** (methodology §4). Define 5–10 `elements` that can vary, call `icma_analyse` again, and read
    the synoptic table line by line. Read the actual matns of each line too (`icma_show`). Decide what the CL's
    version was, which features belong to which PCL, and whether the dive candidates are dives.
+   Then read the three checks `icma_analyse` prints (methodology §3 and §4a, `icma_reference`): the dive
+   candidates (where each joins, how late it is, and whether it passes narrators who sit below the CL in other
+   chains); the comparison of bundles with another Companion against the bigger bundle (shared narrators,
+   closest line); and the raising test (how far the chains in each line go). Say in the write-up what each
+   check showed.
 
 6. **Write the story** (fields below): `verdict`, `key_facts`, `sections` (the chains, CL and PCLs, matn test,
    dives or other bundles, conclusion), `slides` (the presentation of how the hadith came to be, generation by
@@ -74,6 +81,7 @@ them when a step below is not clear to you, and before your first report if you 
 | `people` | `{"name": {"en": "Yaḥyā b. Saʿīd al-Anṣārī", "d": 144, "place": "Medina", "note": "…"}}` for narrators *and* compilers (use the compiler name as the database gives it, e.g. "البخاري"). `d` can be a number or text like "c. 80" |
 | `elements` | `[{"key": "plural", "en": "«niyyāt» (plural)", "pattern": "بالنيات", "in": "matn"}]`. `pattern` is a regex on normalized text. `in`: `matn` (default), `isnad` or `both` |
 | `versions` | optional: `{"V1": {"en": "short version", "ids": [ … ]}}`; colours the compiler boxes by version |
+| `separate` | optional: names of earliest authorities to keep as bundles of their own. By default a group whose earliest narrator has a teacher in a bigger bundle's chains, and no CL of its own, is put into that bundle as short chains (mawqūf/maqṭūʿ, or mursal when it reaches the Prophet) |
 
 ## story (the write-up)
 

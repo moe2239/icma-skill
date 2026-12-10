@@ -116,6 +116,20 @@ that copies one PCL's wording exactly was probably borrowed [6, 7, 9].
 **How to tell a dive from a second CL.** If the alternative route branches below its own key transmitter
 (it has its own PCLs), it is a **second bundle with its own CL**, not a dive. A dive is single-stranded.
 
+**Dive with a changed Companion.** A dive can replace the whole trunk, so that it reaches a *different*
+Companion and forms a small bundle of its own. Signs: it shares a narrator with the big bundle at or below the
+CL (often a famous PCL such as Mālik), its wording copies one of the big bundle's lines, and it appears late,
+often through one transmitter whom the critics blamed. `icma.py analyse` compares every smaller bundle with
+the bigger ones on these points.
+
+### 3.4a Short chains: mursal, mawqūf, maqṭūʿ
+
+A chain that stops at a narrator below the bundle's top (mawqūf or maqṭūʿ), or reaches the Prophet from him
+without the link above (mursal), belongs in the same bundle: it is the same transmission, shorter. Draw it in
+place, under its narrator, with the missing link visible (a dotted line from the Prophet when it is mursal).
+Count its form per line below the CL (the raising test, methodology §4a): an attribution to the Prophet found
+in one line only was probably raised in that line.
+
 ### 3.5 Spider
 
 A bundle where many single strands meet at one node (or only at the Companion) and none of them branch again.
@@ -139,6 +153,8 @@ versions can be compared. Report it as "no CL" [4, 12].
 | Below the CL; 2+ students, each reaching independent compilers | PCL |
 | Below the CL; 2 students ending in the same compiler | Not a PCL (one collector) |
 | Chain avoids the CL and joins above it; single strand | Dive |
+| Smaller bundle with another Companion; shares a narrator at or below the big bundle's CL, or copies one of its lines | Dive with a changed Companion |
+| Chain starts below the bundle's top (stops at a Companion/Successor, or reaches the Prophet without the link above) | Short chain: mawqūf / maqṭūʿ / mursal, in the same bundle |
 | Alternative route with its own branching | Second bundle with its own CL |
 | Several teachers, one student, near the compiler tier | Inverted (P)CL / collector |
 
@@ -184,6 +200,7 @@ conclusions from the chart alone.
 11. **Distinguish line types** with a legend:
     - solid: complete chain;
     - dashed: dive (single strand bypassing the CL);
+    - dotted, from the Prophet: mursal (reaches the Prophet without the link above);
     - dotted: partial chain (mutābaʿa, taʿlīq, "rawāhu fulān"), not aligned with certainty;
     - grey or thin: single attestation that cannot carry a CL or PCL by itself.
 
@@ -228,6 +245,8 @@ tree?** [6, 7, 9]
 4. If the wording is identical everywhere, or the variation is random across the lines, the chains may have
    been attached to a text taken from a written source. In that case the CL cannot be confirmed.
 5. Test each dive the same way: compare its wording with each PCL's version.
+5a. Test the attribution the same way (the raising test): count marfūʿ, mursal, mawqūf and maqṭūʿ chains per
+   line. The form found in several independent lines goes back to the CL.
 6. If two **independent** bundles (different Companions, different CLs, no shared narrators) yield the same
    core, the core is older than both CLs [7, 9, 10].
 
