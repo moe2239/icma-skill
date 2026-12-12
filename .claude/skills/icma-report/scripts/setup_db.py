@@ -7,7 +7,7 @@
     python setup_db.py --from FILE.sqlite.xz   # install from a file you already downloaded
     python setup_db.py --no-check   # skip the check for a newer skill or database on GitHub
 
-About 100 MB to download and 700 MB once unpacked. Where it goes: see icmalib.db_path().
+About 700 MB to download and 3.6 GB once unpacked. Where it goes: see icmalib.db_path().
 """
 import argparse
 import json
@@ -86,12 +86,12 @@ def main() -> None:
     dest = db_path()
     if not dest.exists() and not (a.dir or a.yes or a.src):
         if not sys.stdin.isatty():
-            # Run by Claude: let the user decide where 700 MB go.
-            print(f"The hadith database is not installed yet. It is about 100 MB to download and 700 MB on disk."
+            # Run by Claude: let the user decide where 3.6 GB go.
+            print(f"The hadith database is not installed yet. It is about 700 MB to download and 3.6 GB on disk."
                   f"\nDefault folder: {dest.parent}"
                   f"\nAsk the user whether that folder is fine, then run this again with --yes, or with --dir FOLDER.")
             sys.exit(2)
-        answer = input(f"Install the database (100 MB download, 700 MB on disk) to {dest.parent}?"
+        answer = input(f"Install the database (700 MB download, 3.6 GB on disk) to {dest.parent}?"
                        f"\nPress Enter for yes, or type another folder: ").strip().strip('"')
         if answer.lower() in ("n", "no"):
             sys.exit("Not installed.")

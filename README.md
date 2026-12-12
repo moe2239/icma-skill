@@ -8,7 +8,7 @@ An isnad-cum-matn analysis (ICMA) skill for [Claude Code](https://claude.com/cla
 pre-screened database of the early hadith collections.
 
 <!-- badges:start -->
-![hadith reports: 1,114,424](docs/badges/reports.svg) ![waves: 4 of 4 complete](docs/badges/waves.svg) ![Python: 3.9+](docs/badges/python.svg) ![API key: not needed](docs/badges/api.svg)
+![hadith reports: 1,239,744](docs/badges/reports.svg) ![waves: 5 of 5 complete](docs/badges/waves.svg) ![Python: 3.9+](docs/badges/python.svg) ![API key: not needed](docs/badges/api.svg)
 <!-- badges:end -->
 
 [![YouTube: MuhammadfromGOD](https://img.shields.io/badge/YouTube-MuhammadfromGOD-ff0000?logo=youtube&logoColor=white)](https://www.youtube.com/@MuhammadfromGOD)
@@ -34,21 +34,25 @@ Everything runs on your computer. There is no API key to set up: the chains are 
 ## The database
 
 <!-- stats:start -->
-**1,114,424** hadith reports · **719,228** complete chains · **1,290** books · updated 2026-12-09
+**1,239,744** hadith reports · **784,369** complete chains · **1,386** books · updated 2026-12-12
 
 | Wave | Authors who died by | Progress | Reports |
 |:---:|:---:|---|---:|
-| 1 | 200 AH | `████████████████████` 100% ✅ | 29,755 |
-| 2 | 300 AH | `████████████████████` 100% ✅ | 353,752 |
-| 3 | 400 AH | `████████████████████` 100% ✅ | 493,418 |
-| 4 | 460 AH | `████████████████████` 100% ✅ | 237,499 |
+| 1 | 200 AH | `████████████████████` 100% ✅ | 32,982 |
+| 2 | 300 AH | `████████████████████` 100% ✅ | 362,723 |
+| 3 | 400 AH | `████████████████████` 100% ✅ | 496,614 |
+| 4 | 460 AH | `████████████████████` 100% ✅ | 239,591 |
+| 5 | 500 AH | `████████████████████` 100% ✅ | 107,834 |
 
-**Overall** `████████████████████` 100% of 1,148,283 pages screened
+**Overall** `████████████████████` 100% of 1,247,269 pages screened
 <!-- stats:end -->
 
 Waves 1–2 include the Muwaṭṭaʾ, the Muṣannafs, the Musnads of al-Ṭayālisī, al-Ḥumaydī and Aḥmad, and five of
 the Six Books. Waves 3–4 add al-Nasāʾī, Ibn Khuzayma, Ibn Ḥibbān, al-Ṭabarānī, al-Dāraquṭnī, al-Ḥākim,
-al-Bayhaqī and the other works of authors who died by 460 AH. Every book and how much of it was screened:
+al-Bayhaqī and the other works of authors who died by 460 AH. Wave 5 adds the books with chains by authors who
+died 461–500 AH: al-Khaṭīb al-Baghdādī, Ibn ʿAbd al-Barr, al-Wāḥidī, al-Ḥumaydī and others. The other recensions
+of the Muwaṭṭaʾ (Abū Muṣʿab, al-Shaybānī) and the other parts of al-Ṭabarī's *Tahdhīb al-āthār*, Saʿīd b. Manṣūr's
+*Sunan* and Ibn Saʿd's *Ṭabaqāt* are in too. Every book and how much of it was screened:
 **[icma.m2.quest/books](https://icma.m2.quest/books)**.
 
 ## Use it in Claude Desktop or claude.ai (nothing to install)
@@ -83,7 +87,7 @@ claude plugin install icma@icma-skill
 > **Claude Code:** to install this for the user, run the two commands above, then ask them to restart Claude
 > Code. The database is downloaded later, on first use, after asking the user where to keep it.
 
-On first use Claude asks where to keep the database (100 MB download, 700 MB on disk). You need Python 3.9 or
+On first use Claude asks where to keep the database (about 700 MB download, 3.6 GB on disk). You need Python 3.9 or
 later. Everything then runs on your computer, without the connector.
 
 <details>
@@ -138,12 +142,20 @@ texts follow the same branches, the hadith's core text can be dated to the commo
 text; it does not prove that the event it describes happened. The full method is at [icma.m2.quest/method](https://icma.m2.quest/method) and in
 [`methodology.md`](.claude/skills/icma-report/reference/methodology.md).
 
-- Chains were extracted automatically from the printed books and contain some misreadings. The skill checks the
-  identifications that its conclusions rest on, and every report links to its source page.
-- Only works by authors who died by 460 AH are covered, and only those in al-Maktaba al-Shāmila. A later work
-  that quotes an early chain, or a book missing from Shāmila, may hide a partial common link.
-- Narrators' death dates come from Claude's own knowledge of the biographical sources. Check them wherever an
-  exact year matters.
+- Chains were split into narrators automatically from the printed books and contain some misreadings, missing
+  links and wrong name completions. Narrators are matched to al-Mizzī's *Tahdhīb al-Kamāl* by rule, and every
+  link whose two narrators are not in each other's teacher and student lists, or whose death years are too far
+  apart, is flagged. The skill checks the chains its conclusions rest on, and every report links to its page.
+- Each report is dated by whoever wrote it down: the author, or the compiler or later transmitter who added it
+  (al-*Mudawwana* by Saḥnūn, ʿAbd Allāh b. Aḥmad's additions to the Musnad). Modern collections of an early
+  scholar's sayings are left out.
+- Covered: every book in al-Maktaba al-Shāmila by authors who died by 460 AH, and the books with chains by
+  authors who died 461–500 AH. A later work that quotes an early chain, or a book missing from Shāmila, may
+  hide a partial common link.
+- Searches ignore Arabic prefixes (بالنيات = النيات = نيات), always report the total number of matches, page
+  through results of any size, and group versions of one hadith across the whole database.
+- Narrators' death dates come from Ibn Ḥajar's *Taqrīb* or Claude's knowledge of the biographical sources.
+  Check them wherever an exact year matters.
 </details>
 
 ## License

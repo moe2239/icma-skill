@@ -23,7 +23,7 @@ REPO_DIR = _ROOT if _ROOT and (_ROOT / ".git").exists() and ".claude" not in _RO
 HOME = Path.home() / ".icma"
 LOCATION_FILE = HOME / "location.txt"
 DB_NAME = "hadith_icma.sqlite"
-DB_SCHEMA = 1  # the database layout these scripts need; raise it when export_skill.py changes the tables
+DB_SCHEMA = 2  # the database layout these scripts need; raise it when export_skill.py changes the tables
 DB_URL = os.environ.get("ICMA_DB_URL",
                         "https://github.com/moe2239/icma-skill/releases/latest/download/hadith_icma.sqlite.xz")
 
@@ -122,6 +122,16 @@ def normalize_words(text: str) -> str:
     if not text:
         return ""
     return " ".join(text.translate(_words_table()).split())
+
+
+def light_words(con: sqlite3.Connection, words: str) -> str:
+    """The words without their prefixes (و ف ب ك ل ال), as the light index stores them: بالنيات -> نيات.
+    Uses the database's light_map, built from the corpus itself, so query and index always agree."""
+    out = []
+    for w in words.split():
+        row = con.execute("SELECT light FROM light_map WHERE word = ?", (w,)).fetchone()
+        out.append(row[0] if row else w)
+    return " ".join(out)
 
 
 PROPHET_NAMES = {normalize_words(n) for n in (

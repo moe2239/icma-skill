@@ -5,6 +5,78 @@ release tag (`db-YYYY-MM-DD`); see the [Releases](https://github.com/moe2239/icm
 what each database adds. `setup_db.py` checks both on every run and shows the entries below that are newer
 than your copy.
 
+## 1.5.0 (2026-12-12)
+
+This release needs the new database `db-2026-12-12` (schema 2). Run `setup_db.py --force` to get it; the scripts
+refuse the old one.
+
+**Coverage**
+
+- **Wave 5:** works with chains by authors who died 461–500 AH. All books are still covered up to 460 AH.
+- **Recensions and parts that were missing are back.** Examples: the Muwaṭṭaʾ recensions of Abū Muṣʿab al-Zuhrī and al-Shaybānī,
+  and numbered parts of the same work.
+  - Cause: a build step cut book titles at the first dash and treated these books as editions of one work.
+  - Real second editions are still recognised, and are now hidden from search by default.
+- **Modern compilations are hidden** by default. Example: al-Jāmiʿ li-ʿulūm al-Imām Aḥmad. Add `--all`
+  (connector: `include_all`) to show them.
+
+**Dating**
+
+- **Reports are dated by the person who wrote them down,** not by the book's author.
+  - When a chain passes through a known narrator who died more than 20 years after the author, the report is
+    dated to that narrator and marked as a later addition. Examples: Mujāhid's Tafsīr through Ādam b. Abī Iyās,
+    ʿAbd Allāh b. Aḥmad's additions to the Musnad.
+  - Books compiled by a later hand are dated to that hand. Examples: the Mudawwana, Yūnus b. Bukayr's Sīra.
+  - The report page names who wrote each report down.
+- Death dates from Ibn Ḥajar's Taqrīb are now matched to the right Tahdhīb entries. Before this, some narrators
+  picked up a neighbour's date.
+
+**Narrators**
+
+- **Narrators are identified with Tahdhīb al-Kamāl.** One person written three ways is now one node. Two different
+  men with the same short name are kept apart when the chain gives enough to tell them apart.
+  - The analysis lists every identification with how it was made, so you can check it.
+  - `selection.merge` still overrides any identification.
+- **Link checks.** Each teacher–student step is checked against Tahdhīb's teacher and student lists, and against
+  death dates and tabaqāt. The analysis lists:
+  - unlisted links;
+  - impossible age gaps;
+  - teachers who died long after their students.
+- Authors and transmitters of a book are no longer drawn as links of the chain.
+
+**Search**
+
+- **Prefixes no longer hide words.** Searching النيات also finds بالنيات, and قال also finds وقال.
+  `--exact` matches the written form.
+- **Totals and paging.** Every search says how many reports match in all, and `--offset` pages through them.
+  This applies to the connector too: use `ids_only` (up to 20,000) for very large hadiths.
+- **New searches:**
+  - `contains`: any part of a word or phrase, from a substring index.
+  - `groups` and `group ID`: reports already grouped as the same hadith.
+  - `--by-book`: counts per book.
+- `scan` (regular expressions) now uses the substring index first, so it is much faster, and it no longer stops at
+  the first matches.
+
+**Connector**
+
+- New `icma_group` tool.
+- `icma_search` has modes (phrase, exact, fts, contains), plus offset, groups and include_all.
+- `icma_narrator` can look up a person.
+- The server now has twice the CPUs and four times the memory.
+- The guide explains how to work with hadiths that have hundreds of reports.
+- New page `/changelog` on the site, and a "New in" line on the homepage.
+- When older versions of a report are kept, the report page has a version selector.
+
+**Example report**
+
+- The example report on intentions was redone on the new database. It now has 218 chains from ʿUmar in 89 works up to
+  500 AH; the conclusion is unchanged.
+  - New witnesses: the Muwaṭṭaʾ of al-Shaybānī, al-Khaṭīb, Ibn Mākūlā and al-Shajarī.
+  - The link check found one wrong identification, which `merge` now corrects.
+- The earlier versions stay online, at /r/niyyat-2026-12-10 and /r/niyyat-2026-12-07.
+- A merged node keeps its Tahdhīb identification only while the canonical name is that person. See `merge` in the
+  workflow.
+
 ## 1.4.0 (2026-12-10)
 
 - **Raising test (rafʿ).** Every chain gets a form: marfūʿ, mursal, mawqūf or maqṭūʿ. `analyse` counts the forms

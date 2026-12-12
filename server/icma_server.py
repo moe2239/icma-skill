@@ -56,14 +56,17 @@ REFERENCE = {
 }
 
 def _coverage() -> str:
-    """'about 1,100,000 reports from works by authors who died by 460 AH', from the database's meta table."""
+    """'about 1,240,000 reports from every work by authors who died by 460 AH and the books with chains by authors
+    who died by 500 AH', from the database's meta table."""
     try:
         import sqlite3
         con = sqlite3.connect(f"file:{Path(ENV['ICMA_DB']).as_posix()}?mode=ro", uri=True)
         meta = {k: json.loads(v) for k, v in con.execute("SELECT k, v FROM meta")}
         con.close()
         last = max(w["max_death"] for w in meta["waves"] if w["pages"] and w["pages_done"] / w["pages"] >= 0.9)
-        return f"about {round(meta['reports'], -4):,} reports from works by authors who died by {last} AH"
+        full = min(meta.get("all_books_until", last), last)
+        tail = f" and the books with chains by authors who died by {last} AH" if last > full else ""
+        return f"about {round(meta['reports'], -4):,} reports from every work by authors who died by {full} AH{tail}"
     except Exception:  # noqa: BLE001
         return "a large set of reports from the early collections"
 
@@ -74,7 +77,7 @@ will send to `icma_analyse` and `icma_render`. All judgement is yours; the tools
 and render the page."""
 
 mcp = MCPServer(name="icma", title="ICMA hadith analysis", instructions=INSTRUCTIONS,
-                website_url="https://github.com/moe2239/icma-skill", version="1.4.0")
+                website_url="https://github.com/moe2239/icma-skill", version="1.5.0")
 
 
 # --- running the skill's scripts ------------------------------------------------------------------------------
@@ -96,19 +99,17 @@ async def run(script: str, *args: str, timeout: float = 90) -> str:
     return text
 
 
-def common(limit: int, marfu: bool, full_only: bool, max_death: int | None, by_book: bool, ids_only: bool,
-           width: int) -> list[str]:
-    a = ["--limit", str(max(1, min(limit, 1000))), "--width", str(max(20, min(width, 2000)))]
-    if marfu:
-        a.append("--marfu")
-    if full_only:
-        a.append("--full")
+def common(limit: int, offset: int, marfu: bool, full_only: bool, max_death: int | None, by_book: bool,
+           groups: bool, ids_only: bool, include_all: bool, width: int) -> list[str]:
+    cap = 20000 if ids_only else 1000
+    a = ["--limit", str(max(1, min(limit, cap))), "--offset", str(max(0, offset)),
+         "--width", str(max(20, min(width, 2000)))]
+    for flag, on in (("--marfu", marfu), ("--full", full_only), ("--by-book", by_book), ("--groups", groups),
+                     ("--ids", ids_only), ("--all", include_all)):
+        if on:
+            a.append(flag)
     if max_death:
         a += ["--max-death", str(max_death)]
-    if by_book:
-        a.append("--by-book")
-    if ids_only:
-        a.append("--ids")
     return a
 
 
@@ -135,50 +136,87 @@ async def icma_reference(part: Literal["methodology", "chart_rules", "files"]) -
 
 
 @mcp.tool(annotations=READ_ONLY)
-async def icma_search(query: str, fts: bool = False, field: Literal["matn", "isnad", "narrators", "all"] = "matn",
-                      limit: int = 150, marfu: bool = False, full_only: bool = False, max_death: int | None = None,
-                      by_book: bool = False, ids_only: bool = False, width: int = 110) -> str:
+async def icma_search(query: str, mode: Literal["phrase", "exact", "fts", "contains"] = "phrase",
+                      field: Literal["matn", "isnad", "narrators", "all"] = "matn", limit: int = 300, offset: int = 0,
+                      marfu: bool = False, full_only: bool = False, max_death: int | None = None,
+                      by_book: bool = False, groups: bool = False, ids_only: bool = False,
+                      include_all: bool = False, width: int = 110, fts: bool = False) -> str:
     """Find reports by their wording. `query` is Arabic; diacritics and letter forms (أإآ/ا, ى/ي, ة/ه) are
-    ignored. By default it is a phrase searched in the matn. With `fts=true` it is FTS5 syntax: OR, AND, NOT,
-    NEAR(a b, 5), prefix* (e.g. "بالنية OR بالنيات"). `field` searches the isnad, narrator names or all.
-    Rows: id | compiler (d.) | book vol/page #no | full/PART ascription | chain, Companion first | matn.
-    `by_book` gives counts per book; `ids_only` gives ids to put in selection.include; `max_death` keeps
-    compilers who died by that year; `width` is how much matn is shown per row."""
-    args = ["text", query, "--in", field, *common(limit, marfu, full_only, max_death, by_book, ids_only, width)]
+    ignored. Modes:
+    - `phrase` (default): the words in this order, with their prefixes ignored, so بالنيات, النيات, للنيات and
+      نيات match one another (و ف ب ك ل ال are stripped on both sides);
+    - `exact`: the words exactly as written;
+    - `fts`: FTS5 syntax on the prefix-free words: OR, AND, NOT, NEAR(a b, 5), prefix* ("نيه OR نيات");
+    - `contains`: a string of 3+ letters anywhere in the matn, inside words too (fast substring search).
+    `field` searches the isnad, narrator names or all (phrase/exact/fts only). `groups=true` shows the
+    same-hadith groups the matches fall into (read one with icma_group). `max_death` keeps reports written
+    down by that year.
+    Every result ends with the TOTAL number of matches, however many rows were shown. For a hadith with hundreds
+    of reports: get the overview first (`by_book=true` or `groups=true` count ALL matches), take the ids with
+    `ids_only=true` (up to 20,000 per call), and read rows page by page with `offset`. Modern collections and
+    secondary editions are left out unless `include_all=true` (the footer says how many).
+    Rows: id | compiler (d.; and who really wrote it down, when that differs) | book vol/page #no |
+    full/PART ascription | g<same-hadith group> | chain, Companion first | matn."""
     if fts:
-        args.append("--fts")
+        mode = "fts"
+    if mode == "contains":
+        args = ["contains", query]
+    else:
+        args = ["text", query, "--in", field] + (["--fts"] if mode == "fts" else []) + \
+               (["--exact"] if mode == "exact" else [])
+    args += common(limit, offset, marfu, full_only, max_death, by_book, groups, ids_only, include_all, width)
     return await run("search.py", *args)
 
 
+
 @mcp.tool(annotations=READ_ONLY)
-async def icma_scan(pattern: str, limit: int = 150, marfu: bool = False, full_only: bool = False,
-                    max_death: int | None = None, ids_only: bool = False, width: int = 110) -> str:
-    """Regular-expression scan over every matn (normalized: no diacritics, ا for أإآ, ي for ى, ه for ة).
-    Slower (up to a minute) but catches wordings the phrase search misses, e.g. "هجرته.*دنيا". Use it to check
-    the recall of icma_search."""
-    return await run("search.py", "scan", pattern, *common(limit, marfu, full_only, max_death, False, ids_only, width),
-                     timeout=150)
+async def icma_scan(pattern: str, limit: int = 300, offset: int = 0, marfu: bool = False, full_only: bool = False,
+                    max_death: int | None = None, by_book: bool = False, groups: bool = False,
+                    ids_only: bool = False, include_all: bool = False, width: int = 110) -> str:
+    """Regular-expression scan over every matn (normalized: no diacritics, ا for أإآ, ي for ى, ه for ة), e.g.
+    "هجرته.*دنيا". A plain run of 3+ letters in the pattern is looked up in the substring index first, so most
+    scans take a second; a pattern without one reads every matn (up to a minute). Use it to check the recall
+    of icma_search. Same paging and overview options as icma_search."""
+    return await run("search.py", "scan", pattern, *common(limit, offset, marfu, full_only, max_death, by_book,
+                                                            groups, ids_only, include_all, width), timeout=150)
 
 
 @mcp.tool(annotations=READ_ONLY)
-async def icma_narrator(name: str, text: str | None = None, exact: bool = False, limit: int = 150,
-                        marfu: bool = False, full_only: bool = False, max_death: int | None = None,
-                        ids_only: bool = False, width: int = 110) -> str:
-    """Reports whose chain contains this narrator (Arabic name; matches identifications and the name as written).
-    `text` also requires a phrase in the matn. Use it to find chains whose matn only refers to another
+async def icma_group(group_id: int, limit: int = 300, offset: int = 0, marfu: bool = False,
+                     full_only: bool = False, max_death: int | None = None, by_book: bool = False,
+                     ids_only: bool = False, include_all: bool = False, width: int = 110) -> str:
+    """Every report of one same-hadith group (the g-number in search rows, or from groups=true): versions of
+    one hadith found by shared wording across the whole database, including chains whose matn only refers to
+    another wording (مثله، نحوه). A quick way to collect a hadith with hundreds of reports; still read the
+    edges (other hadiths can be joined by shared phrases, and versions with very different wording missed)."""
+    return await run("search.py", "group", str(group_id), *common(limit, offset, marfu, full_only, max_death,
+                                                                   by_book, False, ids_only, include_all, width))
+
+
+@mcp.tool(annotations=READ_ONLY)
+async def icma_narrator(name: str = "", person: int | None = None, text: str | None = None, exact: bool = False,
+                        limit: int = 300, offset: int = 0, marfu: bool = False, full_only: bool = False,
+                        max_death: int | None = None, by_book: bool = False, ids_only: bool = False,
+                        include_all: bool = False, width: int = 110) -> str:
+    """Reports whose chain contains this narrator: an Arabic `name` (matches the name as identified and as
+    written), or `person`, a Tahdhib al-Kamal person id from icma_show or icma_analyse (every spelling of that
+    person). `text` also requires a phrase in the matn. Use it to find chains whose matn only refers to another
     wording (مثله، نحوه، بإسناده), and to check identifications."""
-    args = ["narrator", name, *common(limit, marfu, full_only, max_death, False, ids_only, width)]
+    args = ["narrator"] + ([name] if name else []) + (["--person", str(person)] if person else [])
     if text:
         args += ["--text", text]
     if exact:
         args.append("--exact")
+    args += common(limit, offset, marfu, full_only, max_death, by_book, False, ids_only, include_all, width)
     return await run("search.py", *args)
 
 
 @mcp.tool(annotations=READ_ONLY)
 async def icma_show(ids: list[int]) -> str:
-    """Full records of reports by id: book, volume/page, Shamela link, whole isnad and matn, and every narrator
-    link with its identification and transmission term."""
+    """Full records of reports by id: book, volume/page, Shamela link, whole isnad and matn, its same-hadith
+    group, whether it is quoted from an earlier book or repeated, who wrote it down when that is not the author,
+    and every narrator with its identification (Tahdhib al-Kamal person, death, grade, how it was identified),
+    transmission term, and a warning where two neighbours are not in each other's teacher/student lists."""
     if not ids:
         return "Give at least one report id."
     return await run("search.py", "show", *[str(i) for i in ids[:60]])
@@ -262,7 +300,14 @@ async def report_page(request: Request):
     page = REPORTS / rid / "index.html"
     if not ID_RE.match(rid) or not page.exists():
         return PlainTextResponse("No such report.", status_code=404)
-    return FileResponse(page, media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache"})
+    versions = pages.report_versions(REPORTS, rid)
+    if not versions:
+        return FileResponse(page, media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache"})
+    # several versions of this report are kept: put a version selector at the top of the page
+    text = page.read_text(encoding="utf-8")
+    bar = pages.version_bar(versions, rid)
+    text = re.sub(r"<body[^>]*>", lambda m: m.group(0) + "\n" + bar, text, count=1)
+    return HTMLResponse(text, headers={"Cache-Control": "no-cache"})
 
 
 @mcp.custom_route("/healthz", methods=["GET"])
@@ -280,6 +325,11 @@ async def home(request: Request):
 @mcp.custom_route("/method", methods=["GET"])
 async def method(request: Request):
     return HTMLResponse(pages.method_page(ENV["ICMA_DB"]), headers=CACHE)
+
+
+@mcp.custom_route("/changelog", methods=["GET"])
+async def changelog(request: Request):
+    return HTMLResponse(pages.changelog_page(), headers=CACHE)
 
 
 @mcp.custom_route("/books", methods=["GET"])
@@ -309,11 +359,10 @@ def main() -> None:
         d.mkdir(parents=True, exist_ok=True)
     if Path(ENV["ICMA_DB"]).exists():
         pages.load(ENV["ICMA_DB"])  # compute the site statistics once, before the first visitor
-    # the repository's example reports are published at /r/<folder>, and replaced when the example changes
+    # the repository's example reports are published at /r/<folder> and refreshed on every start; older versions
+    # of an example are kept as <folder>-YYYY-MM-DD and offered in a version selector on the page
     for example in sorted((REPO / "examples").glob("*/index.html")):
-        live = REPORTS / example.parent.name / "index.html"
-        if not live.exists() or live.read_bytes() != example.read_bytes():
-            shutil.copytree(example.parent, live.parent, dirs_exist_ok=True)
+        shutil.copytree(example.parent, REPORTS / example.parent.name, dirs_exist_ok=True)
     app = mcp.streamable_http_app(
         stateless_http=True, json_response=True,
         # Public server behind a reverse proxy: the DNS-rebinding check is for servers on a user's own machine.

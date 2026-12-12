@@ -67,28 +67,67 @@ def resolve_dir(arg: str) -> Path:
 # --- building the narrations -----------------------------------------------------------------------------
 
 class Names:
-    """Maps written/full names to one key per person, using selection.merge and selection.people."""
+    """One key per person. A chain name is keyed by its Tahdhib al-Kamal person when the database identified it
+    (person_id), so spelling variants of one narrator are one node; otherwise by the normalized name.
+    selection.merge always wins: it joins names the database kept apart, and it separates a name the database
+    joined wrongly (merge it into a label of its own). selection.people adds English names, dates and places."""
 
     def __init__(self, merge: dict, people: dict):
-        self.alias, self.label, self.info = {}, {}, {}
+        self.alias, self.label, self.info, self.aka = {}, {}, {}, defaultdict(set)
+        self.merged = set()
         for canon, variants in merge.items():
             k = normalize_words(canon)
             self.label[k] = canon
             for v in [canon, *variants]:
                 self.alias[normalize_words(v)] = k
-        for name, info in people.items():
-            k = self.key(name)
-            self.label.setdefault(k, name)
-            self.info[k] = info
+                self.merged.add(normalize_words(v))
+        self.people = {normalize_words(n): info for n, info in people.items()}
+        self.name_pids = defaultdict(set)   # normalized spelling -> person ids the database gave it
+        self.node_pids = defaultdict(set)   # node -> person ids of all its rows
 
     def key(self, name: str) -> str:
         n = normalize_words(name)
         return self.alias.get(n, n)
 
-    def add(self, name: str) -> str:
-        k = self.key(name)
+    def add(self, name: str, person: int | None = None) -> str:
+        n = normalize_words(name)
+        self.name_pids[n].add(person)
+        if n in self.merged or not person:
+            k = self.alias.get(n, n)
+        else:
+            k = f"p{person}"
+            self.alias.setdefault(n, k)
         self.label.setdefault(k, name.strip())
+        self.aka[k].add(name.strip())
+        self.node_pids[k].add(person)
+        if k not in self.info:
+            info = self.people.get(n) or self.people.get(k)
+            if info:
+                self.info[k] = info
         return k
+
+    def identity(self, k: str) -> int | None:
+        """The Tahdhib person a node stands for. A node keyed by person is that person. A node made by
+        selection.merge keeps a person only when its own (canonical) spelling was identified as that person and no
+        row of it was identified as anyone else: merging «مالك بن أنس الأصبحي» into «مالك بن أنس» keeps Malik, but
+        moving a wrongly identified spelling under a new label drops the identification."""
+        if k.startswith("p") and k[1:].isdigit():
+            return int(k[1:])
+        own = self.name_pids.get(k, set()) - {None}
+        if len(own) == 1 and self.node_pids[k] - {None} <= own:
+            return next(iter(own))
+        return None
+
+    def info_of(self, k: str) -> dict:
+        """selection.people for this node, under any of its names."""
+        if k in self.info:
+            return self.info[k]
+        for a in self.aka.get(k, ()):
+            info = self.people.get(normalize_words(a))
+            if info:
+                self.info[k] = info
+                return info
+        return {}
 
 
 REFERS = re.compile(r"\b(باسناد|بهذا الاسناد|بهذا الحديث|معني حديث|بمعناه|بمثله|مثله|بنحوه|نحوه|نحو حديث|مثل حديث|فذكر)\b")
@@ -116,16 +155,20 @@ def build(sel: dict) -> dict:
     if not ids:
         sys.exit("selection.json: 'include' is empty. Add report ids found with search.py.")
     rows = {r["report_id"]: r for r in con.execute(
-        f"""SELECT r.*, b.title, b.author, b.death FROM report r JOIN book b USING (book_id)
-            WHERE r.report_id IN ({','.join(map(str, ids))})""")}
+        f"""SELECT r.*, b.title, b.author, b.death, b.dated, b.kind, b.kind_by, b.kind_note
+            FROM report r JOIN book b USING (book_id) WHERE r.report_id IN ({','.join(map(str, ids))})""")}
     missing = [i for i in ids if i not in rows]
     chains = defaultdict(list)
-    for n in con.execute(f"""SELECT report_id, pos, written, full_name, term FROM narrator
-                             WHERE report_id IN ({','.join(map(str, ids))}) ORDER BY report_id, pos DESC"""):
+    for n in con.execute(f"""SELECT n.report_id, n.pos, n.written, n.full_name, n.term, n.role, n.person_id,
+                                    n.person_how, n.link, p.death AS p_death, p.tabaqa, p.grade, p.name AS p_name,
+                                    p.entry_no
+                             FROM narrator n LEFT JOIN person p USING (person_id)
+                             WHERE n.report_id IN ({','.join(map(str, ids))}) ORDER BY n.report_id, n.pos DESC"""):
         chains[n["report_id"]].append(n)
 
     names = Names(sel["merge"], sel["people"])
     names.label[PROPHET] = "النبي ﷺ"
+    persons = {}
     elements = [{**e, "re": re.compile(normalize(e["pattern"]))} for e in sel["elements"] if e.get("pattern")]
     version_of = {int(i): v for v, spec in sel["versions"].items() for i in spec.get("ids", [])}
 
@@ -134,24 +177,39 @@ def build(sel: dict) -> dict:
         r = rows.get(rid)
         if r is None:
             continue
-        chain, terms, prophet = [], [], False
+        chain, terms, links, prophet = [], [], [], False
         for n in chains[rid]:  # top-down: Companion side first
             nm = (n["full_name"] or n["written"] or "").strip()
-            if not nm:
+            if not nm or n["role"] in ("author", "transmitter"):  # the book's author and the copy's transmitters
                 continue
-            if is_prophet(nm):
+            if n["role"] == "prophet" or is_prophet(nm):
                 prophet = True
                 continue
-            k = names.add(nm)
+            k = names.add(nm, n["person_id"])
+            if n["person_id"]:
+                persons[(k, n["person_id"])] = n
             if chain and chain[-1] == k:
                 continue
             chain.append(k)
             terms.append(n["term"] or "")
-        comp = names.add(r["author"] or r["title"])
+            links.append(n["link"] or "")
+        # who wrote it down: the author; the compiler or recording student of books listed in corpus/book_kinds.py;
+        # or a later transmitter whose chain is in the book (report.recorded_by), who then is the compiler
+        date_ = r["recorded"] or r["dated"] or r["death"]
+        writer = r["author"] or r["title"]
+        added = ""
+        if r["recorded_by"] and chain and normalize_words(r["recorded_by"]) in \
+                {normalize_words(x) for x in names.aka.get(chain[-1], ())}:
+            added = r["recorded_by"]
+            writer = r["recorded_by"]
+            chain.pop(), terms.pop(), links.pop()
+        elif r["kind"] in ("compiled", "recorded") and r["kind_by"]:
+            writer = r["kind_by"]
+        comp = names.add(writer)
         comp_key = "@" + comp
-        names.label[comp_key] = names.label[comp]
-        if comp in names.info:
-            names.info[comp_key] = names.info[comp]
+        names.label[comp_key] = names.label[comp] if not added else f"{names.label[comp]} (in {r['author']})"
+        if names.info_of(comp):
+            names.info[comp_key] = names.info_of(comp)
         marfu = r["ascription"] == "marfu" or prophet
         m = r["matn"] or ""
         own = own_matn(m, r["matn_reference"])
@@ -159,7 +217,10 @@ def build(sel: dict) -> dict:
         narrations.append({
             "id": rid, "chain": ([PROPHET] if marfu else []) + chain, "terms": terms, "compiler": comp_key,
             "full": r["report_type"] == "full_isnad" and bool(chain), "asc": r["ascription"] or "",
-            "book": r["title"], "book_id": r["book_id"], "author": r["author"], "death": r["death"],
+            "book": r["title"], "book_id": r["book_id"], "author": r["author"], "death": date_,
+            "author_death": r["death"], "added_by": added or (r["recorded_by"] or ""), "kind": r["kind"] or "",
+            "kind_note": r["kind_note"] or "", "links": links, "c2": r["c2"],
+            "depends_on": r["depends_on"], "repeat_of": r["repeat_of"],
             "ref": ref_text(r["part"], r["page_no"], r["hadith_number"]),
             "url": f"https://shamela.ws/book/{r['book_id']}/{r['page_id']}",
             "isnad": r["isnad"] or "", "matn": m, "mref": r["matn_reference"] or "", "own": own,
@@ -209,9 +270,16 @@ def build(sel: dict) -> dict:
     nodes = {}
     for n in narrations:
         for k in n["chain"] + [n["compiler"]]:
-            info = names.info.get(k, {})
-            nodes[k] = {"ar": names.label.get(k, k), "en": info.get("en", ""), "d": info.get("d"),
+            info = names.info_of(k)
+            pr = persons.get((k, names.identity(k)))
+            nodes[k] = {"ar": names.label.get(k, k), "en": info.get("en", ""),
+                        "d": info.get("d") or (pr["p_death"] if pr else None),
+                        "d_src": "selection" if info.get("d") else "Taqrib" if pr and pr["p_death"] else "",
                         "place": info.get("place", ""), "note": info.get("note", ""),
+                        "aka": sorted(names.aka.get(k, ())),
+                        "person": ({"id": pr["person_id"], "entry": pr["entry_no"], "name": pr["p_name"],
+                                    "grade": pr["grade"], "tabaqa": pr["tabaqa"], "how": pr["person_how"]}
+                                   if pr else None),
                         "kind": "prophet" if k == PROPHET else "compiler" if k.startswith("@") else "narrator"}
         nodes[n["compiler"]]["d"] = nodes[n["compiler"]]["d"] or n["death"]
 
@@ -222,7 +290,8 @@ def build(sel: dict) -> dict:
             "versions": {v: {k: x for k, x in s.items() if k != "ids"} for v, s in sel["versions"].items()},
             "nodes": nodes, "narrations": narrations, "bundles": bundles,
             "swaps": companion_swaps(bundles, groups),
-            "suspects": suspects(narrations, nodes)}
+            "suspects": suspects(narrations, nodes),
+            "checks": link_checks(narrations, nodes)}
 
 
 # --- raising (rafʿ) and short chains ---------------------------------------------------------------------
@@ -440,7 +509,8 @@ def analyse_bundle(bid: str, top: str, ns: list[dict]) -> dict:
 
 def suspects(narrations: list[dict], nodes: dict) -> list[list[str]]:
     """Name pairs that are probably one person: one name's words contained in the other's, sharing a teacher
-    or a student in the chains (e.g. عبد الله بن سخبرة / أبو معمر عبد الله بن سخبرة)."""
+    or a student in the chains (e.g. عبد الله بن سخبرة / أبو معمر عبد الله بن سخبرة). Two names the database
+    identified as two different Tahdhib persons are not listed."""
     nbr = defaultdict(set)
     for n in narrations:
         c = n["chain"] + [n["compiler"]]
@@ -448,17 +518,74 @@ def suspects(narrations: list[dict], nodes: dict) -> list[list[str]]:
             nbr[a].add(("s", b))
             nbr[b].add(("t", a))
     keys = [k for k in nodes if nodes[k]["kind"] == "narrator"]
+    words = {k: set(normalize_words(nodes[k]["ar"]).split()) for k in keys}
     out = []
     for i, a in enumerate(keys):
-        wa = set(a.split())
+        wa = words[a]
         for b in keys[i + 1:]:
-            wb = set(b.split())
+            if nodes[a].get("person") and nodes[b].get("person"):
+                continue
+            wb = words[b]
             small, big = (wa, wb) if len(wa) <= len(wb) else (wb, wa)
             if len(small) >= 2 and small <= big and nbr[a] & nbr[b]:
                 out.append([nodes[a]["ar"], nodes[b]["ar"]])
             elif len(small) == 1 and small <= big and len(nbr[a] & nbr[b]) >= 2:
                 out.append([nodes[a]["ar"], nodes[b]["ar"]])
     return out
+
+
+GAP_YEARS = 90        # student died this much later than his teacher: probably a dropped link
+LATE_TEACHER = 40     # teacher died this much later than his student: probably a misidentification
+SLACK = 25            # added to both when a year is only estimated from the tabaqa
+# rough death year of each Taqrib tabaqa (Ibn Hajar: 1-2 first century, 3-8 second, 9-12 third)
+TABAQA_YEAR = {1: 40, 2: 85, 3: 105, 4: 120, 5: 135, 6: 145, 7: 165, 8: 185, 9: 205, 10: 235, 11: 255, 12: 275}
+
+
+def death_of(node: dict) -> tuple[int | None, bool]:
+    """(year, exact): selection.people or Taqrib's year; otherwise a rough year from the tabaqa."""
+    if isinstance(node.get("d"), int):
+        return node["d"], True
+    p = node.get("person") or {}
+    return TABAQA_YEAR.get(p.get("tabaqa")), False
+
+
+def link_checks(narrations: list[dict], nodes: dict) -> list[dict]:
+    """Each student -> teacher link in the independent chains, checked against Tahdhib al-Kamal:
+    - unlisted: both are Tahdhib persons and neither's list names the other (a dropped link, a wrong
+      identification, or a gap in the lists, which are not complete);
+    - gap: the student died GAP_YEARS or more after the teacher (a dropped link, or a mursal-like jump);
+    - late teacher: the teacher died LATE_TEACHER or more years after the student (a misidentification).
+    Death years come from selection.people or Taqrib."""
+    found = defaultdict(lambda: {"sigs": [], "kinds": set(), "years": None})
+    for n in narrations:
+        if n.get("dup_of") or not n.get("sig") or n["sig"].startswith("P"):
+            continue
+        ch = [k for k in n["chain"] if k != PROPHET]
+        links = n.get("links") or [""] * len(ch)
+        for i in range(1, len(ch)):
+            teacher, student = ch[i - 1], ch[i]
+            kinds = set()
+            # the database computed 'unlisted' for the Tahdhib persons it identified; it holds only while both
+            # nodes are still those persons (selection.merge can override an identification, see Names.identity)
+            if (i < len(links) and links[i] == "unlisted" and nodes[teacher].get("person")
+                    and nodes[student].get("person")):
+                kinds.add("unlisted")
+            (dt, et), (ds, es) = death_of(nodes[teacher]), death_of(nodes[student])
+            years = None
+            if dt and ds:
+                years = ds - dt
+                slack = 0 if et and es else SLACK
+                if years >= GAP_YEARS + slack:
+                    kinds.add("gap" if et and es else "gap (from tabaqa)")
+                elif -years >= LATE_TEACHER + slack:
+                    kinds.add("late teacher" if et and es else "late teacher (from tabaqa)")
+            if kinds:
+                f = found[(student, teacher)]
+                f["sigs"].append(n["sig"])
+                f["kinds"] |= kinds
+                f["years"] = years
+    return [{"student": s, "teacher": t, "kinds": sorted(v["kinds"]), "years": v["years"], "sigs": v["sigs"]}
+            for (s, t), v in sorted(found.items(), key=lambda kv: -len(kv[1]["sigs"]))]
 
 
 # --- printed summary for Claude ---------------------------------------------------------------------------
@@ -479,6 +606,14 @@ def print_summary(a: dict, max_lines: int) -> None:
           f"{len(part)} partial/unplaced, {len(dups)} repeats of the same transmission (not counted).")
     if a["missing"]:
         print(f"!! ids not in the database: {a['missing']}")
+    added = [n for n in ns if n.get("added_by")]
+    if added:
+        print("Dated by a later transmitter who added them to the book (report.recorded): " + ", ".join(
+            f"{n['id']} {n['added_by']} in {n['author']} → {n['death']}" for n in added[:12]) +
+              (f" … +{len(added) - 12}" if len(added) > 12 else ""))
+    kinds = Counter((n["kind"], n["book"], n["kind_note"]) for n in ns if n.get("kind") and n["kind"] != "recension")
+    for (kind, book, note), c in kinds.items():
+        print(f"!! {c} report(s) from {book}: {note} ({kind}){' — leave them out' if kind == 'modern' else ''}")
     for b in a["bundles"]:
         sub = [n for n in full if n["bundle"] == b["id"]]
         print(f"\n## Bundle {b['id']}: {label(nodes, b['top'])} — {b['chains']} chains, {b['compilers']} compilers")
@@ -514,6 +649,8 @@ def print_summary(a: dict, max_lines: int) -> None:
         print_trie(sub, nodes, b, max_lines)
     print_raising(a)
     print_swaps(a)
+    print_identifications(a)
+    print_checks(a)
     if a["suspects"]:
         print("\n## Possibly the same person (check, then add to selection.merge):")
         for x, y in a["suspects"]:
@@ -527,6 +664,51 @@ def print_summary(a: dict, max_lines: int) -> None:
                 if r not in ("compiler",) and not nodes[k]["d"]]
     if no_dates:
         print("\n## Key narrators without a death date in selection.people: " + "، ".join(dict.fromkeys(no_dates)))
+
+
+def print_identifications(a: dict) -> None:
+    """How the narrators who matter (Companion, CL, PCLs, dive joins) were identified."""
+    nodes = a["nodes"]
+    keys = []
+    for b in a["bundles"]:
+        keys += [b["top"]] + [k for k, r in b["roles"].items() if r in ("CL", "seeming CL", "PCL", "collector")]
+    keys = [k for k in dict.fromkeys(keys) if k in nodes and k != PROPHET]
+    if not keys:
+        return
+    print("\n## Identifications of the key narrators (check doubtful ones with icma_show / search.py show)")
+    for k in keys:
+        nd = nodes[k]
+        p = nd.get("person")
+        spell = f"; {len(nd['aka'])} spellings: " + " / ".join(nd["aka"][:4]) if len(nd.get("aka", [])) > 1 else ""
+        if p:
+            how = {"unique": "only Tahdhib person with this name",
+                   "neighbours": "chosen by teacher/student"}.get(p["how"], p["how"] or "")
+            print(f"   {nd['ar']}: Tahdhib al-Kamal no. {p['entry']}, {how}; Taqrib: {p['grade'] or '-'}, tabaqa "
+                  f"{p['tabaqa'] or '-'}, d. {nd['d'] or '?'}{spell}")
+        else:
+            short = len(normalize_words(nd["ar"]).split()) <= 2
+            print(f"   {nd['ar']}: not identified in Tahdhib al-Kamal{' (a short name: check which person it is)' if short else ''}"
+                  f"{spell}")
+
+
+def print_checks(a: dict) -> None:
+    checks = a.get("checks") or []
+    if not checks:
+        return
+    nodes = a["nodes"]
+    print("\n## Link checks (Tahdhib al-Kamal lists and death years): possible dropped links or wrong identifications")
+    what = {"unlisted": "not in each other's teacher/student lists",
+            "gap": "student died {y} years after the teacher",
+            "gap (from tabaqa)": "student about {y} years later than the teacher (by tabaqa)",
+            "late teacher": "teacher died {y} years after the student",
+            "late teacher (from tabaqa)": "teacher about {y} years later than the student (by tabaqa)"}
+    for c in checks[:25]:
+        y = abs(c["years"]) if c["years"] is not None else "?"
+        print(f"   {nodes[c['student']]['ar']} ← {nodes[c['teacher']]['ar']}: "
+              + "; ".join(what[k].format(y=y) for k in c["kinds"]) + f"  [{', '.join(c['sigs'][:8])}"
+              + (f", +{len(c['sigs']) - 8}" if len(c["sigs"]) > 8 else "") + "]")
+    if len(checks) > 25:
+        print(f"   … {len(checks) - 25} more in analysis.json (checks)")
 
 
 def print_trie(ns: list[dict], nodes: dict, b: dict, max_lines: int) -> None:
@@ -686,7 +868,7 @@ def cmd_render(d: Path) -> None:
     story = load_json(d / "story.json", STORY_TEMPLATE)
     wanted = {normalize_words(x) for s in story["slides"] for x in s.get("focus", [])}
     wanted |= {normalize_words(x) for x in story["roles"]}
-    known = set(a["nodes"]) | {normalize_words(n["ar"]) for n in a["nodes"].values()}
+    known = set(a["nodes"]) | {normalize_words(x) for n in a["nodes"].values() for x in [n["ar"], *n.get("aka", [])]}
     unknown = [x for x in wanted if x not in known and x not in ("prophet", "@prophet")]
     if unknown:
         print("!! names in story.json not found among the chart's narrators: " + "، ".join(unknown))

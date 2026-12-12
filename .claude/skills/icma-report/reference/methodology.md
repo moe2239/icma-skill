@@ -35,12 +35,24 @@ Filtering by grading or by matn content before the isnad analysis removes PCLs a
 
 1. **Write the definition first.** What counts as "this hadith": the shared core of matn elements, not one
    exact wording. Put it in `selection.json` → `definition`.
-2. **Search several wordings.** The index matches whole words after normalization (no diacritics; أ/إ/آ → ا,
-   ى → ي, ة → ه). Arabic prefixes are part of the word, so «بالنيات», «النيات» and «بالنية» are three
-   different words. Search the singular and the plural, with and without و/ف/ب/ل, and the key phrase of each
-   clause, not only the opening. Use `--fts` with `OR` and `NEAR` for variants.
+2. **Search several wordings.** The index matches words after normalization (no diacritics; أ/إ/آ → ا,
+   ى → ي, ة → ه), and by default without their prefixes: و، ف، ب، ك، ل and the article are stripped from the
+   index and from the query alike, so «بالنيات», «للنيات», «النيات» and «نيات» match each other (a prefix is
+   stripped only when the corpus shows the rest is a word of its own, so «وضوء» stays «وضوء»). `--exact`
+   searches the words as written. Singular and plural («بالنية» / «بالنيات»), other verb forms and suffixes are
+   still different words: search each, and the key phrase of each clause, not only the opening. Use `--fts`
+   with `OR` and `NEAR` for variants, and `contains` for a string inside words («نيات» inside «بنياتهم»).
+   **Every result ends with the total number of matches.** When it is larger than the rows shown, page on with
+   `--offset`, or take the ids with `--ids`; never stop at the first page.
 3. **Check recall with `scan`.** A regex over every matn (`search.py scan "هجرته.*دنيا"`) catches wordings the
    index splits differently. If `scan` finds reports that the searches missed, search again.
+3a. **Big hadiths.** A hadith with hundreds of reports is collected by groups, not row by row.
+   `search.py groups "…"` shows the same-hadith groups the matches fall into (versions linked by shared
+   wording across the whole database, with their size, Companions and best common-link candidate);
+   `search.py group ID --ids` gives all of one group, and `--by-book` the counts per book. Read the early
+   books in full and a sample of each late group, check the edges of each group (a shared stock phrase can
+   join another hadith, and a very different wording can be left out), and say in `searches` what was taken
+   by group.
 4. **Find the chains without a text of their own.** Compilers often give a second chain and write «مثله»,
    «نحوه» or «بإسناد مالك ومعنى حديثه». Their matn does not contain the wording, so text searches miss them.
    Search by the key narrators (`search.py narrator "…" --text "…"`), or by the CL's name, and read the
@@ -58,18 +70,29 @@ Mistakes made here feed straight into the CL analysis, so fix them before interp
    `P` sigla. They support the analysis but cannot be aligned by generation.
 2. **Repeats.** The same chain and wording from the same compiler (two editions of one book, or the author
    repeating himself) is one transmission. `icma.py` marks these `=A3` and leaves them out of the counts.
-   Two editions of one work by different titles (e.g. two prints of al-Bukhārī's *al-Tārīkh al-kabīr*) are
-   caught only if the author name is the same; check.
+   Where the database holds two editions of one work, the smaller is marked secondary and left out of
+   searches (`--all` brings it back). Two editions under different titles can still slip through; check.
 3. **Merge narrator names.** This is the biggest source of error. One person under two names splits his
    students between two nodes, which hides a CL or invents a PCL. `analyse` lists likely pairs under
    "Possibly the same person". Merge them with `selection.json` → `merge` **only after checking** that the
    two are one person (same teachers and students, same generation). Keep homonyms apart: the two Sufyāns,
    the two Ḥammāds and the many Muḥammad b. Ibrāhīms are different people.
-4. **Check the identifications that matter.** For every CL and PCL candidate, run `search.py show ID` on a few
-   of its chains and compare the name as written (`written`) with the identification (`full_name`). The
+   The database has already identified about two thirds of all chain positions with a narrator of Tahdhib
+   al-Kamal (by a name only one entry carries, or by the teacher and student next to it in the chain), and
+   `analyse` makes all spellings of one identified person one node. Those identifications are made by rule
+   and can be wrong; `merge` overrides them. Bare names (سفيان، حماد، هشام) are often left unidentified:
+   decide them from the neighbours.
+4. **Check the identifications that matter.** `analyse` lists how the Companion, CL and PCL candidates were
+   identified (Tahdhib entry, how it was chosen, Taqrib grade and death). For each, run `search.py show ID` on
+   a few of its chains and compare the name as written (`written`) with the identification (`full_name`). The
    extraction model sometimes expands a name wrongly, e.g. يسار أبو نجيح for عبد الله بن أبي نجيح, or مسلم بن
    عمران for أبو الضحى مسلم بن صبيح. Copyists also add links. When an identification is wrong, merge the
    wrong name into the right one; when a chain is unusable, `exclude` it and say why.
+4a. **Link checks.** `analyse` checks each student → teacher link of the independent chains against Tahdhib
+   al-Kamal: a pair that is not in each other's teacher/student lists, a student who died 90+ years after his
+   teacher (a dropped link: an apparently mursal or munqaṭiʿ chain), or a teacher who died 40+ years after his
+   student (a wrong identification). Dates come from `people` or Taqrib, or roughly from the tabaqa. The
+   lists are not complete, so a flag is a reason to read the chain and the Shamela page, not a verdict.
 5. **Transmission terms at the critical links.** `show` gives the term (`حدثنا`, `أخبرنا`, `عن`) for each
    link. Note `عن` between the CL and his informant, and for known mudallisūn (al-Aʿmash, Qatāda, Ḥuṣayn, Ibn
    Abī Najīḥ, Ibn ʿUyayna). It does not change the dating method, but it matters in section 5.
@@ -223,12 +246,20 @@ change.
 - **Extraction errors.** Model-made chains contain misreadings, merged narrators and missed links. Check every
   chain your conclusion depends on with `show`, and the Shamela page via its link.
 - **Name splits and merges** inflate or hide branching. Merge before counting.
-- **Coverage.** Every page of the hadith-bearing books in al-Maktaba al-Shāmila by authors who died up to
-  460 AH was screened, from the Muwaṭṭaʾ to al-Bayhaqī (`search.py stats` gives the limit and any wave still
-  incomplete). Not covered: works by later authors (Ibn ʿAsākir, al-Ḍiyāʾ al-Maqdisī, al-Mizzī), who still
-  quote early chains, some from sources now lost; early works missing from Shāmila; and chains the extraction
-  missed. Any of these can add a PCL. Because the covered books were read in full, a missing line within
-  them is some evidence, but not proof, that it did not exist by 460 AH.
+- **Coverage.** Every page of every book in al-Maktaba al-Shāmila by authors who died up to 460 AH was
+  screened, from the Muwaṭṭaʾ to al-Bayhaqī, and the books with chains by authors who died 461–500 AH
+  (al-Khaṭīb al-Baghdādī, Ibn ʿAbd al-Barr, al-Wāḥidī, al-Ḥumaydī …); `search.py stats` gives the limits and any
+  wave still incomplete. Not covered: works by later authors (Ibn ʿAsākir, al-Ḍiyāʾ al-Maqdisī, al-Mizzī), who
+  still quote early chains, some from sources now lost; early works, recensions and parts missing from
+  Shāmila; and chains the extraction missed. Any of these can add a PCL. Because the covered books were read
+  in full, a missing line within them is some evidence, but not proof, that it did not exist by then.
+- **Dating by the written witness.** A report is dated by the person who put it in writing. Usually that is
+  the author of the book, but some books were compiled or written down by someone later (al-Mudawwana by
+  Saḥnūn; the Masāʾil of Aḥmad by his students; Tafsīr Mujāhid through Ādam b. Abī Iyās), and some ordinary
+  books carry additions by a later transmitter (ʿAbd Allāh b. Aḥmad's additions to the Musnad and his chains
+  in Muqātil's Tafsīr). The database dates those by the compiler or the later transmitter (`recorded`), and
+  `analyse` shows the transmitter as the compiler. Modern collections of an early scholar's sayings (al-Jāmiʿ
+  li-ʿulūm al-Imām Aḥmad, Tafsīr al-Imām al-Shāfiʿī) are left out of searches.
 - **Late collections** create apparent branching in late generations. Only the early branching dates the
   tradition.
 - **Counting editions.** One transmission printed in three editions is one data point.

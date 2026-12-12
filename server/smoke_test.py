@@ -8,6 +8,7 @@ the published page.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 import urllib.request
@@ -53,6 +54,13 @@ print(call("icma_guide")[:120], "…")
 print(call("icma_books")[:400])
 print(call("icma_search", query="إنما الأعمال بالنيات", limit=5, width=60))
 print(call("icma_scan", pattern="هجرته.*دنيا", limit=3, width=60)[:600])
+print(call("icma_search", query="نيات", mode="contains", by_book=True)[-300:])
+groups = call("icma_search", query="إنما الأعمال بالنيات", groups=True, limit=3, width=60)
+print(groups)
+gid = next((ln.split()[0][1:] for ln in groups.splitlines() if re.match(r"g\d+ ", ln)), None)
+if gid:
+    print(call("icma_group", group_id=int(gid), ids_only=True, limit=20)[:300])
+print(call("icma_narrator", name="يحيى بن سعيد الأنصاري", text="النيات", limit=3, width=60)[:600])
 selection = json.loads((EXAMPLE / "selection.json").read_text(encoding="utf-8"))
 story = json.loads((EXAMPLE / "story.json").read_text(encoding="utf-8"))
 out = call("icma_analyse", selection=selection, max_lines=10)

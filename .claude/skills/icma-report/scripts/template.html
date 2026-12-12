@@ -189,6 +189,7 @@ const DIAC = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 const LET = {"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ٲ":"ا","ٳ":"ا","ى":"ي","ئ":"ي","ی":"ي","ؤ":"و","ة":"ه","ک":"ك"};
 function norm(s){return String(s||"").replace(DIAC,"").replace(/[أإآٱٲٳىئیؤةک]/g,c=>LET[c]).replace(/[^\p{L}\p{N}\s_]/gu," ").replace(/\s+/g," ").trim();}
 const BYLABEL = {}; for (const k in NODES) { BYLABEL[norm(NODES[k].ar)] = k; BYLABEL[k] = k; if (NODES[k].en) BYLABEL[norm(NODES[k].en).toLowerCase()] = k; }
+for (const k in NODES) (NODES[k].aka || []).forEach(a => { const n = norm(a); if (!(n in BYLABEL)) BYLABEL[n] = k; });
 BYLABEL["prophet"] = PROPHET; BYLABEL[norm("النبي")] = PROPHET;
 const keyOf = name => BYLABEL[name] || BYLABEL[norm(name)] || BYLABEL[norm(name).toLowerCase()] || null;
 
@@ -507,7 +508,7 @@ $("#legend").innerHTML = legendItems.map(([f, s, t, d]) => `<span><i class="sw" 
   `<span><svg width="30" height="10"><path d="M0,5 H30" stroke="#b5651d" stroke-width="2" stroke-dasharray="6 4"/></svg>dive</span>` +
   (NARR.some(n => n.form === "mursal") ? `<span><svg width="30" height="10"><path d="M0,5 H30" stroke="#7b4fa0" stroke-width="2" stroke-dasharray="2 4"/></svg>mursal: to the Prophet without the link above</span>` : "") +
   VERS.map(v => `<span><i class="sw" style="background:${vcolor(v)};border-color:${vcolor(v)};width:10px;height:10px;border-radius:50%"></i>${esc(A.versions[v].en || v)}</span>`).join("");
-$("#caption").innerHTML = inline(`Time runs from top (the earliest authority) to bottom (the compilers). One box is one person; one line is one teacher-to-student transmission, counted once per independent chain. Partial chains and repeats of the same transmission are left out of the tree (see Sources). Coverage: ${meta.reports ? meta.reports.toLocaleString() : "?"} screened reports${maxDone ? ` from works by authors who died by ${maxDone} AH` : ""}. Roles are ${Object.keys(ROLE_OVR).length ? "set by the analyst" : "automatic candidates"} following Juynboll's terms. Drag to pan, scroll to zoom, click a box for its chains.`);
+$("#caption").innerHTML = inline(`Time runs from top (the earliest authority) to bottom (the compilers). One box is one person; one line is one teacher-to-student transmission, counted once per independent chain. Partial chains and repeats of the same transmission are left out of the tree (see Sources). Coverage: ${meta.reports ? meta.reports.toLocaleString() : "?"} screened reports${maxDone ? (meta.all_books_until && meta.all_books_until < maxDone ? ` from every work by authors who died by ${meta.all_books_until} AH and the books with chains by authors who died by ${maxDone} AH` : ` from works by authors who died by ${maxDone} AH`) : ""}. Each report is dated by who wrote it down (the compiler, or a later transmitter who added it). Roles are ${Object.keys(ROLE_OVR).length ? "set by the analyst" : "automatic candidates"} following Juynboll's terms. Drag to pan, scroll to zoom, click a box for its chains.`);
 
 /* ---------- matn table ---------- */
 const ELS = A.elements || [];
@@ -572,7 +573,7 @@ $("#matnnote").innerHTML = inline(ELS.length
 
 /* ---------- method ---------- */
 (function(){
-  const cov = waves.map(w => `| ${w.label} | authors d. ≤ ${w.max_death} AH | ${w.reports.toLocaleString()} | ${w.complete ? "complete" : (100 * w.pages_done / Math.max(1, w.pages)).toFixed(1) + "% of pages screened"} |`).join("\n");
+  const cov = waves.map(w => `| ${w.label} | authors d. ≤ ${w.max_death} AH${meta.all_books_until && w.max_death > meta.all_books_until ? " (books with chains)" : ""} | ${w.reports.toLocaleString()} | ${w.complete ? "complete" : (100 * w.pages_done / Math.max(1, w.pages)).toFixed(1) + "% of pages screened"} |`).join("\n");
   $("#methodtext").innerHTML = md(`### What was searched
 **Definition of the report.** ${A.definition || "—"}
 
@@ -585,7 +586,7 @@ ${meta.reports ? meta.reports.toLocaleString() : "?"} reports with chains, extra
 |---|---|---|---|
 ${cov}
 
-${waves.length ? `Works by authors who died after ${Math.max(...waves.map(w => w.max_death))} AH, pages not yet screened (see the status above), books absent from Shamela and chains the extraction missed are not covered.` : "Only the screened books are covered."} A missing collection can hide a partial common link. The list of books and how much of each was screened is at [icma.m2.quest/books](https://icma.m2.quest/books).
+${waves.length ? `Works by authors who died after ${Math.max(...waves.map(w => w.max_death))} AH, pages not yet screened (see the status above), books, recensions and parts absent from Shamela and chains the extraction missed are not covered. Chains were split and narrators identified by machine (matched to Tahdhib al-Kamal by rule); the chains this report rests on were checked.` : "Only the screened books are covered."} A missing collection can hide a partial common link. The list of books and how much of each was screened is at [icma.m2.quest/books](https://icma.m2.quest/books).
 
 ### Method
 Chains are grouped into **bundles** by their earliest authority and drawn from the top (earliest) to the bottom (compilers), one generation per row. The **common link (CL)** is the earliest narrator from whom the transmission branches to several students who branch again; **partial common links (PCLs)** branch below it; a **dive** reaches the earliest authority while avoiding the CL; a **spider** has single strands only. The **raising test** counts, per line, how far each chain goes (to the Prophet, a Companion or a Successor): an attribution to the Prophet found in only one line was probably raised there. The **matn test** asks whether variation in the text follows these lines: if each PCL's students share wording the others lack, the elements common to all lines go back to the CL, and that version can be dated to his lifetime (Motzki, Görke). For Juynboll the CL is normally the originator of the wording; for Motzki and Görke he is its earliest datable collector. Neither reading proves the event itself. The full method, step by step: [icma.m2.quest/method](https://icma.m2.quest/method).

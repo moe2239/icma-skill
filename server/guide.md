@@ -17,20 +17,37 @@ them when a step below is not clear to you, and before your first report if you 
 2. **Pin down the hadith.** From the user's words, establish the Arabic wording and its clauses. If they give
    only a topic or an English paraphrase that fits several hadiths, ask which one.
 
-3. **Collect every report** (methodology §1). Search several wordings with `icma_search`: singular and
-   plural, with and without prefixes, and each clause. Use `fts=true` with OR for variants. Check recall with
-   `icma_scan`. Find chains whose matn only refers to another wording (مثله، نحوه، بإسناده) with
-   `icma_narrator`, using the narrators of the main chains. Read the candidates and keep the ids of the reports
-   that fit the definition, partial and late ones included, and also versions that stop at a Companion or a
-   Successor or reach the Prophet without the Companion (mawqūf, maqṭūʿ, mursal), and versions with another
-   Companion: the raising and dive checks need them. Record each search and its hit count for
-   `selection.searches`.
+3. **Collect every report** (methodology §1). Search several wordings with `icma_search`. Prefixes are
+   ignored by default (بالنيات = النيات = نيات), but singular and plural, other verbs and each clause still
+   need their own searches; use `mode="fts"` with OR for variants and `mode="contains"` for a string inside
+   words. Check recall with `icma_scan`. Every result gives the TOTAL number of matches: when it is larger than
+   what was shown, never stop at the first page.
+   - **Big hadiths (hundreds of reports).** Start with `groups=true`: it shows the same-hadith groups the
+     matches fall into and how big each is. Take a whole group with `icma_group(id, ids_only=true)`, the
+     matches of each search with `ids_only=true` (up to 20,000 ids per call), and read rows a page at a time
+     with `offset`, or narrow them with `by_book=true`, `max_death` or `full_only`. Read every report of the
+     early books and a sample of each late group; say in `searches` what you read and what you took by group.
+   Find chains whose matn only refers to another wording (مثله، نحوه، بإسناده) with `icma_narrator`, using
+   the narrators of the main chains (`person=` gives every spelling of one narrator). Read the candidates and
+   keep the ids of the reports that fit the definition, partial and late ones included, and also versions that
+   stop at a Companion or a Successor or reach the Prophet without the Companion (mawqūf, maqṭūʿ, mursal), and
+   versions with another Companion: the raising and dive checks need them. Record each search and its hit
+   count for `selection.searches`.
 
-4. **Analyse and clean** (methodology §2–3). Call `icma_analyse(selection)`. Then:
-   - check the "Possibly the same person" pairs and other split names, and add the real ones to `merge`;
-   - check the identifications of the CL and PCL candidates with `icma_show([ids])`;
+4. **Analyse and clean** (methodology §2–3). Call `icma_analyse(selection)`. Narrators the database
+   identified as one Tahdhib al-Kamal person are already one node. Then:
+   - read "Identifications of the key narrators": the Companion, CL and PCLs, with the Tahdhib entry, how it
+     was chosen and the Taqrib grade. A short name that was not identified (سفيان، حماد، هشام) may be either of
+     two people: decide with `icma_show` and the neighbours, and use `merge` to put it right;
+   - read "Link checks": links that are not in each other's teacher/student lists, or whose death years are
+     too far apart, may be a dropped link (an apparently mursal chain), a wrong identification or a gap in the
+     lists. Open those chains with `icma_show` and the Shamela page before relying on them;
+   - check the "Possibly the same person" pairs and other split names, and add the real ones to `merge`
+     (`merge` also overrides a wrong automatic identification);
+   - note the reports dated by a later transmitter ("added by …"): they are dated by him, not by the book's
+     author, and his name is the compiler in the tree;
    - add `people` (English name, death AH, city) for the Companion(s), the single strand, the CL, the PCLs and
-     the compilers;
+     the compilers; deaths from Taqrib are filled in already, check them;
    - call `icma_analyse` again until the tree is clean.
 
 5. **Matn test** (methodology §4). Define 5–10 `elements` that can vary, call `icma_analyse` again, and read
@@ -62,8 +79,12 @@ them when a step below is not clear to you, and before your first report if you 
   whole bundles.
 - One person = one node: merge spelling variants, keep homonyms apart, and explain doubtful identifications.
 - Collector-era branching (the compilers and their teachers) is not evidence for the early history.
-- State the coverage: the hadith-bearing books in Shāmila by authors who died by 460 AH. Later works, books
-  absent from Shāmila and missed chains may add PCLs.
+- State the coverage: every book in Shāmila by authors who died by 460 AH, and the books with chains of
+  authors who died 461–500 AH (al-Khaṭīb al-Baghdādī, Ibn ʿAbd al-Barr, al-Wāḥidī …). Later works, books absent
+  from Shāmila, recensions and parts not in Shāmila, and chains the extraction missed may add PCLs; the
+  identifications and the chain splitting were done by machine (icma.m2.quest/method lists the known gaps).
+- Date each report by its written witness: the compiler, or the later transmitter who added it. Modern
+  collections of an early scholar's sayings are left out of searches; never use them as early witnesses.
 - If the hadith has fewer than about three independent chains, say that ICMA cannot date it, and still render
   the page with what there is.
 - Report pages are public to anyone with the link. Say so if the user asks.
@@ -77,7 +98,7 @@ them when a step below is not clear to you, and before your first report if you 
 | `searches` | list of strings: each search run and its hit count (shown in the page's Method section) |
 | `include` | report ids to use (full and partial) |
 | `exclude` | report ids to drop even if in `include` (say why in the write-up) |
-| `merge` | `{"canonical name": ["variant", …]}`: one person under several names, or a wrong identification merged into the right one |
+| `merge` | `{"canonical name": ["variant", …]}`: one person under several names, or a wrong identification merged into the right one. Names the database identified as one Tahdhib person are one node already; a name in `merge` ignores that identification, so `merge` also splits a wrong one. The merged node keeps a Tahdhib person (its dates, grade and link checks) only when its canonical name was identified as that person and no variant as anyone else: gathering spellings of Mālik under «مالك بن أنس» keeps him, while moving a wrongly identified «يوسف بن يعقوب البصري» under «يوسف بن يعقوب القاضي» drops the wrong identification |
 | `people` | `{"name": {"en": "Yaḥyā b. Saʿīd al-Anṣārī", "d": 144, "place": "Medina", "note": "…"}}` for narrators *and* compilers (use the compiler name as the database gives it, e.g. "البخاري"). `d` can be a number or text like "c. 80" |
 | `elements` | `[{"key": "plural", "en": "«niyyāt» (plural)", "pattern": "بالنيات", "in": "matn"}]`. `pattern` is a regex on normalized text. `in`: `matn` (default), `isnad` or `both` |
 | `versions` | optional: `{"V1": {"en": "short version", "ids": [ … ]}}`; colours the compiler boxes by version |

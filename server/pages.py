@@ -9,6 +9,7 @@ import functools
 import html
 import io
 import json
+import re
 import sqlite3
 from pathlib import Path
 
@@ -93,7 +94,7 @@ const compact = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\\.
 
 def _header(active: str) -> str:
     links = [("/", "Home"), ("/method", "Method"), ("/books", "Books"), ("/r/niyyat", "Example report"),
-             ("https://github.com/moe2239/icma-skill", "GitHub")]
+             ("/changelog", "What changed"), ("https://github.com/moe2239/icma-skill", "GitHub")]
     nav = "".join(f'<a href="{u}"{" aria-current=page" if u == active else ""}>{t}</a>' for u, t in links)
     return f'<header class="top"><div class="wrap"><a class="name" href="/">ICMA hadith analysis</a><nav>{nav}</nav></div></header>'
 
@@ -118,6 +119,8 @@ HOME = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 .endpoint button{border:0;border-left:1px solid var(--line);background:var(--hover);color:var(--ink);font:inherit;font-size:14px;padding:10px 14px;cursor:pointer}
 .endpoint button:hover{background:var(--track)}
 .steps{margin:14px 0 0;color:var(--ink2);font-size:15px}
+.news{margin:18px 0 0;padding:10px 14px;border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0;font-size:15px;max-width:860px}
+.news b{color:var(--brand)}
 .figures{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:4px 0 10px}
 .figures .card{padding:18px 20px;text-align:left}
 .figures .value{font-size:30px;font-weight:700;line-height:1.1;white-space:nowrap}
@@ -165,6 +168,7 @@ __HEADER__
     <a href="/r/niyyat">Example report →</a>
   </div>
   <p class="steps">Claude Desktop or claude.ai → <b>Settings → Connectors → Add custom connector</b> → paste the address.</p>
+  __NEWS__
 </section>
 
 <section class="figures" aria-label="The database in numbers">
@@ -198,7 +202,7 @@ __HEADER__
   <h2>How a report is made</h2>
   <ol>
     <li><b>Collect</b>every version of the hadith in the database</li>
-    <li><b>Clean</b>merge names, drop repeats, check the key chains</li>
+    <li><b>Clean</b>identify the narrators, drop repeats, check each link</li>
     <li><b>Find the common link</b>the narrator where the chains first branch out</li>
     <li><b>Compare the wording</b>does the text vary along the same branches?</li>
     <li><b>Date</b>the shared version goes back to the common link's lifetime</li>
@@ -290,7 +294,7 @@ document.getElementById("copy").onclick = async e => {
     const li = document.createElement("li");
     const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = w.label + " ";
     const sp = document.createElement("span");
-    sp.textContent = `to ${w.max_death} AH · ${fmt(w.reports)} reports`;
+    sp.textContent = `to ${w.max_death} AH${M.all_books_until && w.max_death > M.all_books_until ? " (books with chains)" : ""} · ${fmt(w.reports)} reports`;
     nm.append(sp);
     const fig = document.createElement("div"); fig.className = "fig num";
     fig.textContent = w.complete ? "100%" : (pct * 100).toFixed(pct > .995 ? 2 : 1) + "%";
@@ -323,12 +327,19 @@ document.getElementById("copy").onclick = async e => {
 </script></body></html>"""
 
 
+# the newest changes, shown under the connect box; keep it to one line and update it with each release
+NEWS = """<p class="news"><b>New in 1.5.0 (12 Dec 2026):</b> books with chains up to 500 AH, Muwaṭṭaʾ recensions
+restored, narrators identified from Tahdhīb al-Kamāl with every link checked, reports dated by who wrote them down,
+and search that ignores prefixes. <a href="/changelog">What changed →</a></p>"""
+
+
 def home_page(db: str, endpoint: str) -> str:
     data = load(db)
     slim = {k: v for k, v in data.items() if k != "books"}
     return (HOME.replace("__STYLE__", STYLE).replace("__HEADER__", _header("/")).replace("__FOOTER__", FOOTER)
             .replace("__TIP_JS__", TIP_JS).replace("__ENDPOINT__", html.escape(endpoint))
-            .replace("__REPORTS__", f"{data['meta']['reports']:,}").replace("__DATA__", _json(slim)))
+            .replace("__REPORTS__", f"{data['meta']['reports']:,}").replace("__NEWS__", NEWS)
+            .replace("__DATA__", _json(slim)))
 
 
 # --- method ----------------------------------------------------------------------------------------------------
@@ -478,12 +489,25 @@ chain links to its page in al-Maktaba al-Shāmila, so a reader can check it.</p>
 
 <h2>Limits</h2>
 <ul class="plain">
-  <li><b>Coverage.</b> __COVERAGE__ Later works that quote early chains, books missing from Shāmila, and chains
-  the extraction missed can add a partial common link. <a href="/books">Every book and how much of it was screened →</a></li>
-  <li><b>Extraction.</b> The chains were extracted automatically from the printed books and contain some
-  misreadings. The chains a conclusion depends on are checked.</li>
-  <li><b>Dates.</b> Narrators' death dates come from Claude's knowledge of the biographical works (al-Mizzī, Ibn
-  Ḥajar, al-Dhahabī). Check them where an exact year matters.</li>
+  <li><b>Coverage.</b> __COVERAGE__ Later works that quote early chains (Ibn ʿAsākir, al-Ḍiyāʾ al-Maqdisī), early
+  books, recensions and parts missing from Shāmila, and chains the extraction missed can add a partial common link.
+  <a href="/books">Every book and how much of it was screened →</a></li>
+  <li><b>Extraction.</b> The chains were split into narrators automatically from the printed books, page by page.
+  They contain some misreadings, missing links and wrong name completions, and the marfūʿ / mawqūf labels come
+  from the same step. The chains a conclusion depends on are read again, with their Shāmila page.</li>
+  <li><b>Identifications.</b> About two thirds of the names in the chains are matched to a narrator of
+  al-Mizzī’s <i>Tahdhīb al-Kamāl</i> by rule: by a name only one entry carries, or by the teacher and student next
+  to it. All spellings of one matched narrator are one node. Bare names (Sufyān, Ḥammād) are often left open and
+  decided in each report. Links whose two narrators are not in each other’s teacher and student lists, or whose
+  death years are too far apart, are flagged for checking: a dropped link or a wrong identification.</li>
+  <li><b>Who wrote it down.</b> A report is dated by the person who put it in writing. Some books were compiled
+  or written down after their author (al-<i>Mudawwana</i> by Saḥnūn, the <i>Masāʾil</i> of Aḥmad by his students),
+  and some carry additions by a later transmitter (ʿAbd Allāh b. Aḥmad’s additions to the Musnad). Those reports
+  are dated by the compiler or the transmitter. Modern collections of an early scholar’s sayings are left out.</li>
+  <li><b>Dates.</b> Narrators’ death years come from Ibn Ḥajar’s <i>Taqrīb</i>, matched to each Tahdhīb entry,
+  or from Claude’s knowledge of the biographical works. Check them where an exact year matters.</li>
+  <li><b>Few chains.</b> A hadith with fewer than about three independent chains cannot be dated this way; the
+  report says so.</li>
   <li><b>What it dates.</b> ICMA dates a wording to a person and a period. It does not prove the event, and on its
   own it does not prove that the common link heard the report from the person he names.</li>
 </ul>
@@ -514,8 +538,11 @@ def method_page(db: str) -> str:
     if last is None:
         coverage = "Only the screened books are covered."
     else:
-        coverage = (f"The database holds {meta['reports']:,} reports from the hadith-bearing books of al-Maktaba "
-                    f"al-Shāmila by authors who died up to {last} AH (built {meta.get('built', '?')}).")
+        full = meta.get("all_books_until", last)
+        coverage = (f"The database holds {meta['reports']:,} reports from every book of al-Maktaba al-Shāmila by "
+                    f"authors who died up to {full} AH" +
+                    (f", and the books that transmit with chains by authors who died {full + 1}–{last} AH"
+                     if last > full else "") + f" (built {meta.get('built', '?')}).")
         if open_:
             coverage += " Still being screened: " + ", ".join(
                 f"{w['label']} ({100 * w['pages_done'] / w['pages']:.1f}% of pages)" for w in open_) + "."
@@ -640,3 +667,165 @@ def books_csv(db: str) -> str:
         w.writerow([b["id"], b["title"], b["author"], b["death"], b["category"], b["wave"], b["pages"], b["done"],
                     b["reports"], f"https://shamela.ws/book/{b['id']}"])
     return "﻿" + out.getvalue()  # BOM so Excel opens the Arabic correctly
+
+
+# --- changelog -------------------------------------------------------------------------------------------------
+
+REPO = Path(__file__).resolve().parent.parent
+CHANGELOG_MD = REPO / "CHANGELOG.md"
+VERSION_FILE = REPO / ".claude" / "skills" / "icma-report" / "VERSION"
+
+
+def _inline(text: str) -> str:
+    """Escape a line of Markdown and turn `code`, **bold** and [links](url) into HTML."""
+    out = html.escape(text, quote=False)
+    out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+    out = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", out)
+    return re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+|/[^)\s]*)\)",
+                  lambda m: f'<a href="{html.escape(m.group(2))}">{m.group(1)}</a>', out)
+
+
+def markdown(md: str) -> str:
+    """The small part of Markdown the changelog uses: headings, paragraphs and nested '-' lists whose items may
+    run on over indented lines."""
+    out: list[str] = []
+    para: list[str] = []
+    lists: list[int] = []  # indent of each open <ul>; each one has an open <li>
+
+    def close_para():
+        if para:
+            out.append(f"<p>{_inline(' '.join(para))}</p>")
+            para.clear()
+
+    def close_lists(to: int = -1):
+        while lists and lists[-1] > to:
+            lists.pop()
+            out.append("</li></ul>")
+
+    for raw in md.splitlines():
+        line = raw.rstrip()
+        indent = len(line) - len(line.lstrip(" "))
+        body = line.strip()
+        if not body:
+            close_para()
+            continue
+        head = re.match(r"(#{1,4})\s+(.*)", body)
+        item = re.match(r"[-*]\s+(.*)", body)
+        if head and indent == 0:
+            close_para(), close_lists()
+            level = len(head.group(1))
+            slug = re.sub(r"[^0-9a-z.]+", "-", head.group(2).lower()).strip("-").split("-")[0]
+            out.append(f'<h{level} id="v{html.escape(slug)}">{_inline(head.group(2))}</h{level}>' if level == 2
+                       else f"<h{level}>{_inline(head.group(2))}</h{level}>")
+        elif item:
+            close_para()
+            close_lists(indent)
+            if lists and lists[-1] == indent:
+                out.append("</li><li>")
+            else:
+                lists.append(indent)
+                out.append("<ul><li>")
+            out.append(_inline(item.group(1)))
+        elif lists and indent > 0:
+            out.append(" " + _inline(body))
+        else:
+            close_lists()
+            para.append(body)
+    close_para(), close_lists()
+    return "\n".join(out)
+
+
+def latest_change() -> tuple[str, str]:
+    """The newest changelog heading, e.g. ('1.5.0', '2026-12-12')."""
+    try:
+        m = re.search(r"^## (\S+) \(([^)]+)\)", CHANGELOG_MD.read_text(encoding="utf-8"), re.M)
+    except OSError:
+        m = None
+    return (m.group(1), m.group(2)) if m else ("", "")
+
+
+CHANGES = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What changed: ICMA hadith analysis</title>
+<meta name="description" content="Every change to the ICMA skill, the connector and the hadith database.">
+<style>__STYLE__
+.doc{max-width:860px}.doc>h1{margin-top:36px}.doc .lead{font-size:19px;color:var(--ink2);margin:0 0 24px}
+.log h2{font-size:23px;margin:38px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+.log h2:first-child{border-top:0;padding-top:0;margin-top:8px}
+.log p,.log li{max-width:780px}.log ul{padding-left:22px;margin:6px 0 12px}.log li{margin:3px 0}
+</style></head><body>
+__HEADER__
+<main class="wrap doc">
+<h1>What changed</h1>
+<p class="lead">Every change to the skill, this connector and the hadith database, newest first. The connector always
+runs the latest version; in Claude Code, <code>setup_db.py</code> tells you when your copy is behind.
+Databases are on the <a href="https://github.com/moe2239/icma-skill/releases">releases page</a>.</p>
+<section class="card log">
+__LOG__
+</section>
+</main>
+__FOOTER__
+</body></html>"""
+
+
+def changelog_page() -> str:
+    text = CHANGELOG_MD.read_text(encoding="utf-8") if CHANGELOG_MD.exists() else ""
+    first = text.find("\n## ")
+    log = markdown(text[first + 1:] if first >= 0 else text)
+    return (CHANGES.replace("__STYLE__", STYLE).replace("__HEADER__", _header("/changelog"))
+            .replace("__FOOTER__", FOOTER).replace("__LOG__", log))
+
+
+# --- versions of a report --------------------------------------------------------------------------------------
+
+DATED = re.compile(r"^(.+)-(\d{4}-\d{2}-\d{2})$")
+
+
+
+
+def report_versions(reports: Path, rid: str) -> list[dict]:
+    """The versions of a report: the live one at /r/<base> and the older ones kept at /r/<base>-YYYY-MM-DD.
+    Each folder may hold a meta.json with its date and a note (skill and database version)."""
+    m = DATED.match(rid)
+    base = m.group(1) if m and (reports / m.group(1) / "index.html").exists() else rid
+    found = []
+    for folder in [reports / base, *reports.glob(f"{base}-????-??-??")]:
+        if not (folder / "index.html").exists():
+            continue
+        try:
+            meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            meta = {}
+        d = DATED.match(folder.name)
+        day = meta.get("date") or (d.group(2) if d else "")
+        found.append({"id": folder.name, "date": day, "note": meta.get("note", ""), "latest": folder.name == base})
+    found.sort(key=lambda v: (v["latest"], v["date"]), reverse=True)
+    return found if len(found) > 1 else []
+
+
+VERSION_BAR = """<div id="icma-versions" style="font:14px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;background:#1f4d3a;color:#fff;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center">
+<label for="icma-version" style="font-weight:600">Version of this report</label>
+<select id="icma-version" onchange="location.href='/r/'+this.value" style="font:inherit;padding:3px 6px;border-radius:6px;border:0">__OPTIONS__</select>
+__OLD__<a href="/changelog" style="color:#cfe9da;margin-left:auto">What changed →</a></div>"""
+
+
+def version_bar(versions: list[dict], rid: str) -> str:
+    def label(v):
+        day = v["date"] and _day(v["date"])
+        text = (day or v["id"]) + (" (latest)" if v["latest"] else "")
+        return text + (f" · {v['note']}" if v["note"] else "")
+    options = "".join(f'<option value="{html.escape(v["id"])}"{" selected" if v["id"] == rid else ""}>'
+                      f'{html.escape(label(v))}</option>' for v in versions)
+    latest = next(v for v in versions if v["latest"])
+    old = "" if rid == latest["id"] else (
+        f'<span>An older version, kept for comparison. <a href="/r/{html.escape(latest["id"])}" '
+        f'style="color:#fff;font-weight:600">See the latest →</a></span>')
+    return VERSION_BAR.replace("__OPTIONS__", options).replace("__OLD__", old)
+
+
+def _day(iso: str) -> str:
+    try:
+        y, mo, d = (int(x) for x in iso.split("-"))
+        return f"{d} {['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo - 1]} {y}"
+    except (ValueError, IndexError):
+        return iso

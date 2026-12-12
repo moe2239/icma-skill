@@ -1,6 +1,6 @@
 ---
 name: icma-report
-description: Isnad-cum-matn analysis (ICMA) of a hadith the user names. Finds every chain of it in a local, pre-screened database of over a million hadith reports from works by authors who died up to 460 AH, finds the common link and partial common links, tests the matn against the lines of transmission, dates the earliest version, and writes a single HTML page with an ICMA chart, a step-by-step presentation of how the hadith came to be, a synoptic matn table and the sources. Use when the user asks for an ICMA, isnad analysis, isnad bundle or chart, common link, dating or origin of a hadith, "how did this hadith come about", or gives a hadith (Arabic or English) to analyse.
+description: Isnad-cum-matn analysis (ICMA) of a hadith the user names. Finds every chain of it in a local, pre-screened database of over 1.2 million hadith reports from works by authors who died up to 500 AH, finds the common link and partial common links, tests the matn against the lines of transmission, dates the earliest version, and writes a single HTML page with an ICMA chart, a step-by-step presentation of how the hadith came to be, a synoptic matn table and the sources. Use when the user asks for an ICMA, isnad analysis, isnad bundle or chart, common link, dating or origin of a hadith, "how did this hadith come about", or gives a hadith (Arabic or English) to analyse.
 ---
 
 # ICMA report
@@ -22,7 +22,7 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
 
 1. **Database and updates.** Run `python S/setup_db.py`. It prints the coverage (the date limit and any
    wave still incomplete); it goes into the report. If the database is not installed yet, it exits with the folder
-   it would use (100 MB download, 700 MB on disk). Ask the user whether that folder is fine. Then run it again
+   it would use (700 MB download, 3.6 GB on disk). Ask the user whether that folder is fine. Then run it again
    with `--yes`, or with `--dir FOLDER` for the folder they name (it is remembered).
    It then checks GitHub for a newer skill or database ("Updates:"). If one is available, tell the user in a
    line or two what is new (the changelog lines or the new database version) and ask whether to update first.
@@ -35,19 +35,30 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
    gives only a topic or an English paraphrase that fits several hadiths, ask which one. Choose a short
    English slug (`niyyat`, `moon_split`) and run `python S/icma.py new SLUG`.
 
-3. **Collect every report** (methodology §1). Search several wordings with `search.py text` (singular and
-   plural, with and without prefixes, each clause), check recall with `search.py scan`, and find chains
-   whose matn only refers to another wording (مثله، نحوه، بإسناده) with `search.py narrator`. Read the
-   candidates and put the ids of those that match the definition into `selection.json` → `include`, with
-   `definition` and `searches` (each query and its hit count). Keep partial and late reports too.
+3. **Collect every report** (methodology §1). Search several wordings with `search.py text` (prefixes are
+   ignored by default, but singular and plural, other verbs and each clause need their own searches; `--fts`
+   for OR, `contains` for a string inside words), check recall with `search.py scan`, and find chains whose
+   matn only refers to another wording (مثله، نحوه، بإسناده) with `search.py narrator` (`--person ID` for
+   every spelling of one narrator). Every result ends with the total: when it is bigger than the rows shown,
+   page on with `--offset`. For a hadith with hundreds of reports start with `search.py groups "…"`, take
+   whole same-hadith groups with `search.py group ID --ids`, and use `--by-book` and `--ids` rather than
+   reading every row; read the early books in full and sample each late group. Put the ids of those that match
+   the definition into `selection.json` → `include`, with `definition` and `searches` (each query and its hit
+   count, and what was taken by group). Keep partial and late reports too.
    Keep versions that stop at a Companion or a Successor, or reach the Prophet without the Companion
    (mawqūf, maqṭūʿ, mursal), and versions with another Companion: the raising and dive checks need them.
 
-4. **Analyse and clean** (methodology §2–3). Run `python S/icma.py analyse SLUG`. Then:
-   - check the "Possibly the same person" pairs and other split names, and add real ones to `merge`;
-   - check the identifications of the CL and PCL candidates with `search.py show ID`;
+4. **Analyse and clean** (methodology §2–3). Run `python S/icma.py analyse SLUG`. Narrators the database
+   identified as one Tahdhib al-Kamal person are already one node. Then:
+   - read "Identifications of the key narrators" (Tahdhib entry, how it was chosen, Taqrib grade) and decide
+     the unidentified short names (سفيان، حماد) from the neighbours with `search.py show ID`;
+   - read "Link checks" (pairs not in each other's teacher/student lists, death years too far apart): possible
+     dropped links, wrong identifications or gaps in the lists; read those chains and their Shamela pages;
+   - check the "Possibly the same person" pairs and other split names, and add real ones to `merge` (`merge`
+     also overrides a wrong automatic identification);
+   - note the reports dated by a later transmitter ("added by …"): he is their compiler in the tree;
    - add `people` (English name, death AH, city) for the Companion(s), the single strand, the CL, the PCLs and
-     the compilers;
+     the compilers (Taqrib's death years are filled in already: check them);
    - re-run `analyse` until the tree is clean.
 
 5. **Matn test** (methodology §4). Define 5–10 `elements` that can vary, re-run `analyse`, and read the
@@ -80,8 +91,11 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
   bundles.
 - One person = one node: merge spelling variants, keep homonyms apart, and explain doubtful identifications.
 - Collector-era branching (compilers and their teachers) is not evidence for the early history.
-- State the coverage: the hadith-bearing books in Shāmila by authors who died by 460 AH (see `setup_db.py`
-  for any wave still incomplete). Later works, books absent from Shāmila and missed chains may add PCLs.
+- State the coverage: every book in Shāmila by authors who died by 460 AH, and the books with chains by
+  authors who died 461–500 AH (see `setup_db.py` for any wave still incomplete). Later works, books absent
+  from Shāmila and missed chains may add PCLs; identifications and chains were made by machine.
+- Date each report by its written witness: the compiler, or the later transmitter who added it to the book.
+  Never use a modern collection of an early scholar's sayings as an early witness (searches leave them out).
 - If the hadith has fewer than about three independent chains, say that ICMA cannot date it, and still render
   the page with what there is.
 - Save reports where `icma.py new` puts them: `<clone>/reports/` in a clone of the repository, otherwise
