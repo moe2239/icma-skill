@@ -94,7 +94,7 @@ const compact = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\\.
 
 def _header(active: str) -> str:
     links = [("/", "Home"), ("/method", "Method"), ("/books", "Books"), ("/r/niyyat", "Example report"),
-             ("/changelog", "What changed"), ("https://github.com/moe2239/icma-skill", "GitHub")]
+             ("/changelog", "Changelog"), ("https://github.com/moe2239/icma-skill", "GitHub")]
     nav = "".join(f'<a href="{u}"{" aria-current=page" if u == active else ""}>{t}</a>' for u, t in links)
     return f'<header class="top"><div class="wrap"><a class="name" href="/">ICMA hadith analysis</a><nav>{nav}</nav></div></header>'
 
@@ -330,7 +330,7 @@ document.getElementById("copy").onclick = async e => {
 # the newest changes, shown under the connect box; keep it to one line and update it with each release
 NEWS = """<p class="news"><b>New in 1.5.0 (12 Dec 2026):</b> books with chains up to 500 AH, Muwaṭṭaʾ recensions
 restored, narrators identified from Tahdhīb al-Kamāl with every link checked, reports dated by who wrote them down,
-and search that ignores prefixes. <a href="/changelog">What changed →</a></p>"""
+and search that ignores prefixes. <a href="/changelog">Changelog →</a></p>"""
 
 
 def home_page(db: str, endpoint: str) -> str:
@@ -746,7 +746,7 @@ def latest_change() -> tuple[str, str]:
 
 CHANGES = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What changed: ICMA hadith analysis</title>
+<title>Changelog: ICMA hadith analysis</title>
 <meta name="description" content="Every change to the ICMA skill, the connector and the hadith database.">
 <style>__STYLE__
 .doc{max-width:860px}.doc>h1{margin-top:36px}.doc .lead{font-size:19px;color:var(--ink2);margin:0 0 24px}
@@ -756,10 +756,7 @@ CHANGES = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 </style></head><body>
 __HEADER__
 <main class="wrap doc">
-<h1>What changed</h1>
-<p class="lead">Every change to the skill, this connector and the hadith database, newest first. The connector always
-runs the latest version; in Claude Code, <code>setup_db.py</code> tells you when your copy is behind.
-Databases are on the <a href="https://github.com/moe2239/icma-skill/releases">releases page</a>.</p>
+<h1>Changelog</h1>
 <section class="card log">
 __LOG__
 </section>
@@ -806,7 +803,7 @@ def report_versions(reports: Path, rid: str) -> list[dict]:
 VERSION_BAR = """<div id="icma-versions" style="font:14px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;background:#1f4d3a;color:#fff;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center">
 <label for="icma-version" style="font-weight:600">Version of this report</label>
 <select id="icma-version" onchange="location.href='/r/'+this.value" style="font:inherit;padding:3px 6px;border-radius:6px;border:0">__OPTIONS__</select>
-__OLD__<a href="/changelog" style="color:#cfe9da;margin-left:auto">What changed →</a></div>"""
+__OLD__<a href="/changelog" style="color:#cfe9da;margin-left:auto">Changelog →</a></div>"""
 
 
 def version_bar(versions: list[dict], rid: str) -> str:
