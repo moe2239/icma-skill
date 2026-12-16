@@ -34,7 +34,7 @@ Everything runs on your computer. There is no API key to set up: the chains are 
 ## The database
 
 <!-- stats:start -->
-**1,239,744** hadith reports · **784,369** complete chains · **1,386** books · updated 2026-12-12
+**1,239,744** hadith reports · **784,369** complete chains · **1,386** books · updated 2026-12-16
 
 | Wave | Authors who died by | Progress | Reports |
 |:---:|:---:|---|---:|

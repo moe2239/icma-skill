@@ -172,6 +172,14 @@ def build(sel: dict) -> dict:
     elements = [{**e, "re": re.compile(normalize(e["pattern"]))} for e in sel["elements"] if e.get("pattern")]
     version_of = {int(i): v for v, spec in sel["versions"].items() for i in spec.get("ids", [])}
 
+    # every chain name is registered before any compiler, so that a compiler who is also a narrator in other
+    # chains gets that narrator's key whatever the order of the reports
+    for rid in ids:
+        for n in chains[rid]:
+            nm = (n["full_name"] or n["written"] or "").strip()
+            if nm and n["role"] not in ("author", "transmitter", "prophet") and not is_prophet(nm):
+                names.add(nm, n["person_id"])
+
     narrations = []
     for rid in ids:
         r = rows.get(rid)
@@ -228,6 +236,18 @@ def build(sel: dict) -> dict:
             "el": [e["key"] for e in elements if element_found(e, own, nm_matn, normalize_words(r["isnad"] or ""))],
             "version": version_of.get(rid, ""),
         })
+
+    # an author is the same person as that author named in other books' chains: Mālik's report in the Muwaṭṭaʾ
+    # belongs on Mālik's node, with the book as one more branch below him. Without this the author's own book
+    # would hang beside him, a separate line under his teacher, and count for nothing in his branching.
+    in_chains = {k for n in narrations for k in n["chain"]}
+    for n in narrations:
+        x = n["compiler"][1:]
+        if x in in_chains and n["chain"] and x not in n["chain"]:
+            n["chain"].append(x)
+            n["terms"].append("")
+            n["links"].append("")
+            n["own_book"] = True
 
     # one transmission = one line: same compiler, same chain, same opening words
     narrations.sort(key=lambda n: (n["death"] or 9999, n["book_id"], n["id"]))
@@ -682,7 +702,8 @@ def print_identifications(a: dict) -> None:
         spell = f"; {len(nd['aka'])} spellings: " + " / ".join(nd["aka"][:4]) if len(nd.get("aka", [])) > 1 else ""
         if p:
             how = {"unique": "only Tahdhib person with this name",
-                   "neighbours": "chosen by teacher/student"}.get(p["how"], p["how"] or "")
+                   "neighbours": "chosen by teacher/student",
+                   "written": "from the name written in the chain, confirmed by teacher/student"}.get(p["how"], p["how"] or "")
             print(f"   {nd['ar']}: Tahdhib al-Kamal no. {p['entry']}, {how}; Taqrib: {p['grade'] or '-'}, tabaqa "
                   f"{p['tabaqa'] or '-'}, d. {nd['d'] or '?'}{spell}")
         else:
@@ -835,7 +856,8 @@ def print_synoptic(a: dict) -> None:
             continue
         print(f"-- {'Bundle ' + bid if bid else 'Partial'}")
         if bid:
-            sub.sort(key=lambda n: (n.get("line", ""), n["sig"]))
+            sub.sort(key=lambda n: (n.get("line", ""), [int(x) if x.isdigit() else x
+                                                         for x in re.findall(r"\d+|\D+", n["sig"])]))
         for n in sub:
             marks = "".join("✓" if e["key"] in n["el"] else "·" if n["own"] or e.get("in", "matn") != "matn" else "~"
                             for e in els)

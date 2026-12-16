@@ -77,7 +77,7 @@ will send to `icma_analyse` and `icma_render`. All judgement is yours; the tools
 and render the page."""
 
 mcp = MCPServer(name="icma", title="ICMA hadith analysis", instructions=INSTRUCTIONS,
-                website_url="https://github.com/moe2239/icma-skill", version="1.5.0")
+                website_url="https://github.com/moe2239/icma-skill", version="1.6.0")
 
 
 # --- running the skill's scripts ------------------------------------------------------------------------------

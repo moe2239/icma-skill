@@ -5,6 +5,39 @@ release tag (`db-YYYY-MM-DD`); see the [Releases](https://github.com/moe2239/icm
 what each database adds. `setup_db.py` checks both on every run and shows the entries below that are newer
 than your copy.
 
+## 1.6.0 (2026-12-16)
+
+This release comes with the new database `db-2026-12-16` (schema 2, as before). Run `setup_db.py --force` to get it.
+The scripts also work with the previous database, but the search and name fixes below are in the new one.
+
+**Search**
+
+- **Words behind و and ف that search missed are now found.** Example: وكاءها found 64 reports and ووكاءها 244;
+  the same hadith needed both searches. Now either form finds all of them.
+  - Cause: a prefix was only removed when the bare word was at least half as frequent as the prefixed one, to
+    protect words such as وضوء and وجد where the و belongs to the root.
+  - Now a morphological analyser decides those cases: the prefix is removed when no reading of the word has the
+    letter in its root. 2,147 more word forms (257,000 occurrences) are reached this way, among them ورسوله,
+    وبركاته, فلما and فليقل. `--exact` still matches the written form.
+
+**Narrators**
+
+- **An author who also narrates is one node.** When a compiler's own book is in the selection and other books
+  narrate through him, his book now hangs under his narrator node. Before, the two were counted apart, so a
+  narrator such as Mālik lost the students of his own Muwaṭṭaʾ, and common-link counts were too low.
+- **Wrongly expanded names are corrected.** The database stores a standard name next to the name written in the
+  chain. In some chains the standard name was another man: يزيد مولى المنبعث stored as يزيد بن خصيفة.
+  - A name is corrected only when the written name fits exactly one Tahdhīb al-Kamāl entry, the stored name
+    does not, and that entry's teacher or student lists name a neighbour in the chain while the other man's do not.
+  - 6,065 chain positions in 6,051 reports. A known nickname of the same man (ابن راهويه for إسحاق بن إبراهيم
+    الحنظلي) keeps its name and only gains the identification.
+  - The analysis marks these as "from the name written in the chain, confirmed by teacher/student".
+  - Names with stray Latin or other foreign letters (صالح بن كيسan) are repaired.
+- **The article no longer blocks identification.** الليث بن سعد and ليث بن سعد are the same Tahdhīb entry; so are
+  الفضيل / فضيل, الحسين / حسين, العباس / عباس. About 56,000 more chain positions are identified, and their
+  links are checked against the teacher and student lists.
+- The table of versions sorts sigla in natural order (A2 before A11).
+
 ## 1.5.0 (2026-12-12)
 
 This release needs the new database `db-2026-12-12` (schema 2). Run `setup_db.py --force` to get it; the scripts

@@ -328,9 +328,9 @@ document.getElementById("copy").onclick = async e => {
 
 
 # the newest changes, shown under the connect box; keep it to one line and update it with each release
-NEWS = """<p class="news"><b>New in 1.5.0 (12 Dec 2026):</b> books with chains up to 500 AH, Muwaṭṭaʾ recensions
-restored, narrators identified from Tahdhīb al-Kamāl with every link checked, reports dated by who wrote them down,
-and search that ignores prefixes. <a href="/changelog">Changelog →</a></p>"""
+NEWS = """<p class="news"><b>New in 1.6.0 (16 Dec 2026):</b> search finds words behind و and ف that it missed
+(ووكاءها), an author who also narrates is one node, wrongly expanded narrator names corrected from the written
+chain, and 56,000 more chain positions identified. <a href="/changelog">Changelog →</a></p>"""
 
 
 def home_page(db: str, endpoint: str) -> str:
