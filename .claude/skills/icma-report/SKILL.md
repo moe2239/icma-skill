@@ -36,8 +36,11 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
    English slug (`niyyat`, `moon_split`) and run `python S/icma.py new SLUG`.
 
 3. **Collect every report** (methodology §1). Search several wordings with `search.py text` (prefixes are
-   ignored by default, but singular and plural, other verbs and each clause need their own searches; `--fts`
-   for OR, `contains` for a string inside words), check recall with `search.py scan`, and find chains whose
+   ignored by default, but singular and plural, other verbs and each clause need their own searches; `--root`
+   matches every form of the words' roots, `--fts` is for OR, `contains` for a string inside words). Once you
+   have a good version, run `search.py similar ID` on it, on a short version and on each distinct wording: it
+   ranks the reports that carry the same hadith in other words and names the groups they fall into; read its
+   B and ? rows before including them. Check recall with `search.py scan`, and find chains whose
    matn only refers to another wording (مثله، نحوه، بإسناده) with `search.py narrator` (`--person ID` for
    every spelling of one narrator). Every result ends with the total: when it is bigger than the rows shown,
    page on with `--offset`. For a hadith with hundreds of reports start with `search.py groups "…"`, take

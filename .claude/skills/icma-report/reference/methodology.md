@@ -42,6 +42,12 @@ Filtering by grading or by matn content before the isnad analysis removes PCLs a
    searches the words as written. Singular and plural («بالنية» / «بالنيات»), other verb forms and suffixes are
    still different words: search each, and the key phrase of each clause, not only the opening. Use `--fts`
    with `OR` and `NEAR` for variants, and `contains` for a string inside words («نيات» inside «بنياتهم»).
+   `--root` searches by root instead: «ينوي», «نوى», «نية» and «النيات» all match. It is wider than the default
+   and brings in other hadiths that use the same roots, so read what it adds.
+   **Then widen from what you found.** `search.py similar ID` ranks the reports that carry the same hadith as
+   report ID, compared by rare roots in order, whether or not they share a phrase with your searches or sit in
+   the same group. Run it on a long version, a short one and each distinct wording. A = same wording; B = same
+   hadith reworded, abridged or an excerpt; ? = possible. Read B and ? before you include them.
    **Every result ends with the total number of matches.** When it is larger than the rows shown, page on with
    `--offset`, or take the ids with `--ids`; never stop at the first page.
 3. **Check recall with `scan`.** A regex over every matn (`search.py scan "هجرته.*دنيا"`) catches wordings the

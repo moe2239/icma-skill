@@ -77,7 +77,7 @@ will send to `icma_analyse` and `icma_render`. All judgement is yours; the tools
 and render the page."""
 
 mcp = MCPServer(name="icma", title="ICMA hadith analysis", instructions=INSTRUCTIONS,
-                website_url="https://github.com/moe2239/icma-skill", version="1.6.0")
+                website_url="https://github.com/moe2239/icma-skill", version="1.7.0")
 
 
 # --- running the skill's scripts ------------------------------------------------------------------------------
@@ -136,7 +136,7 @@ async def icma_reference(part: Literal["methodology", "chart_rules", "files"]) -
 
 
 @mcp.tool(annotations=READ_ONLY)
-async def icma_search(query: str, mode: Literal["phrase", "exact", "fts", "contains"] = "phrase",
+async def icma_search(query: str, mode: Literal["phrase", "root", "exact", "fts", "contains"] = "phrase",
                       field: Literal["matn", "isnad", "narrators", "all"] = "matn", limit: int = 300, offset: int = 0,
                       marfu: bool = False, full_only: bool = False, max_death: int | None = None,
                       by_book: bool = False, groups: bool = False, ids_only: bool = False,
@@ -145,9 +145,13 @@ async def icma_search(query: str, mode: Literal["phrase", "exact", "fts", "conta
     ignored. Modes:
     - `phrase` (default): the words in this order, with their prefixes ignored, so بالنيات, النيات, للنيات and
       نيات match one another (و ف ب ك ل ال are stripped on both sides);
+    - `root`: the words in this order, each matched by its root, so نوى, ينوي, نية and النيات match one another,
+      and so do singular and plural and other verb forms. Wider than `phrase`: use it for recall, then read;
     - `exact`: the words exactly as written;
     - `fts`: FTS5 syntax on the prefix-free words: OR, AND, NOT, NEAR(a b, 5), prefix* ("نيه OR نيات");
     - `contains`: a string of 3+ letters anywhere in the matn, inside words too (fast substring search).
+    `fts=true` with `mode="root"` gives FTS5 syntax on roots. To gather the versions of a hadith you have
+    already found, use icma_similar.
     `field` searches the isnad, narrator names or all (phrase/exact/fts only). `groups=true` shows the
     same-hadith groups the matches fall into (read one with icma_group). `max_death` keeps reports written
     down by that year.
@@ -157,13 +161,14 @@ async def icma_search(query: str, mode: Literal["phrase", "exact", "fts", "conta
     secondary editions are left out unless `include_all=true` (the footer says how many).
     Rows: id | compiler (d.; and who really wrote it down, when that differs) | book vol/page #no |
     full/PART ascription | g<same-hadith group> | chain, Companion first | matn."""
+    by_root = mode == "root"
     if fts:
         mode = "fts"
     if mode == "contains":
         args = ["contains", query]
     else:
         args = ["text", query, "--in", field] + (["--fts"] if mode == "fts" else []) + \
-               (["--exact"] if mode == "exact" else [])
+               (["--exact"] if mode == "exact" else []) + (["--root"] if by_root else [])
     args += common(limit, offset, marfu, full_only, max_death, by_book, groups, ids_only, include_all, width)
     return await run("search.py", *args)
 
@@ -179,6 +184,29 @@ async def icma_scan(pattern: str, limit: int = 300, offset: int = 0, marfu: bool
     of icma_search. Same paging and overview options as icma_search."""
     return await run("search.py", "scan", pattern, *common(limit, offset, marfu, full_only, max_death, by_book,
                                                             groups, ids_only, include_all, width), timeout=150)
+
+
+@mcp.tool(annotations=READ_ONLY)
+async def icma_similar(report_id: int | None = None, text: str | None = None,
+                       min_grade: Literal["A", "B", "?"] = "?", limit: int = 300, offset: int = 0,
+                       marfu: bool = False, full_only: bool = False, max_death: int | None = None,
+                       ids_only: bool = False, include_all: bool = False, width: int = 110) -> str:
+    """Reports that carry the same hadith as one report (`report_id`) or as a matn you give (`text`), ranked,
+    whatever group they are in and also when reworded or abridged. The matns are compared by their rare roots:
+    how much of the shorter one is found in the other in the same order (`ordered`), how much the two share in
+    all (`overlap`), and how many narrators the chains share (`n`). Grades: A same wording; B same hadith,
+    reworded, abridged or an excerpt; ? possible. The footer lists the same-hadith groups the A and B rows fall
+    into: a hadith is often split over several groups, and this is the quick way to find them all.
+    Use it after a search has found one or two good versions: run it on a long version and on a short one, and
+    on each distinct wording. The grade is a pointer, not a verdict: read B and ? rows before you include them.
+    It does not find chains whose matn only says مثله / نحوه (icma_narrator does), or a version that shares
+    almost no roots with the start text.
+    Rows: grade ordered/overlap n<shared narrators> | id | compiler | book | ascription | group | chain | matn."""
+    if report_id is None and not text:
+        return "Give report_id or text."
+    args = ["similar"] + ([str(report_id)] if report_id is not None else ["--text", text]) + ["--min", min_grade]
+    return await run("search.py", *args, *common(limit, offset, marfu, full_only, max_death, False, False,
+                                                 ids_only, include_all, width))
 
 
 @mcp.tool(annotations=READ_ONLY)

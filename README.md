@@ -34,7 +34,7 @@ Everything runs on your computer. There is no API key to set up: the chains are 
 ## The database
 
 <!-- stats:start -->
-**1,239,744** hadith reports · **784,369** complete chains · **1,386** books · updated 2026-12-16
+**1,239,744** hadith reports · **784,369** complete chains · **1,386** books · updated 2026-12-17
 
 | Wave | Authors who died by | Progress | Reports |
 |:---:|:---:|---|---:|
@@ -153,7 +153,9 @@ text; it does not prove that the event it describes happened. The full method is
   authors who died 461–500 AH. A later work that quotes an early chain, or a book missing from Shāmila, may
   hide a partial common link.
 - Searches ignore Arabic prefixes (بالنيات = النيات = نيات), always report the total number of matches, page
-  through results of any size, and group versions of one hadith across the whole database.
+  through results of any size, and group versions of one hadith across the whole database. A search can also
+  match by root (ينوي = نية = النيات), and `similar` ranks the reports that carry the same hadith as a given
+  report in other words.
 - Narrators' death dates come from Ibn Ḥajar's *Taqrīb* or Claude's knowledge of the biographical sources.
   Check them wherever an exact year matters.
 </details>

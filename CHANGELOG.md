@@ -5,6 +5,38 @@ release tag (`db-YYYY-MM-DD`); see the [Releases](https://github.com/moe2239/icm
 what each database adds. `setup_db.py` checks both on every run and shows the entries below that are newer
 than your copy.
 
+## 1.7.0 (2026-12-17)
+
+This release needs the new database `db-2026-12-17` for the two new searches. Run `setup_db.py --force` to get
+it. Everything else still works with the previous database (schema 2, as before).
+
+**Search**
+
+- **Search by root: `search.py text "…" --root`** (connector: `icma_search` with `mode="root"`). Each word is
+  matched by its root, so ينوي, نوى, نية and النيات find one another, and so do singular and plural and the other
+  verb forms. Before, each form needed its own search.
+  - The roots come from al-Maktaba al-Shāmila's morphological analyser, run over every word form of the matns.
+    Where a word has several possible roots, the one the rest of the corpus supports most is used, the same one
+    in the index and in the query.
+  - It is wider than the default search and brings in other hadiths that use the same roots: use it for recall,
+    then read what it adds. `--fts --root` gives OR and NEAR on roots.
+- **The same hadith in other words: `search.py similar ID`** (connector: new tool `icma_similar`). Give it one
+  report, or a matn with `--text`, and it ranks the reports that carry the same hadith, whether or not they share
+  a phrase with your searches or sit in the same group.
+  - Matns are compared by their rare roots: how much of the shorter one is found in the other in the same
+    order, how much the two share in all, and how many narrators the chains share.
+  - Grades: **A** same wording; **B** same hadith, reworded, abridged or an excerpt; **?** possible.
+    `--min B` leaves out the last. The grade is a pointer: read B and ? before you include them.
+  - The footer lists the same-hadith groups the A and B rows fall into. A hadith is often split over several
+    groups; this finds them in one step.
+  - Limits: it does not find chains whose matn only says مثله or نحوه (use `narrator` for those), or a version
+    that shares almost no roots with the start text.
+
+**Guide**
+
+- The collection step now says to run `similar` on a long version, a short version and each distinct wording
+  once the first searches have found them.
+
 ## 1.6.0 (2026-12-16)
 
 This release comes with the new database `db-2026-12-16` (schema 2, as before). Run `setup_db.py --force` to get it.

@@ -11,7 +11,7 @@ writes the report. The tools only search, build the chain trees (with the skill'
 | Tool | Does |
 |---|---|
 | `icma_guide`, `icma_reference` | the steps and rules for Claude; the full method texts |
-| `icma_search`, `icma_scan`, `icma_narrator`, `icma_show`, `icma_books` | search the database |
+| `icma_search`, `icma_similar`, `icma_scan`, `icma_narrator`, `icma_show`, `icma_books` | search the database |
 | `icma_analyse` | bundles, chain trees, CL / PCL / dive candidates, synoptic matn table |
 | `icma_render` | builds and publishes the report page; `report_id` and `edit_key` update the same link |
 

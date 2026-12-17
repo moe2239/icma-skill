@@ -34,10 +34,14 @@ python S/search.py text "إنما الأعمال بالنيات"                
 python S/search.py text "إنما الأعمال بالنيات" --exact          the words exactly as written
 python S/search.py text "بالنية OR بالنيات" --fts                FTS5 syntax: OR, AND, NOT, NEAR/n, prefix*
 python S/search.py text "…" --in all                            matn + isnad + narrator names
+python S/search.py text "ينوي العمل" --root                      by root: every form of each word's root
 python S/search.py contains "نيات"                               a string anywhere in the matn (fast)
 python S/search.py scan "هجرته.*دنيا"                            regex over all matns (seconds when it holds 3+ plain letters)
 python S/search.py groups "إنما الأعمال بالنيات"                the same-hadith groups of the matches
 python S/search.py group 1340 --ids                             every report id of one group
+python S/search.py similar 15975                                the same hadith in other words, ranked A / B / ?
+python S/search.py similar 15975 --min B --ids                  ids of the A and B rows
+python S/search.py similar --text "إنما الأعمال بالنيات …"      start from a matn instead of a report
 python S/search.py narrator "يحيى بن سعيد الانصاري" --text "النيات"
 python S/search.py narrator --person 6655                       every spelling of one Tahdhib person
 python S/search.py show 15975 228669                            full records with every narrator link

@@ -19,8 +19,11 @@ them when a step below is not clear to you, and before your first report if you 
 
 3. **Collect every report** (methodology §1). Search several wordings with `icma_search`. Prefixes are
    ignored by default (بالنيات = النيات = نيات), but singular and plural, other verbs and each clause still
-   need their own searches; use `mode="fts"` with OR for variants and `mode="contains"` for a string inside
-   words. Check recall with `icma_scan`. Every result gives the TOTAL number of matches: when it is larger than
+   need their own searches; use `mode="root"` to match every form of the words' roots (نوى، ينوي، نية،
+   النيات), `mode="fts"` with OR for variants and `mode="contains"` for a string inside words. Once you have
+   a good version, run `icma_similar` on it, and again on a short version and on each distinct wording: it
+   ranks the reports that carry the same hadith in other words and names the same-hadith groups they fall
+   into. Read its B and ? rows before including them. Check recall with `icma_scan`. Every result gives the TOTAL number of matches: when it is larger than
    what was shown, never stop at the first page.
    - **Big hadiths (hundreds of reports).** Start with `groups=true`: it shows the same-hadith groups the
      matches fall into and how big each is. Take a whole group with `icma_group(id, ids_only=true)`, the

@@ -328,9 +328,9 @@ document.getElementById("copy").onclick = async e => {
 
 
 # the newest changes, shown under the connect box; keep it to one line and update it with each release
-NEWS = """<p class="news"><b>New in 1.6.0 (16 Dec 2026):</b> search finds words behind و and ف that it missed
-(ووكاءها), an author who also narrates is one node, wrongly expanded narrator names corrected from the written
-chain, and 56,000 more chain positions identified. <a href="/changelog">Changelog →</a></p>"""
+NEWS = """<p class="news"><b>New in 1.7.0 (17 Dec 2026):</b> search by root (ينوي finds نية and النيات), and
+<code>icma_similar</code>: give it one report and it ranks the reports that carry the same hadith in other words,
+across groups. <a href="/changelog">Changelog →</a></p>"""
 
 
 def home_page(db: str, endpoint: str) -> str:
@@ -433,7 +433,8 @@ cannot show whether the event it describes happened.</p>
   <li class="card"><h3>Collect every version</h3>
     <p>The aim is every report of the hadith in the database, weak, late and partial ones included. Leaving
     reports out because of their grading or wording can create or hide a common link.</p>
-    <ul><li>Search many wordings of each clause, singular and plural, with and without prefixes.</li>
+    <ul><li>Search many wordings of each clause, by exact words and by root.</li>
+    <li>From each version found, rank the reports that carry the same hadith in other words.</li>
     <li>Scan every text with a pattern to catch wordings the search missed.</li>
     <li>Find the chains whose text only says <span class="ar" lang="ar">«مثله»</span> or <span class="ar" lang="ar">«نحوه»</span> (“the same”, “similar”), by searching for their narrators.</li>
     <li>Read every candidate before it is included, and record each search with its number of hits.</li></ul></li>

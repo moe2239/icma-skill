@@ -2,12 +2,15 @@
 
   python search.py text "إنما الأعمال بالنيات"          phrase in the matn; prefixes ignored (بالنيات = النيات = نيات)
   python search.py text "إنما الأعمال بالنيات" --exact  the words exactly as written
+  python search.py text "ينوي العمل" --root               the words by their roots (نوى، نية، النيات = ينوي)
   python search.py text "الاعمال NEAR/3 النيات" --fts     raw FTS5 query (AND, OR, NOT, NEAR, prefix*)
   python search.py text "..." --in all                     search matn, isnad and narrator names
   python search.py contains "نيات"                         a string anywhere in the matn, inside words too (fast)
   python search.py scan "هجرته.*دنيا"                      regular expression over every matn
   python search.py groups "إنما الأعمال بالنيات"         the same-hadith groups the matches fall into
   python search.py group 12345                             every report of one same-hadith group
+  python search.py similar 15975                           reports that carry the same hadith as this one, ranked,
+                                                           also when reworded, abridged or in another group
   python search.py narrator "يحيى بن سعيد الأنصاري" --text "النيات"
   python search.py narrator --person 2538                  every chain through one Tahdhib person
   python search.py show 15975 1341                         full record(s): isnad, matn, every narrator
@@ -24,11 +27,12 @@ Companion first | matn start
 """
 import argparse
 import json
+import math
 import re
 import sys
 from collections import Counter
 
-from icmalib import connect, light_words, normalize, normalize_words
+from icmalib import connect, light_words, need_roots, normalize, normalize_words, root_words
 
 ROW_SQL = """SELECT r.report_id, r.book_id, r.page_id, r.part, r.page_no, r.hadith_number, r.report_type,
                     r.ascription, r.narrators, r.matn, r.matn_reference, r.isnad, r.author_comment, r.c2,
@@ -39,17 +43,21 @@ ORDER = "ORDER BY coalesce(r.recorded, b.death), r.book_id, r.page_id, r.ord"
 HIDDEN = "(coalesce(b.kind, '') = 'modern' OR coalesce(r.secondary, 0) = 1)"
 
 
-def fts_query(con, text: str, raw: bool, where: str, exact: bool) -> str:
-    """The FTS5 query. A matn search goes to the light column (prefixes stripped) unless exact."""
-    col = "light" if where == "matn" and not exact else where
+def fts_query(con, text: str, raw: bool, where: str, exact: bool, root: bool = False) -> str:
+    """The FTS5 query. A matn search goes to the light column (prefixes stripped) unless exact, or to the root
+    column with root."""
+    col = "root" if root and where == "matn" else "light" if where == "matn" and not exact else where
+    conv = root_words if col == "root" else light_words
+    if col == "root":
+        need_roots(con)
     if raw:
         q = normalize(text)
-        if col == "light":   # map the Arabic words of the query, keep its operators and quotes
-            q = re.sub(r"[ء-ي]+", lambda m: light_words(con, m.group(0)), q)
+        if col in ("light", "root"):   # map the Arabic words of the query, keep its operators and quotes
+            q = re.sub(r"[ء-ي]+", lambda m: conv(con, m.group(0)), q)
     else:
         words = normalize_words(text)
-        if col == "light":
-            words = light_words(con, words)
+        if col in ("light", "root"):
+            words = conv(con, words)
         if not words.split():
             sys.exit("empty query")
         q = '"' + words + '"'
@@ -177,9 +185,11 @@ def run_ids_query(con, a, where_ids: str, params: list) -> None:
 
 
 def cmd_text(con, a) -> None:
-    q = fts_query(con, a.query, a.fts, a.where, a.exact)
+    q = fts_query(con, a.query, a.fts, a.where, a.exact, a.root)
     run_ids_query(con, a, "r.report_id IN (SELECT rowid FROM report_fts WHERE report_fts MATCH ?)", [q])
-    if not a.exact and a.where == "matn" and not a.fts and not (a.ids or a.json):
+    if a.root and a.where == "matn" and not a.fts and not (a.ids or a.json):
+        print(f"   (by root: searched «{root_words(con, normalize_words(a.query))}»)")
+    elif not a.exact and a.where == "matn" and not a.fts and not (a.ids or a.json):
         lw, nw = light_words(con, normalize_words(a.query)), normalize_words(a.query)
         if lw != nw:
             print(f"   (prefixes ignored: searched «{lw}»; --exact for «{nw}» only)")
@@ -259,8 +269,193 @@ def cmd_narrator(con, a) -> None:
                 for x in names))
     if a.text:
         where += " AND r.report_id IN (SELECT rowid FROM report_fts WHERE report_fts MATCH ?)"
-        params.append(fts_query(con, a.text, a.fts, "matn", a.exact))
+        params.append(fts_query(con, a.text, a.fts, "matn", a.exact, a.root))
     run_ids_query(con, a, where, params)
+
+
+# ---- similar: the same hadith in other words --------------------------------------------------------------------
+
+_FORMULA = re.compile(r"صلي الله عليه (?:وعلي اله )?وسلم|عليه(?:ما)? السلام|عليه الصلاه والسلام|"
+                      r"رضي الله (?:تعالي )?عن(?:هما|هم|ها|ه)|رحمه الله|عز وجل|تبارك وتعالي|ﷺ")
+MAX_DF = 0.08        # roots found in more than this share of the matns carry no weight (قال، الله، من …)
+SEEDS = 24           # the rarest roots of the text fetch the candidates
+POOL = 800           # candidates read
+SCORED = 250         # of them, the best by shared roots are compared in order
+
+
+class Roots:
+    """Root sequences of matns and the weight of each root (rare roots count more)."""
+
+    def __init__(self, con):
+        need_roots(con)
+        self.con, self.root, self.w = con, {}, {}
+        self.n = con.execute("SELECT count(*) FROM report").fetchone()[0]
+
+    def weight(self, r: str) -> float:
+        if r not in self.w:
+            row = self.con.execute("SELECT df FROM root_df WHERE root = ?", (r,)).fetchone()
+            df = row[0] if row else 1
+            self.w[r] = 0.0 if df > MAX_DF * self.n else max(0.0, math.log(self.n / (1 + df)))
+        return self.w[r]
+
+    def seq(self, matn: str) -> list[str]:
+        """The matn as roots, formulae and weightless roots left out."""
+        out = []
+        for w in _FORMULA.sub(" ", normalize_words(matn or "")).split():
+            if w not in self.root:
+                row = self.con.execute("SELECT root FROM root_map WHERE word = ?", (w,)).fetchone()
+                self.root[w] = row[0] if row else w
+            r = self.root[w]
+            if self.weight(r) > 0:
+                out.append(r)
+        return out
+
+
+def wlcs(a: list[str], b: list[str], w) -> float:
+    """Weight of the heaviest common subsequence: what the two texts share in the same order."""
+    if len(a) > len(b):
+        a, b = b, a
+    prev = [0.0] * (len(b) + 1)
+    for x in a:
+        wx, cur, best = w(x), [0.0] * (len(b) + 1), 0.0
+        for j, y in enumerate(b):
+            v = prev[j] + wx if x == y else prev[j + 1]
+            if v > best:
+                best = v
+            cur[j + 1] = best
+        prev = cur
+    return prev[-1]
+
+
+def grade(s_ord: float, jac: float, shared: int, nmin: int) -> str:
+    """A: same wording. B: same hadith, reworded, abridged or an excerpt. ?: possibly; read it.
+    s_ord: share of the shorter text (by weight) found in the other in the same order. jac: weighted overlap of
+    the two whole texts. shared: narrators the two chains have in common. nmin: weighted words of the shorter
+    text. The thresholds were set by reading random pairs from each band."""
+    if s_ord >= 0.80 and jac >= 0.50:
+        return "A"
+    if nmin < 6:      # a short text proves nothing by being contained in a long one
+        if (shared >= 2 and s_ord >= 0.60 and jac >= 0.30) or (shared >= 1 and s_ord >= 0.80 and jac >= 0.30):
+            return "B"
+        if (s_ord >= 0.60 and jac >= 0.40) or (shared >= 1 and s_ord >= 0.60):
+            return "?"
+        return ""
+    if ((shared >= 2 and s_ord >= 0.30 and jac >= 0.20) or (shared >= 2 and s_ord >= 0.45 and jac >= 0.10)
+            or (shared >= 1 and s_ord >= 0.45 and jac >= 0.15)
+            or (s_ord >= 0.72 and jac >= 0.20) or (s_ord >= 0.62 and jac >= 0.40)
+            or (s_ord >= 0.90 and nmin >= 8)):
+        return "B"
+    if (s_ord >= 0.40 and jac >= 0.10) or (shared >= 1 and s_ord >= 0.30 and jac >= 0.05) or s_ord >= 0.62:
+        return "?"
+    return ""
+
+
+def chain_keys(con, ids: list[int]) -> dict[int, set]:
+    out: dict[int, set] = {}
+    for i in range(0, len(ids), 900):
+        ch = ids[i:i + 900]
+        for rid, pid, name in con.execute(
+                f"SELECT report_id, person_id, name_norm FROM narrator WHERE role = 'narrator' AND report_id IN "
+                f"({','.join('?' * len(ch))})", ch):
+            out.setdefault(rid, set()).add(f"p{pid}" if pid else name)
+    return out
+
+
+def similar(con, rt: Roots, text: str, own_chain: set, skip: int | None = None) -> list[tuple]:
+    """Reports that carry the text's hadith: (grade, s_ord, jac, shared narrators, report_id), best first."""
+    a = rt.seq(text)
+    if len(a) < 3:
+        return []
+    wa = sum(rt.weight(r) for r in a)
+    sa = set(a)
+    swa = sum(rt.weight(r) for r in sa)
+    seeds = sorted(sa, key=lambda r: -rt.weight(r))[:SEEDS]
+    q = "root: (" + " OR ".join('"' + r.replace('"', '""') + '"' for r in seeds) + ")"
+    ids = [r[0] for r in con.execute("SELECT rowid FROM report_fts WHERE report_fts MATCH ? ORDER BY rank LIMIT ?",
+                                     (q, POOL)) if r[0] != skip]
+    cands = []
+    for i in range(0, len(ids), 900):
+        ch = ids[i:i + 900]
+        for rid, matn in con.execute(f"SELECT report_id, matn FROM report WHERE report_id IN "
+                                     f"({','.join('?' * len(ch))})", ch):
+            b = rt.seq(matn)
+            if len(b) < 3:
+                continue
+            sb = set(b)
+            inter = sum(rt.weight(r) for r in sa & sb)
+            swb = sum(rt.weight(r) for r in sb)
+            if inter / min(swa, swb) >= 0.30:
+                cands.append((inter / min(swa, swb), inter / (swa + swb - inter), rid, b))
+    cands.sort(key=lambda c: -c[0])
+    cands = cands[:SCORED]
+    chains = chain_keys(con, [c[2] for c in cands])
+    out = []
+    for _, jac, rid, b in cands:
+        s_ord = wlcs(a, b, rt.weight) / min(wa, sum(rt.weight(r) for r in b))
+        shared = len(own_chain & chains.get(rid, set()))
+        g = grade(s_ord, jac, shared, min(len(a), len(b)))
+        if g:
+            out.append((g, s_ord, jac, shared, rid))
+    out.sort(key=lambda x: ("AB?".index(x[0]), -x[1]))
+    return out
+
+
+def cmd_similar(con, a) -> None:
+    rt = Roots(con)
+    if a.text:
+        text, own, skip = a.text, set(), None
+    else:
+        if a.id is None:
+            sys.exit("give a report id or --text")
+        row = con.execute("SELECT matn FROM report WHERE report_id = ?", (a.id,)).fetchone()
+        if not row:
+            sys.exit(f"{a.id}: not found")
+        text, own, skip = row[0], chain_keys(con, [a.id]).get(a.id, set()), a.id
+    hits = similar(con, rt, text, own, skip)
+    if not hits and len(rt.seq(text)) < 3:
+        sys.exit("The text is too short to compare (fewer than 3 words that carry weight).")
+    keep = {"A": "A", "B": "AB", "?": "AB?"}[a.min]
+    hits = [h for h in hits if h[0] in keep]
+    con.execute("CREATE TEMP TABLE IF NOT EXISTS hits (id INTEGER PRIMARY KEY)")
+    con.execute("DELETE FROM temp.hits")
+    con.executemany("INSERT INTO temp.hits VALUES (?)", [(h[4],) for h in hits])
+    f, fargs = filters(a)
+    rows = {r["report_id"]: r for r in con.execute(
+        f"{ROW_SQL} WHERE r.report_id IN (SELECT id FROM temp.hits) {f}", fargs)}
+    hidden = len(hits) - len(rows) if not (a.marfu or a.full or a.max_death) else 0
+    hits = [h for h in hits if h[4] in rows]
+    page = hits[a.offset:a.offset + a.limit]
+    if a.ids:
+        print(" ".join(str(h[4]) for h in page))
+        if len(hits) > a.offset + len(page):
+            print(f"-- {len(page)} of {len(hits):,} ids (next page: --offset {a.offset + len(page)})")
+        return
+    if a.json:
+        print(json.dumps({"total": len(hits), "offset": a.offset, "rows": [
+            {"grade": g, "ordered": round(so, 2), "overlap": round(j, 2), "shared_narrators": sh, **dict(rows[rid])}
+            for g, so, j, sh, rid in page]}, ensure_ascii=False, indent=1))
+        return
+    print("grade ordered/overlap shared-narrators | id | compiler | book | ascription | group | chain | matn")
+    for g, so, j, sh, rid in page:
+        r = rows[rid]
+        matn = normalize_words(r["matn"])
+        print(f"{g} {so:.2f}/{j:.2f} n{sh} | {rid} | {who(r)} | {r['title'][:40]} {ref(r)} | "
+              f"{'full' if r['report_type'] == 'full_isnad' else 'PART'} {r['ascription']} | g{r['c2'] or '-'} | "
+              f"{short_chain(r['narrators'])} | {matn[:a.width]}")
+    n = Counter(h[0] for h in hits)
+    groups = Counter(rows[h[4]]["c2"] for h in hits if h[0] in "AB")
+    top = ", ".join(f"g{c} ({k})" for c, k in groups.most_common(12) if c)
+    msg = (f"-- {a.offset + 1 if page else 0}–{a.offset + len(page)} of {len(hits):,}: {n['A']} same wording (A), "
+           f"{n['B']} same hadith reworded or abridged (B)" + (f", {n['?']} possible (?)" if "?" in keep else ""))
+    if len(hits) > a.offset + len(page):
+        msg += f" (next page: --offset {a.offset + len(page)})"
+    if hidden:
+        msg += f"; {hidden:,} more in modern collections or secondary editions (--all)"
+    print(msg)
+    if top:
+        print(f"   A and B fall into {len(groups)} same-hadith groups: {top}" + (" …" if len(groups) > 12 else ""))
+    print("   ordered: share of the shorter matn found in the other in the same order, by rare roots; overlap: of "
+          "both whole matns. The grade is a pointer, not a verdict: read B and ? before you use them.")
 
 
 def cmd_group(con, a) -> None:
@@ -342,6 +537,7 @@ def main() -> None:
     def textual(p):
         p.add_argument("query")
         p.add_argument("--fts", action="store_true", help="treat the query as FTS5 syntax")
+        p.add_argument("--root", action="store_true", help="match the words by their roots (matn only)")
         p.add_argument("--exact", action="store_true", help="match the words exactly, prefixes included")
         p.add_argument("--in", dest="where", choices=["matn", "isnad", "narrators", "all"], default="matn")
 
@@ -355,7 +551,12 @@ def main() -> None:
     p.add_argument("--exact", action="store_true")
     p.add_argument("--text", help="also require this phrase in the matn")
     p.add_argument("--fts", action="store_true")
+    p.add_argument("--root", action="store_true")
     common(sub.add_parser("group")).add_argument("c2", type=int)
+    p = common(sub.add_parser("similar"))
+    p.add_argument("id", nargs="?", type=int, help="the report to start from")
+    p.add_argument("--text", help="start from this matn instead of a report")
+    p.add_argument("--min", choices=["A", "B", "?"], default="?", help="weakest grade to list (default: all)")
     p = sub.add_parser("show")
     p.add_argument("ids_", nargs="+", type=int, metavar="ID")
     sub.add_parser("books").add_argument("query")
@@ -365,7 +566,7 @@ def main() -> None:
         a.groups = True
     con = connect()
     {"text": cmd_text, "groups": cmd_text, "contains": cmd_contains, "scan": cmd_scan, "narrator": cmd_narrator,
-     "group": cmd_group, "show": cmd_show, "books": cmd_books, "stats": cmd_stats}[a.cmd](con, a)
+     "group": cmd_group, "similar": cmd_similar, "show": cmd_show, "books": cmd_books, "stats": cmd_stats}[a.cmd](con, a)
 
 
 if __name__ == "__main__":

@@ -134,6 +134,27 @@ def light_words(con: sqlite3.Connection, words: str) -> str:
     return " ".join(out)
 
 
+def has_roots(con: sqlite3.Connection) -> bool:
+    """The root index came with database db-2026-12-17."""
+    return con.execute("SELECT 1 FROM sqlite_master WHERE name = 'root_map'").fetchone() is not None
+
+
+def need_roots(con: sqlite3.Connection) -> None:
+    if not has_roots(con):
+        sys.exit("This search needs the root index, which your database does not have yet."
+                 f"\nRun: python {SKILL_DIR / 'scripts' / 'setup_db.py'} --force")
+
+
+def root_words(con: sqlite3.Connection, words: str) -> str:
+    """The words as roots, as the root index stores them: بالنيات -> نوي, ينوي -> نوي. A word without a known
+    root keeps its prefix-free form. Uses the database's root_map, so query and index always agree."""
+    out = []
+    for w in words.split():
+        row = con.execute("SELECT root FROM root_map WHERE word = ?", (w,)).fetchone()
+        out.append(row[0] if row else w)
+    return " ".join(out)
+
+
 PROPHET_NAMES = {normalize_words(n) for n in (
     "رسول الله", "النبي", "رسول الله صلى الله عليه وسلم", "النبي صلى الله عليه وسلم", "محمد رسول الله",
     "النبي ﷺ", "رسول الله ﷺ", "محمد بن عبد الله رسول الله", "رسول الله محمد")}
