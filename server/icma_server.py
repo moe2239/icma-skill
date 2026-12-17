@@ -77,7 +77,7 @@ will send to `icma_analyse` and `icma_render`. All judgement is yours; the tools
 and render the page."""
 
 mcp = MCPServer(name="icma", title="ICMA hadith analysis", instructions=INSTRUCTIONS,
-                website_url="https://github.com/moe2239/icma-skill", version="1.7.0")
+                website_url="https://github.com/moe2239/icma-skill", version="1.8.0")
 
 
 # --- running the skill's scripts ------------------------------------------------------------------------------
@@ -188,20 +188,27 @@ async def icma_scan(pattern: str, limit: int = 300, offset: int = 0, marfu: bool
 
 @mcp.tool(annotations=READ_ONLY)
 async def icma_similar(report_id: int | None = None, text: str | None = None,
-                       min_grade: Literal["A", "B", "?"] = "?", limit: int = 300, offset: int = 0,
+                       min_grade: Literal["A", "B", "M", "?"] = "?", limit: int = 300, offset: int = 0,
                        marfu: bool = False, full_only: bool = False, max_death: int | None = None,
                        ids_only: bool = False, include_all: bool = False, width: int = 110) -> str:
     """Reports that carry the same hadith as one report (`report_id`) or as a matn you give (`text`), ranked,
     whatever group they are in and also when reworded or abridged. The matns are compared by their rare roots:
     how much of the shorter one is found in the other in the same order (`ordered`), how much the two share in
-    all (`overlap`), and how many narrators the chains share (`n`). Grades: A same wording; B same hadith,
-    reworded, abridged or an excerpt; ? possible. The footer lists the same-hadith groups the A and B rows fall
-    into: a hadith is often split over several groups, and this is the quick way to find them all.
+    all (`overlap`), and how many narrators the chains share (`n`). A short text made of common words is
+    compared by all its words. Grades: A same wording; B same hadith, reworded, abridged or an excerpt;
+    M near in meaning; ? possible. The footer lists the same-hadith groups the A and B rows fall into: a hadith
+    is often split over several groups, and this is the quick way to find them all.
+    M rows come from a general language model, not from shared roots: it put the two matns close when the
+    database was built (`m`: how close, 1.00 = the same text). That is how a version in quite other words is
+    found, but the model also puts other hadiths on the same point close, so an M row is a lead to read, never
+    a match to take unread. M rows are listed when you start from a `report_id`, or from a `text` that some
+    report has word for word.
     Use it after a search has found one or two good versions: run it on a long version and on a short one, and
-    on each distinct wording. The grade is a pointer, not a verdict: read B and ? rows before you include them.
-    It does not find chains whose matn only says مثله / نحوه (icma_narrator does), or a version that shares
-    almost no roots with the start text.
-    Rows: grade ordered/overlap n<shared narrators> | id | compiler | book | ascription | group | chain | matn."""
+    on each distinct wording. The grade is a pointer, not a verdict: read B, M and ? rows before you include
+    them; `min_grade="B"` leaves M and ? out. It does not find chains whose matn only says مثله / نحوه
+    (icma_narrator does).
+    Rows: grade ordered/overlap n<shared narrators> m<meaning> | id | compiler | book | ascription | group |
+    chain | matn."""
     if report_id is None and not text:
         return "Give report_id or text."
     args = ["similar"] + ([str(report_id)] if report_id is not None else ["--text", text]) + ["--min", min_grade]
@@ -213,10 +220,11 @@ async def icma_similar(report_id: int | None = None, text: str | None = None,
 async def icma_group(group_id: int, limit: int = 300, offset: int = 0, marfu: bool = False,
                      full_only: bool = False, max_death: int | None = None, by_book: bool = False,
                      ids_only: bool = False, include_all: bool = False, width: int = 110) -> str:
-    """Every report of one same-hadith group (the g-number in search rows, or from groups=true): versions of
-    one hadith found by shared wording across the whole database, including chains whose matn only refers to
-    another wording (مثله، نحوه). A quick way to collect a hadith with hundreds of reports; still read the
-    edges (other hadiths can be joined by shared phrases, and versions with very different wording missed)."""
+    """Every report of one same-hadith group (the g-number in search rows, or from groups=true): the reports
+    across the whole database whose matn matches the group's commonest wording, by rare roots and by meaning,
+    with the chains whose matn only refers to another wording (مثله، نحوه). A quick way to collect a hadith
+    with hundreds of reports. A hadith with several distinct wordings is several groups (icma_similar names
+    them); still read the edges (another hadith built on the same key phrase can be in the group)."""
     return await run("search.py", "group", str(group_id), *common(limit, offset, marfu, full_only, max_death,
                                                                    by_book, False, ids_only, include_all, width))
 

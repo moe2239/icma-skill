@@ -48,17 +48,31 @@ Filtering by grading or by matn content before the isnad analysis removes PCLs a
    report ID, compared by rare roots in order, whether or not they share a phrase with your searches or sit in
    the same group. Run it on a long version, a short one and each distinct wording. A = same wording; B = same
    hadith reworded, abridged or an excerpt; ? = possible. Read B and ? before you include them.
+   M = near in meaning. These rows do not come from shared roots: a general language model read every matn
+   when the database was built, and M lists the reports whose matn it puts close to the starting report's
+   (`m0.93` is how close; 1.00 is the same text). It is the way to a version told in quite other words
+   (riwāya bi-l-maʿnā), which no comparison of words can find. The model was not trained on hadith, and it
+   also puts another hadith on the same point close: two rulings on one question, the same event with another
+   number or day. How often an M row is the same hadith depends on how close it is: of 6,400 such pairs read
+   one by one by a judging model (one that leans towards "the same"), a little under half were the same hadith
+   at m0.92, six in ten from m0.93 to m0.95, eight in ten up to m0.97 and nine in ten above; where the two
+   chains share a narrator, two thirds already at m0.92. So an M row is a lead: read the matn, look at the
+   narrators the two chains share (`n`), and include it only when it is this hadith. The rows are listed
+   closest first, so the likeliest come first.
    **Every result ends with the total number of matches.** When it is larger than the rows shown, page on with
    `--offset`, or take the ids with `--ids`; never stop at the first page.
 3. **Check recall with `scan`.** A regex over every matn (`search.py scan "هجرته.*دنيا"`) catches wordings the
    index splits differently. If `scan` finds reports that the searches missed, search again.
 3a. **Big hadiths.** A hadith with hundreds of reports is collected by groups, not row by row.
-   `search.py groups "…"` shows the same-hadith groups the matches fall into (versions linked by shared
-   wording across the whole database, with their size, Companions and best common-link candidate);
+   `search.py groups "…"` shows the same-hadith groups the matches fall into, with their size, Companions and
+   best common-link candidate. A group is built around its commonest wording: a report is in it when its matn
+   matches that wording itself, by rare roots (grade A or B, as in `similar`) and by meaning (the language
+   model behind grade M). Nothing joins through a third report, so a group does not drift from one hadith
+   into the next; the price is that a hadith with several distinct wordings is several groups.
    `search.py group ID --ids` gives all of one group, and `--by-book` the counts per book. Read the early
-   books in full and a sample of each late group, check the edges of each group (a shared stock phrase can
-   join another hadith, and a very different wording can be left out), and say in `searches` what was taken
-   by group.
+   books in full and a sample of each late group, check the edges of each group (another hadith built on the
+   same key phrase can still be in it, and a very different wording is in another group or alone), and say in
+   `searches` what was taken by group.
 4. **Find the chains without a text of their own.** Compilers often give a second chain and write «مثله»,
    «نحوه» or «بإسناد مالك ومعنى حديثه». Their matn does not contain the wording, so text searches miss them.
    Search by the key narrators (`search.py narrator "…" --text "…"`), or by the CL's name, and read the

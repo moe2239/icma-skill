@@ -22,7 +22,7 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
 
 1. **Database and updates.** Run `python S/setup_db.py`. It prints the coverage (the date limit and any
    wave still incomplete); it goes into the report. If the database is not installed yet, it exits with the folder
-   it would use (700 MB download, 3.6 GB on disk). Ask the user whether that folder is fine. Then run it again
+   it would use (850 MB download, 4 GB on disk). Ask the user whether that folder is fine. Then run it again
    with `--yes`, or with `--dir FOLDER` for the folder they name (it is remembered).
    It then checks GitHub for a newer skill or database ("Updates:"). If one is available, tell the user in a
    line or two what is new (the changelog lines or the new database version) and ask whether to update first.
@@ -40,7 +40,9 @@ Below, `S` stands for this skill's `scripts/` folder; run the scripts with its f
    matches every form of the words' roots, `--fts` is for OR, `contains` for a string inside words). Once you
    have a good version, run `search.py similar ID` on it, on a short version and on each distinct wording: it
    ranks the reports that carry the same hadith in other words and names the groups they fall into; read its
-   B and ? rows before including them. Check recall with `search.py scan`, and find chains whose
+   B, M and ? rows before including them (M: a language model puts the matn close in meaning; it finds
+   versions in quite other words, and also other hadiths on the same point). Check recall with
+   `search.py scan`, and find chains whose
    matn only refers to another wording (مثله، نحوه، بإسناده) with `search.py narrator` (`--person ID` for
    every spelling of one narrator). Every result ends with the total: when it is bigger than the rows shown,
    page on with `--offset`. For a hadith with hundreds of reports start with `search.py groups "…"`, take

@@ -5,7 +5,7 @@ folder. In the commands below, `python` means Python 3 and `S` is the skill's `s
 
 ## The database
 
-`python S/setup_db.py` downloads `hadith_icma.sqlite` once (≈700 MB download, ≈3.6 GB unpacked) and prints
+`python S/setup_db.py` downloads `hadith_icma.sqlite` once (≈850 MB download, ≈4 GB unpacked) and prints
 the coverage. It is saved to `<repo>/data/` (or the path in the `ICMA_DB` environment variable).
 It then runs `check_updates.py`, which compares the skill's `VERSION` with the one on GitHub's main branch
 and the database's `meta.version` (`db-YYYY-MM-DD`) with the latest release tag, and prints the changelog
@@ -16,10 +16,11 @@ check. `meta.schema` is the table layout; the scripts stop with a message if it 
 | Table | Contents |
 |---|---|
 | `book` | Shamela book id, title, author, author's death (AH), wave, pages screened; `dated` (the year its reports were written down), `kind` (`modern` / `compiled` / `recorded` / `attributed` / `recension`) with `kind_by` and `kind_note` for books whose author on the title page did not write them down; `edition_of` on a secondary edition |
-| `report` | one row per report: book and page (`https://shamela.ws/book/<book_id>/<page_id>`), volume/page, hadith number, `report_type` (`full_isnad` / `partial_isnad`), `ascription` (`marfu` / `mawquf` / `maqtu` / `other`), `isnad`, `matn`, `matn_reference` (مثله، نحوه…), `author_comment`, `narrators` ("informant > … > Companion", the chain only), `book_path` (the copy's transmitters), `c2` (same-hadith group), `repeat_of`, `depends_on` (quoted from an earlier book of the database), `secondary`, `recorded` and `recorded_by` (the year it was written down, and the later transmitter who added it, when not the author) |
+| `report` | one row per report: book and page (`https://shamela.ws/book/<book_id>/<page_id>`), volume/page, hadith number, `report_type` (`full_isnad` / `partial_isnad`), `ascription` (`marfu` / `mawquf` / `maqtu` / `other`), `isnad`, `matn`, `matn_reference` (مثله، نحوه…), `author_comment`, `narrators` ("informant > … > Companion", the chain only), `book_path` (the copy's transmitters), `c2` (same-hadith group), `repeat_of`, `depends_on` (quoted from an earlier book of the database), `secondary`, `recorded` and `recorded_by` (the year it was written down, and the later transmitter who added it, when not the author), `wording` (the first report whose matn has exactly these words; empty when the matn only points to another, مثله) |
 | `narrator` | one row per name in the isnad: `pos` (1 = the compiler's informant … last = the Companion), `written` (as in the text), `full_name` (identification), `term` (حدثنا / عن…), `name_norm`, `role` (`narrator`, or `author` / `transmitter` / `prophet`: not links of the chain), `person_id` and `person_how` (Tahdhib al-Kamal person, identified as the only entry with this name or by the neighbours), `link` (`unlisted`: this narrator and the next one up are not in each other's Tahdhib lists) |
 | `person` | Tahdhib al-Kamal narrators: entry number, name, book codes, and from Taqrib grade, tabaqa and death year |
-| `hadith_group` | same-hadith groups (`report.c2`) with 2+ reports: size, books, Companions, best common-link candidate, a sample matn |
+| `hadith_group` | same-hadith groups (`report.c2`) with 2+ reports: size, books, Companions, best common-link candidate, a sample matn. A group is the reports whose matn matches its commonest wording itself, by rare roots and by meaning |
+| `near` | for each `wording`, the wordings a general language model puts close in meaning (cosine 0.90 or more, at most 200), closest first, packed; `search.py similar` reads it for grade M |
 | `light_map`, `report_fts`, `matn_tri` | the search indexes: words without prefixes, full text (matn, isnad, narrators, light), letter triples of the matn (substring search) |
 | `wave`, `meta` | coverage and build date |
 
@@ -39,8 +40,8 @@ python S/search.py contains "نيات"                               a string an
 python S/search.py scan "هجرته.*دنيا"                            regex over all matns (seconds when it holds 3+ plain letters)
 python S/search.py groups "إنما الأعمال بالنيات"                the same-hadith groups of the matches
 python S/search.py group 1340 --ids                             every report id of one group
-python S/search.py similar 15975                                the same hadith in other words, ranked A / B / ?
-python S/search.py similar 15975 --min B --ids                  ids of the A and B rows
+python S/search.py similar 15975                                the same hadith in other words, ranked A / B / M / ?
+python S/search.py similar 15975 --min B --ids                  ids of the A and B rows (--min M: A, B and M)
 python S/search.py similar --text "إنما الأعمال بالنيات …"      start from a matn instead of a report
 python S/search.py narrator "يحيى بن سعيد الانصاري" --text "النيات"
 python S/search.py narrator --person 6655                       every spelling of one Tahdhib person
@@ -56,6 +57,14 @@ collections and secondary editions, left out by default), `--json`, `--width N`.
 Every result ends with the total number of matches ("1–300 of 1,234 reports").
 Output rows: `id | compiler (d.; who wrote it down, if not the author) | book vol/page #no | full/PART
 ascription | g<group> | chain, Companion first | matn`.
+
+`similar` puts its grade in front of each row: `B 0.71/0.44 n2 m0.94 | id | …`. The grade is A (same wording),
+B (same hadith, reworded, abridged or an excerpt), M (near in meaning) or ? (possible). `0.71/0.44` is how much
+of the shorter matn is found in the other in the same order, and how much the two whole matns share, both by
+rare roots; `n2` is the number of narrators the two chains share; `m0.94` is how close a general language model
+puts the two matns (1.00 = the same text), shown when the report is among the stored neighbours of the starting
+report. A short matn made of common words («الحرب خدعة») is compared by all its words. M rows need a starting
+report: with `--text` they are listed only when some report has exactly those words.
 
 ## icma.py
 

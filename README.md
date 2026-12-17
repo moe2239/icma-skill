@@ -87,7 +87,7 @@ claude plugin install icma@icma-skill
 > **Claude Code:** to install this for the user, run the two commands above, then ask them to restart Claude
 > Code. The database is downloaded later, on first use, after asking the user where to keep it.
 
-On first use Claude asks where to keep the database (about 700 MB download, 3.6 GB on disk). You need Python 3.9 or
+On first use Claude asks where to keep the database (about 850 MB download, 4 GB on disk). You need Python 3.9 or
 later. Everything then runs on your computer, without the connector.
 
 <details>
@@ -156,6 +156,11 @@ text; it does not prove that the event it describes happened. The full method is
   through results of any size, and group versions of one hadith across the whole database. A search can also
   match by root (ينوي = نية = النيات), and `similar` ranks the reports that carry the same hadith as a given
   report in other words.
+- `similar` also lists reports that a general language model puts near in meaning (grade M). The model was not
+  trained on hadith and also puts another hadith on the same point close, so an M row is a lead for Claude to
+  read, not a match. On a test set of 320 hadith families labelled independently of the search, `similar`
+  hands back 89% of a report's other versions with M and 82% without it; of the heavily reworded ones, 44%
+  and 26%.
 - Narrators' death dates come from Ibn Ḥajar's *Taqrīb* or Claude's knowledge of the biographical sources.
   Check them wherever an exact year matters.
 </details>

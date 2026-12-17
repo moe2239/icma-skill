@@ -23,8 +23,12 @@ them when a step below is not clear to you, and before your first report if you 
    النيات), `mode="fts"` with OR for variants and `mode="contains"` for a string inside words. Once you have
    a good version, run `icma_similar` on it, and again on a short version and on each distinct wording: it
    ranks the reports that carry the same hadith in other words and names the same-hadith groups they fall
-   into. Read its B and ? rows before including them. Check recall with `icma_scan`. Every result gives the TOTAL number of matches: when it is larger than
-   what was shown, never stop at the first page.
+   into. Read its B, M and ? rows before including them. An M row is near in meaning by a language model, not
+   by shared roots: it finds versions told in quite other words, and it also brings other hadiths on the same
+   point, so include one only after reading its matn and looking at the narrators the two chains share (`n`).
+   M rows are listed closest first (`m0.97` is closer than `m0.92`). Check recall with `icma_scan`. Every
+   result gives the TOTAL number of matches: when it is larger than what was shown, never stop at the first
+   page.
    - **Big hadiths (hundreds of reports).** Start with `groups=true`: it shows the same-hadith groups the
      matches fall into and how big each is. Take a whole group with `icma_group(id, ids_only=true)`, the
      matches of each search with `ids_only=true` (up to 20,000 ids per call), and read rows a page at a time

@@ -10,7 +10,8 @@
   python search.py groups "إنما الأعمال بالنيات"         the same-hadith groups the matches fall into
   python search.py group 12345                             every report of one same-hadith group
   python search.py similar 15975                           reports that carry the same hadith as this one, ranked,
-                                                           also when reworded, abridged or in another group
+                                                           also when reworded, abridged or in another group; and
+                                                           the reports a language model puts near it in meaning
   python search.py narrator "يحيى بن سعيد الأنصاري" --text "النيات"
   python search.py narrator --person 2538                  every chain through one Tahdhib person
   python search.py show 15975 1341                         full record(s): isnad, matn, every narrator
@@ -29,10 +30,11 @@ import argparse
 import json
 import math
 import re
+import struct
 import sys
 from collections import Counter
 
-from icmalib import connect, light_words, need_roots, normalize, normalize_words, root_words
+from icmalib import connect, has_near, light_words, need_roots, normalize, normalize_words, root_words
 
 ROW_SQL = """SELECT r.report_id, r.book_id, r.page_id, r.part, r.page_no, r.hadith_number, r.report_type,
                     r.ascription, r.narrators, r.matn, r.matn_reference, r.isnad, r.author_comment, r.c2,
@@ -162,9 +164,13 @@ def groups_of(con, where_ids: str, params: list, f: str, fargs: list, a) -> None
             print(f"g{c2} | {n} / {g['reports']} | {g['books']} | {(g['companions'] or '')[:70]} | "
                   f"{g['top_cl'] or '-'} | {normalize_words(g['sample_matn'])[:a.width]}")
         shown += 1
+    kind = con.execute("SELECT v FROM meta WHERE k = 'groups'").fetchone()
     print(f"-- {total:,} matches in {len(hits):,} groups"
           + (f" ({hits[None]} without a group)" if hits.get(None) else "")
-          + ". A group gathers versions of one hadith by shared wording; list one with: group ID (--ids for its ids)")
+          + (". A group gathers the reports whose matn matches its commonest wording, so a hadith with several "
+             "wordings is several groups" if kind and "c3" in kind[0]       # databases from db-2026-12-17.2 on
+             else ". A group gathers versions of one hadith by shared wording")
+          + "; list one with: group ID (--ids for its ids)")
 
 
 def run_ids_query(con, a, where_ids: str, params: list) -> None:
@@ -278,6 +284,7 @@ def cmd_narrator(con, a) -> None:
 _FORMULA = re.compile(r"صلي الله عليه (?:وعلي اله )?وسلم|عليه(?:ما)? السلام|عليه الصلاه والسلام|"
                       r"رضي الله (?:تعالي )?عن(?:هما|هم|ها|ه)|رحمه الله|عز وجل|تبارك وتعالي|ﷺ")
 MAX_DF = 0.08        # roots found in more than this share of the matns carry no weight (قال، الله، من …)
+FEW = 3              # a text with fewer rare roots than this is compared by all its words, common ones included
 SEEDS = 24           # the rarest roots of the text fetch the candidates
 POOL = 800           # candidates read
 SCORED = 250         # of them, the best by shared roots are compared in order
@@ -288,25 +295,34 @@ class Roots:
 
     def __init__(self, con):
         need_roots(con)
-        self.con, self.root, self.w = con, {}, {}
+        self.con, self.root, self.w, self.f = con, {}, {}, {}
         self.n = con.execute("SELECT count(*) FROM report").fetchone()[0]
+
+    def _df(self, r: str) -> int:
+        row = self.con.execute("SELECT df FROM root_df WHERE root = ?", (r,)).fetchone()
+        return row[0] if row else 1
 
     def weight(self, r: str) -> float:
         if r not in self.w:
-            row = self.con.execute("SELECT df FROM root_df WHERE root = ?", (r,)).fetchone()
-            df = row[0] if row else 1
+            df = self._df(r)
             self.w[r] = 0.0 if df > MAX_DF * self.n else max(0.0, math.log(self.n / (1 + df)))
         return self.w[r]
 
-    def seq(self, matn: str) -> list[str]:
-        """The matn as roots, formulae and weightless roots left out."""
+    def full(self, r: str) -> float:
+        """The weight with no root left out: a common root counts a little, a rare one as in weight()."""
+        if r not in self.f:
+            self.f[r] = max(0.05, math.log(self.n / (1 + self._df(r))))
+        return self.f[r]
+
+    def seq(self, matn: str, full: bool = False) -> list[str]:
+        """The matn as roots, formulae left out; and the weightless roots too, unless full."""
         out = []
         for w in _FORMULA.sub(" ", normalize_words(matn or "")).split():
             if w not in self.root:
                 row = self.con.execute("SELECT root FROM root_map WHERE word = ?", (w,)).fetchone()
                 self.root[w] = row[0] if row else w
             r = self.root[w]
-            if self.weight(r) > 0:
+            if full or self.weight(r) > 0:
                 out.append(r)
         return out
 
@@ -361,43 +377,141 @@ def chain_keys(con, ids: list[int]) -> dict[int, set]:
     return out
 
 
+def _sides(rt: Roots, text: str, a: list, af: list | None, matn: str):
+    """How the text and another matn are compared: (roots of the text, roots of the other, the weight of a root,
+    rare roots of the shorter). By rare roots; by all roots when one of the two has fewer than FEW rare ones."""
+    b = rt.seq(matn)
+    if af is None and len(b) >= FEW:
+        return a, b, rt.weight, min(len(a), len(b))
+    x = af if af is not None else rt.seq(text, full=True)
+    y = rt.seq(matn, full=True)
+    return (x, y, rt.full, min(len(a), len(b))) if len(set(y)) >= 2 and len(set(x)) >= 2 else None
+
+
+def _overlap(x: list, y: list, w) -> tuple[float, float]:
+    """By weight: the share of the lighter text's roots that the other has, and the overlap of the two whole texts."""
+    sx, sy = set(x), set(y)
+    inter = sum(w(r) for r in sx & sy)
+    swx, swy = sum(w(r) for r in sx), sum(w(r) for r in sy)
+    return inter / min(swx, swy), inter / (swx + swy - inter)
+
+
+def _ordered(x: list, y: list, w) -> float:
+    """The share of the shorter text found in the other in the same order, by weight."""
+    return wlcs(x, y, w) / min(sum(w(r) for r in x), sum(w(r) for r in y))
+
+
 def similar(con, rt: Roots, text: str, own_chain: set, skip: int | None = None) -> list[tuple]:
-    """Reports that carry the text's hadith: (grade, s_ord, jac, shared narrators, report_id), best first."""
+    """Reports that carry the text's hadith: (grade, s_ord, jac, shared narrators, report_id), best first.
+
+    Two matns are compared by their rare roots. When one of the two has fewer than FEW of them (a short text made
+    of common words: «إذا أقيمت الصلاة فلا صلاة إلا المكتوبة»), the two are compared by all their roots instead,
+    each at its real weight, and graded by the rules for short texts."""
+    def quoted(r: str) -> str:
+        return '"' + r.replace('"', '""') + '"'
+
     a = rt.seq(text)
-    if len(a) < 3:
-        return []
-    wa = sum(rt.weight(r) for r in a)
-    sa = set(a)
-    swa = sum(rt.weight(r) for r in sa)
-    seeds = sorted(sa, key=lambda r: -rt.weight(r))[:SEEDS]
-    q = "root: (" + " OR ".join('"' + r.replace('"', '""') + '"' for r in seeds) + ")"
+    af = rt.seq(text, full=True) if len(a) < FEW else None
+    if af is None:
+        seeds = sorted(set(a), key=lambda r: -rt.weight(r))[:SEEDS]
+        q = "root: (" + " OR ".join(quoted(r) for r in seeds) + ")"
+    else:                 # a candidate must have two of the text's three heaviest roots
+        top = sorted(set(af), key=lambda r: -rt.full(r))[:3]
+        if len(top) < 2:
+            return []
+        q = "root: (" + " OR ".join(f"({quoted(x)} AND {quoted(y)})"
+                                    for i, x in enumerate(top) for y in top[i + 1:]) + ")"
     ids = [r[0] for r in con.execute("SELECT rowid FROM report_fts WHERE report_fts MATCH ? ORDER BY rank LIMIT ?",
                                      (q, POOL)) if r[0] != skip]
-    cands = []
+    cands, few = [], []       # few: candidates with fewer than FEW rare roots, when the text itself has enough
     for i in range(0, len(ids), 900):
         ch = ids[i:i + 900]
         for rid, matn in con.execute(f"SELECT report_id, matn FROM report WHERE report_id IN "
                                      f"({','.join('?' * len(ch))})", ch):
-            b = rt.seq(matn)
-            if len(b) < 3:
+            sides = _sides(rt, text, a, af, matn)
+            if sides is None:
                 continue
-            sb = set(b)
-            inter = sum(rt.weight(r) for r in sa & sb)
-            swb = sum(rt.weight(r) for r in sb)
-            if inter / min(swa, swb) >= 0.30:
-                cands.append((inter / min(swa, swb), inter / (swa + swb - inter), rid, b))
-    cands.sort(key=lambda c: -c[0])
-    cands = cands[:SCORED]
+            x, y, w, nmin = sides
+            share, jac = _overlap(x, y, w)
+            if share >= 0.30:
+                (few if af is None and nmin < FEW else cands).append((share, jac, rid, x, y, w, nmin))
+    # the best by shared roots are compared in order; a short text sits whole inside many long ones, so short
+    # candidates are ranked apart, by the overlap of the two whole texts, and do not push the others out
+    cands.sort(key=(lambda c: -c[0]) if af is None else (lambda c: (-c[0], -c[1])))
+    few.sort(key=lambda c: -c[1])
+    cands = cands[:SCORED] + few[:SCORED // 5]
     chains = chain_keys(con, [c[2] for c in cands])
     out = []
-    for _, jac, rid, b in cands:
-        s_ord = wlcs(a, b, rt.weight) / min(wa, sum(rt.weight(r) for r in b))
+    for _, jac, rid, x, y, w, nmin in cands:
+        s_ord = _ordered(x, y, w)
         shared = len(own_chain & chains.get(rid, set()))
-        g = grade(s_ord, jac, shared, min(len(a), len(b)))
+        g = grade(s_ord, jac, shared, nmin)
         if g:
             out.append((g, s_ord, jac, shared, rid))
     out.sort(key=lambda x: ("AB?".index(x[0]), -x[1]))
     return out
+
+
+# ---- near in meaning: neighbours from a general language model, stored in the database ----------------------------
+
+NEAR = 0.915         # how close two matns' vectors must be (cosine) for a report to be listed as near in meaning
+
+
+def near_reports(con, rid: int, least: float = NEAR) -> dict[int, float]:
+    """Reports whose matn a general meaning model puts close to this report's: {report_id: cosine}, closest
+    first. The neighbours were worked out when the database was built (table near); nothing is sent anywhere."""
+    row = con.execute("SELECT wording FROM report WHERE report_id = ?", (rid,)).fetchone()
+    blob = None if not row or row[0] is None else con.execute("SELECT list FROM near WHERE wording = ?",
+                                                              (row[0],)).fetchone()
+    if not blob:
+        return {}
+    k = len(blob[0]) // 6
+    vals = struct.unpack(f"<{k}I{k}H", blob[0])              # k wordings, then their k cosines in ten-thousandths
+    out = {}
+    for wording, c in zip(vals[:k], vals[k:]):
+        if c < round(least * 10000):
+            break
+        for (r,) in con.execute("SELECT report_id FROM report WHERE wording = ?", (wording,)):
+            out[r] = c / 10000
+    return out
+
+
+def same_words(hits: list[tuple]) -> int | None:
+    """Of similar()'s rows, a report that has the very words of the start text, if there is one."""
+    return next((h[4] for h in hits if h[0] == "A" and h[1] > 0.99 and h[2] > 0.99), None)
+
+
+def with_near(con, rt: Roots, text: str, own_chain: set, skip: int | None, hits: list[tuple], start: int | None,
+              least: float = NEAR) -> list[tuple]:
+    """similar()'s rows joined with the reports the meaning model puts close to the report `start`:
+    (grade, s_ord, jac, shared narrators, report_id, cosine or None), best first.
+    A report the roots grade A or B keeps its grade. One that only the model brings, or that the roots grade ?,
+    is graded M: near in meaning. That is the same hadith in other words, or another hadith on the same point."""
+    vec = near_reports(con, start, least) if start is not None and has_near(con) else {}
+    vec.pop(skip, None)
+    out = [("M" if h[0] == "?" and h[4] in vec else h[0],) + h[1:] + (vec.get(h[4]),) for h in hits]
+    new = sorted(set(vec) - {h[4] for h in hits})
+    if new:
+        a = rt.seq(text)
+        af = rt.seq(text, full=True) if len(a) < FEW else None
+        chains = chain_keys(con, new)
+        for i in range(0, len(new), 900):
+            ch = new[i:i + 900]
+            for rid, matn in con.execute(f"SELECT report_id, matn FROM report WHERE report_id IN "
+                                         f"({','.join('?' * len(ch))})", ch):
+                sides, s_ord, jac = _sides(rt, text, a, af, matn), 0.0, 0.0
+                if sides and set(sides[0]) & set(sides[1]):
+                    s_ord, jac = _ordered(*sides[:3]), _overlap(*sides[:3])[1]
+                out.append(("M", s_ord, jac, len(own_chain & chains.get(rid, set())), rid, vec[rid]))
+    out.sort(key=lambda h: ("ABM?".index(h[0]), -(h[5] if h[0] == "M" else h[1])))
+    return out
+
+
+def similar_all(con, rt: Roots, text: str, own_chain: set, skip: int | None = None, start: int | None = None,
+                least: float = NEAR) -> list[tuple]:
+    """similar() and with_near() in one call. start: the report the text is the matn of, when it is one."""
+    hits = similar(con, rt, text, own_chain, skip)
+    return with_near(con, rt, text, own_chain, skip, hits, start if start is not None else same_words(hits), least)
 
 
 def cmd_similar(con, a) -> None:
@@ -412,9 +526,11 @@ def cmd_similar(con, a) -> None:
             sys.exit(f"{a.id}: not found")
         text, own, skip = row[0], chain_keys(con, [a.id]).get(a.id, set()), a.id
     hits = similar(con, rt, text, own, skip)
-    if not hits and len(rt.seq(text)) < 3:
-        sys.exit("The text is too short to compare (fewer than 3 words that carry weight).")
-    keep = {"A": "A", "B": "AB", "?": "AB?"}[a.min]
+    if not hits and len(set(rt.seq(text, full=True))) < 2:
+        sys.exit("The text is too short to compare (fewer than two different words).")
+    start = a.id if a.id is not None else same_words(hits)
+    hits = with_near(con, rt, text, own, skip, hits, start)
+    keep = {"A": "A", "B": "AB", "M": "ABM", "?": "ABM?"}[a.min]
     hits = [h for h in hits if h[0] in keep]
     con.execute("CREATE TEMP TABLE IF NOT EXISTS hits (id INTEGER PRIMARY KEY)")
     con.execute("DELETE FROM temp.hits")
@@ -432,21 +548,25 @@ def cmd_similar(con, a) -> None:
         return
     if a.json:
         print(json.dumps({"total": len(hits), "offset": a.offset, "rows": [
-            {"grade": g, "ordered": round(so, 2), "overlap": round(j, 2), "shared_narrators": sh, **dict(rows[rid])}
-            for g, so, j, sh, rid in page]}, ensure_ascii=False, indent=1))
+            {"grade": g, "ordered": round(so, 2), "overlap": round(j, 2), "shared_narrators": sh,
+             "meaning": None if cos is None else round(cos, 3), **dict(rows[rid])}
+            for g, so, j, sh, rid, cos in page]}, ensure_ascii=False, indent=1))
         return
-    print("grade ordered/overlap shared-narrators | id | compiler | book | ascription | group | chain | matn")
-    for g, so, j, sh, rid in page:
+    print("grade ordered/overlap shared-narrators meaning | id | compiler | book | ascription | group | chain | matn")
+    for g, so, j, sh, rid, cos in page:
         r = rows[rid]
         matn = normalize_words(r["matn"])
-        print(f"{g} {so:.2f}/{j:.2f} n{sh} | {rid} | {who(r)} | {r['title'][:40]} {ref(r)} | "
+        print(f"{g} {so:.2f}/{j:.2f} n{sh}{'' if cos is None else f' m{cos:.2f}'} | {rid} | {who(r)} | "
+              f"{r['title'][:40]} {ref(r)} | "
               f"{'full' if r['report_type'] == 'full_isnad' else 'PART'} {r['ascription']} | g{r['c2'] or '-'} | "
               f"{short_chain(r['narrators'])} | {matn[:a.width]}")
     n = Counter(h[0] for h in hits)
     groups = Counter(rows[h[4]]["c2"] for h in hits if h[0] in "AB")
     top = ", ".join(f"g{c} ({k})" for c, k in groups.most_common(12) if c)
     msg = (f"-- {a.offset + 1 if page else 0}–{a.offset + len(page)} of {len(hits):,}: {n['A']} same wording (A), "
-           f"{n['B']} same hadith reworded or abridged (B)" + (f", {n['?']} possible (?)" if "?" in keep else ""))
+           f"{n['B']} same hadith reworded or abridged (B)"
+           + (f", {n['M']} near in meaning (M)" if "M" in keep and has_near(con) else "")
+           + (f", {n['?']} possible (?)" if "?" in keep else ""))
     if len(hits) > a.offset + len(page):
         msg += f" (next page: --offset {a.offset + len(page)})"
     if hidden:
@@ -455,7 +575,15 @@ def cmd_similar(con, a) -> None:
     if top:
         print(f"   A and B fall into {len(groups)} same-hadith groups: {top}" + (" …" if len(groups) > 12 else ""))
     print("   ordered: share of the shorter matn found in the other in the same order, by rare roots; overlap: of "
-          "both whole matns. The grade is a pointer, not a verdict: read B and ? before you use them.")
+          "both whole matns. The grade is a pointer, not a verdict: read "
+          f"{'B, M and ?' if has_near(con) else 'B and ?'} before you use them.")
+    if has_near(con):
+        if start is None:
+            print("   No report has exactly these words, so reports near in meaning (M) are not listed: start "
+                  "from a report id to see them.")
+        else:
+            print("   m: how close a general language model puts the two matns (1.00 = the same). M: close by the "
+                  "model, not by the roots: the same hadith in other words, or another hadith on the same point.")
 
 
 def cmd_group(con, a) -> None:
@@ -556,7 +684,9 @@ def main() -> None:
     p = common(sub.add_parser("similar"))
     p.add_argument("id", nargs="?", type=int, help="the report to start from")
     p.add_argument("--text", help="start from this matn instead of a report")
-    p.add_argument("--min", choices=["A", "B", "?"], default="?", help="weakest grade to list (default: all)")
+    p.add_argument("--min", choices=["A", "B", "M", "?"], default="?",
+                   help="weakest grade to list: A same wording, B same hadith reworded, M near in meaning, "
+                        "? possible (default: all)")
     p = sub.add_parser("show")
     p.add_argument("ids_", nargs="+", type=int, metavar="ID")
     sub.add_parser("books").add_argument("query")

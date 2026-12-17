@@ -5,6 +5,58 @@ release tag (`db-YYYY-MM-DD`); see the [Releases](https://github.com/moe2239/icm
 what each database adds. `setup_db.py` checks both on every run and shows the entries below that are newer
 than your copy.
 
+## 1.8.0 (2026-12-17)
+
+This release needs the new database `db-2026-12-17.2` for grade M and the new groups. Run `setup_db.py --force`
+to get it. Everything else still works with the previous database (schema 2, as before).
+
+The figures below come from a fixed test set: 320 hadith families taken from al-Maktaba al-Shāmila's own
+cross-references between six collections, in which every pair of reports was labelled the same hadith, a
+parallel telling or another hadith, independently of the search. Start from a report: how many of its labelled
+versions does the tool hand back?
+
+**Search**
+
+- **`similar` finds versions told in other words: new grade M, near in meaning** (connector: `icma_similar`,
+  `min_grade="M"`).
+  - When the database was built, a general language model read every matn once. For each wording the database
+    keeps the wordings the model puts closest. `similar` lists those that the roots did not already grade A
+    or B as **M**, after the B rows, closest first. `m0.94` in a row says how close (1.00 is the same text).
+    Nothing is sent anywhere when you search.
+  - What it adds: versions found rise from 82% to 89%, reworded versions from 69% to 87%, heavily reworded
+    ones from 26% to 44%.
+  - What it costs: M is a lead, not a verdict. The model also puts another hadith on the same point close. Of
+    6,400 M pairs read one by one by a judging model (one that leans towards "the same"), a little under half
+    were the same hadith at m0.92, six in ten from m0.93 to m0.95, eight in ten up to m0.97 and nine in ten
+    above; more when the two chains share a narrator (`n1` or more). On the test set, other hadiths wrongly
+    listed rise from 1% to 4%. Read every M row before you include it.
+  - M rows are listed by default. `--min M` stops after them (A, B and M); `--min B` leaves M and ? out. M
+    needs a starting report: with `--text` it is listed only when some report has exactly those words.
+- **Short matns are compared.** A matn made of common words («الحرب خدعة») has fewer than three rare roots, and
+  `similar` found nothing for it. It is now compared by all its words. Versions found on the test set with
+  grades A and B: 82% (before: 80%).
+- **The same-hadith groups are rebuilt** (`search.py groups` and `group`, the `g` number in every row;
+  connector: `icma_group`).
+  - Before, a group held reports whose text overlapped word for word. Now every matn was compared with every
+    other the way `similar` does it (10.6 million pairs graded A or B), and each pair was checked by the
+    language model.
+  - A group is built around its commonest wording. A report is in it when its matn matches that wording itself,
+    by roots and by meaning. Nothing joins through a third report, so a group does not drift from one hadith
+    into the next. A hadith with several distinct wordings is several groups; the footer of `similar` names
+    them.
+  - A report's group now holds 69% of its labelled versions (before: 41%) and 52% of the reworded ones (before:
+    1%). Another hadith in the same group: 1% (before: 0%). Reports with no partner in their group fall from
+    494,843 to 196,207.
+  - Repeats inside a book, quotations from an earlier book and the common-link candidates of `groups` are
+    worked out again on the new groups: 14,251 repeats (before: 6,482), 80,570 quotations (52,993), 16,287
+    groups with a common-link candidate (7,883).
+  - Group numbers changed: a `g` number noted with an earlier database points elsewhere now. Report ids did
+    not change.
+
+**Guide**
+
+- The collection step says how to read M rows: the matn first, then the narrators the two chains share.
+
 ## 1.7.0 (2026-12-17)
 
 This release needs the new database `db-2026-12-17` for the two new searches. Run `setup_db.py --force` to get

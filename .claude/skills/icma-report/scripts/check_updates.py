@@ -127,7 +127,7 @@ def report() -> None:
     elif d["newer"]:
         print(f"  DATABASE UPDATE AVAILABLE: {d['local']} -> {d['remote']}"
               f"  (see https://github.com/{GITHUB}/releases/latest)")
-        print("    update with: python setup_db.py --force   (downloads about 700 MB)")
+        print("    update with: python setup_db.py --force   (downloads about 850 MB)")
     else:
         print(f"  database {d['local']}: up to date")
     if r.get("db_too_old"):

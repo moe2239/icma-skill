@@ -145,6 +145,11 @@ def need_roots(con: sqlite3.Connection) -> None:
                  f"\nRun: python {SKILL_DIR / 'scripts' / 'setup_db.py'} --force")
 
 
+def has_near(con: sqlite3.Connection) -> bool:
+    """The neighbours by meaning (table near, column report.wording) are in databases from db-2026-12-17.2 on."""
+    return con.execute("SELECT 1 FROM sqlite_master WHERE name = 'near'").fetchone() is not None
+
+
 def root_words(con: sqlite3.Connection, words: str) -> str:
     """The words as roots, as the root index stores them: بالنيات -> نوي, ينوي -> نوي. A word without a known
     root keeps its prefix-free form. Uses the database's root_map, so query and index always agree."""
